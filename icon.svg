@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A23FE6"/>
+      <stop offset="55%" stop-color="#C86BE6"/>
+      <stop offset="100%" stop-color="#F294C0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#FBE9F4" stop-opacity="0.94"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <circle cx="110" cy="110" r="95" fill="#FFFFFF" opacity="0.14"/>
+  <circle cx="420" cy="405" r="115" fill="#FFFFFF" opacity="0.12"/>
+  <path d="M256 392C256 392 114 304 114 202C114 152 153 114 201 114C229 114 249 128 256 142C263 128 283 114 311 114C359 114 398 152 398 202C398 304 256 392 256 392Z" fill="url(#card)"/>
+  <path d="M256 312C256 312 192 272 192 226C192 203 210 186 231 186C244 186 253 192 256 199C259 192 268 186 281 186C302 186 320 203 320 226C320 272 256 312 256 312Z" fill="#D93A72"/>
+</svg>
