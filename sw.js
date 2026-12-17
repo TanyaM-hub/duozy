@@ -1,7 +1,10 @@
-const CACHE = 'duozy-v3';
+const CACHE = 'duozy-v5';
 const ASSETS = [
   './',
   './index.html',
+  './app.css',
+  './i18n.js',
+  './app.js',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
@@ -30,32 +33,36 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Никогда не кешируем запросы синхронизации (Firebase / сторонние API)
+  // Никогда не кешируем синхронизацию и уведомления
   if (
     url.hostname.endsWith('firebaseio.com') ||
     url.hostname.endsWith('firebasedatabase.app') ||
+    url.hostname.endsWith('workers.dev') ||
     url.hostname.endsWith('telegram.org')
   ) {
     return;
   }
 
-  // Для HTML — сначала сеть, чтобы обновления сразу прилетали обоим
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+  // Код и манифест — сначала сеть, чтобы обновления прилетали сразу
+  if (
+    url.origin === self.location.origin &&
+    (req.mode === 'navigate' || /\.(html|css|js|json)$/.test(url.pathname) || url.pathname.endsWith('/'))
+  ) {
     e.respondWith(
       fetch(req)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put('./index.html', copy));
+            caches.open(CACHE).then((c) => c.put(req, copy));
           }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+        .catch(() => caches.match(req).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
     );
     return;
   }
 
-  // Для статики (иконки, манифест, шрифты) — кеш + фоновое обновление
+  // Иконки и шрифты — кеш + фоновое обновление
   if (url.origin === self.location.origin || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     e.respondWith(
       caches.match(req).then((cached) => {
