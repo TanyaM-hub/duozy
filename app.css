@@ -248,3 +248,70 @@ nav span{font-size:10px;font-weight:800}
 @keyframes up{from{transform:translateY(32px);opacity:.6}}
 .sr{position:absolute;left:-9999px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v6: эффекты, PIN, мини-игры, фильмы, расходы, бонусы, титулы ===== */
+.fx-layer{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.fx-conf{position:absolute;top:-14px;width:9px;height:14px;border-radius:3px;animation:conf-fall 1.4s ease-in forwards}
+@keyframes conf-fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:0}}
+.fx-heart{position:absolute;bottom:-36px;animation:heart-up 2s ease-out forwards}
+@keyframes heart-up{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-105vh) scale(1.25);opacity:0}}
+
+.boost{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#FFB800,#FF7A00);color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;box-shadow:0 3px 10px rgba(255,140,0,.35)}
+.title-bdg{display:inline-block;margin-top:3px;background:linear-gradient(135deg,#FFF1B8,#FFD97D);color:#6B4400;font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.9);text-align:center;max-width:116px;line-height:1.15}
+.hubgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hubbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--surface-hi);border:1px solid var(--border);border-radius:18px;padding:11px 6px;font-size:11px;font-weight:800;color:var(--ink)}
+.hubbtn i{font-style:normal;font-size:21px;line-height:1}
+.bonusbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bonusbtn{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);border-radius:18px;height:44px;font-size:13px;font-weight:900;background:linear-gradient(135deg,#FFE8A3,#FFD2B8);color:#4A2500;box-shadow:0 6px 16px var(--shadow)}
+.bonusbtn.alt{background:linear-gradient(135deg,#E2D0FF,#FFD4E8);color:#3B185F}
+.bonusbtn.done{background:var(--surface);color:var(--muted);box-shadow:none;font-weight:700}
+
+.qcard{background:var(--note-bg);border:1px solid var(--border);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.qtxt{font-size:15px;font-weight:800;line-height:1.3}
+.qans{background:var(--surface-hi);border-radius:14px;padding:8px 11px;font-size:13px;line-height:1.35}
+.qans.locked{color:var(--muted);font-style:italic}
+
+.sbox{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#FFE4B5,#FFD1E8,#DEC8FF);color:#2A1F33;border:1px solid #fff;border-radius:24px;padding:14px;box-shadow:0 10px 24px var(--shadow)}
+.sbox-ic{font-size:34px;line-height:1;flex:none}
+.usedrow{display:flex;align-items:center;gap:8px;opacity:.68;font-size:13px}
+.histrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border-soft)}
+.histrow:last-child{border-bottom:0}
+
+.days7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.d7{border:1px solid var(--border-soft);background:var(--surface-hi);border-radius:16px;padding:9px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.d7.last{grid-column:span 2;background:linear-gradient(135deg,#FFE6B3,#FFD4E8);color:#2A1F33}
+.d7.got{opacity:.6;border-color:#2EB872}
+.d7.now{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(162,63,230,.18)}
+.d7 b{font-size:11px}.d7 span{font-size:11px;font-weight:800;line-height:1.15}
+
+.mom-img{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin-top:8px;display:block}
+.vote{border:1px solid var(--border-soft);background:var(--surface);border-radius:999px;height:32px;padding:0 11px;font-size:13px;font-weight:800}
+.vote.up{background:#D9F1E6;color:#1E7A4C;border-color:#9ADAB9}
+.vote.dn{background:#FFDCE4;color:#B8254B;border-color:#F5A6B8}
+.match-pill{background:linear-gradient(135deg,#2EB872,#6ADBA0);color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px}
+
+.jar-box{text-align:center;padding:16px 10px;background:var(--surface-hi);border-radius:22px;border:1px solid var(--border);margin:10px 0}
+.jar-ic{font-size:58px;display:inline-block;line-height:1}
+.jar-ic.shake{animation:shake .55s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}}
+
+/* Бутылочка */
+.bottle-wrap{position:relative;width:250px;height:250px;margin:10px auto 12px;border-radius:50%;background:radial-gradient(circle,var(--surface-hi) 40%,var(--surface) 100%);border:4px solid var(--border);box-shadow:0 10px 26px var(--shadow)}
+.bottle-lbl{position:absolute;left:50%;top:50%;font-size:10px;font-weight:800;width:68px;text-align:center;line-height:1.1;pointer-events:none}
+.bottle-svg{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;transition:transform 3.4s cubic-bezier(.14,.86,.18,1)}
+
+/* Крестики-нолики */
+.ttt{display:grid;grid-template-columns:repeat(3,82px);gap:8px;justify-content:center;margin:12px auto}
+.ttt button{width:82px;height:82px;border-radius:20px;border:2px solid var(--border-soft);background:var(--surface-hi);font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.rps-btn{flex:1;height:74px;border-radius:20px;border:2px solid var(--border-soft);background:var(--surface-hi);font-size:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rps-btn span{font-size:11px;font-weight:800;color:var(--muted)}
+.rps-btn.on{border-color:var(--accent);background:var(--surface)}
+
+/* Пин-код экран */
+.pin-ov{position:fixed;inset:0;background:var(--bg);z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:18px}
+.pin-dots{display:flex;gap:14px}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent);display:block;transition:background .12s,transform .12s}
+.pin-dots i.on{background:var(--accent);transform:scale(1.12)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.pin-pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--border);background:var(--surface-hi);font-size:24px;font-weight:900;box-shadow:0 6px 16px var(--shadow)}
+.pin-pad button:active{transform:scale(.94)}

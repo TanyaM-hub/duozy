@@ -3,6 +3,7 @@
 
   const DEF_CFG = window.DUOZY_DEFAULTS || {};
   const PACK = window.DUOZY_I18N;
+  const FX = window.DUOZY_FX || { sound() {}, confetti() {}, hearts() {}, hashPin: (s) => s };
   const tg = window.Telegram && window.Telegram.WebApp;
   const inTg = !!(tg && tg.initData);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -13,9 +14,7 @@
   function detectLang() {
     try { const s = localStorage.getItem(LANG_KEY); if (s && PACK.STR[s]) return s; } catch (e) {}
     const code = String((inTg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || 'ru').toLowerCase();
-    if (code.startsWith('uk')) return 'uk';
-    if (code.startsWith('en')) return 'en';
-    return 'ru';
+    return code.startsWith('uk') ? 'uk' : code.startsWith('en') ? 'en' : 'ru';
   }
   let lang = detectLang();
 
@@ -25,12 +24,7 @@
     if (s == null) return k;
     if (Array.isArray(s)) {
       const n = Math.abs(Number(p && p.n) || 0);
-      let i;
-      if (lang === 'en') i = n === 1 ? 0 : 1;
-      else {
-        const m100 = n % 100, m10 = n % 10;
-        i = (m100 >= 11 && m100 <= 19) ? 2 : m10 === 1 ? 0 : (m10 >= 2 && m10 <= 4) ? 1 : 2;
-      }
+      const i = lang === 'en' ? (n === 1 ? 0 : 1) : ((n % 100 >= 11 && n % 100 <= 19) ? 2 : n % 10 === 1 ? 0 : (n % 10 >= 2 && n % 10 <= 4) ? 1 : 2);
       s = s[Math.min(i, s.length - 1)];
     }
     return p ? String(s).replace(/\{(\w+)\}/g, (_, x) => (p[x] ?? '')) : s;
@@ -57,7 +51,7 @@
       if (navigator.vibrate) navigator.vibrate(k === 'err' ? [25, 40, 25] : k === 'ok' ? 18 : 8);
     } catch (e) {}
   };
-
+  const sfx = (k) => FX.sound(k, cfg.sound !== false);
   const uid = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
   const toArr = (v) => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -65,21 +59,15 @@
   const cleanUrl = (u) => String(u || '').trim().replace(/\/+$/, '');
   const cleanId = (s) => String(s || '').replace(/\D/g, '').slice(0, 20);
   const safeHref = (u) => {
-    const s = String(u || '').trim();
-    if (!s) return '';
-    try {
-      const p = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s);
-      return (p.protocol === 'http:' || p.protocol === 'https:') ? p.href : '';
-    } catch (e) { return ''; }
+    const s = String(u || '').trim(); if (!s) return '';
+    try { const p = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); return (p.protocol === 'http:' || p.protocol === 'https:') ? p.href : ''; }
+    catch (e) { return ''; }
   };
   const isImgData = (s) => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
   const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const localMonth = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   const yesterdayDay = () => { const d = new Date(); d.setDate(d.getDate() - 1); return localDay(d); };
-  const weekKey = () => {
-    const d = new Date();
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    return localDay(d);
-  };
+  const weekKey = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return localDay(d); };
   const relTime = (ts) => {
     if (!ts) return '';
     const m = Math.floor((Date.now() - ts) / 60000);
@@ -90,24 +78,25 @@
     const d = Math.floor(h / 24);
     return d === 1 ? T('time.yday') : T('time.d', { n: d });
   };
+  const fmtTsDay = (ts) => {
+    if (!ts) return '';
+    const d = new Date(ts), ms = PACK.MONTHS[lang] || PACK.MONTHS.ru;
+    return `${d.getDate()} ${ms[d.getMonth()] || ''}`;
+  };
   const daysUntil = (iso, annual) => {
     if (!iso) return null;
-    const parts = iso.split('-').map(Number);
-    if (parts.length !== 3 || parts.some(isNaN)) return null;
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    let target = new Date(annual ? now.getFullYear() : parts[0], parts[1] - 1, parts[2]);
-    if (annual && target < today) target = new Date(now.getFullYear() + 1, parts[1] - 1, parts[2]);
+    const p = iso.split('-').map(Number); if (p.length !== 3 || p.some(isNaN)) return null;
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let target = new Date(annual ? now.getFullYear() : p[0], p[1] - 1, p[2]);
+    if (annual && target < today) target = new Date(now.getFullYear() + 1, p[1] - 1, p[2]);
     return Math.round((target - today) / 86400000);
   };
   const fmtDateShort = (iso) => {
-    const p = String(iso || '').split('-');
-    if (p.length !== 3) return '';
-    const months = PACK.MONTHS[lang] || PACK.MONTHS.ru;
-    return `${Number(p[2])} ${months[Number(p[1]) - 1] || ''} ${p[0]}`;
+    const p = String(iso || '').split('-'); if (p.length !== 3) return '';
+    return `${Number(p[2])} ${(PACK.MONTHS[lang] || PACK.MONTHS.ru)[Number(p[1]) - 1] || ''} ${p[0]}`;
   };
 
-  // ---------- справочники ----------
+  // ---------- справочники и экономика ----------
   const THEMES = {
     lavender: { bg: '#E7CCF6', bot: '#FBE6EF', dot: 'linear-gradient(135deg,#A23FE6,#F3B8DC)' },
     rose:     { bg: '#FFD4E5', bot: '#FFF0F3', dot: 'linear-gradient(135deg,#E84A85,#FFB8D0)' },
@@ -115,65 +104,81 @@
     peach:    { bg: '#FFDCC4', bot: '#FFF4EA', dot: 'linear-gradient(135deg,#E67235,#FFC094)' },
     dark:     { bg: '#181224', bot: '#2A1B36', dot: 'linear-gradient(135deg,#2A1B36,#C680FF)' }
   };
-  const P = {
-    hearts:  { g: '♥︎', c: '#D93A72' },
-    coins:   { g: '◉', c: '#C27A00' },
-    stars:   { g: '★', c: '#8B35D6' },
-    flowers: { g: '✿', c: '#D9542A' }
-  };
+  const P = { hearts: { g: '♥︎', c: '#D93A72' }, coins: { g: '◉', c: '#C27A00' }, stars: { g: '★', c: '#8B35D6' }, flowers: { g: '✿', c: '#D9542A' } };
   const COLORS = ['#FFE3D3', '#E6DAFF', '#FFDCE6', '#D9F1E6', '#FFF1C9', '#DCEBFF'];
   const WHEEL_COLORS = ['#FFB8D0', '#D4B8FF', '#FFE2A8', '#B8EAD2', '#FFCBB0', '#BFDFFF', '#F5C2E7', '#D9F2B4'];
-  const CAT = {
-    'Кухня':  ['#FFE3D3', '#B04A12'],
-    'Дом':    ['#E6DAFF', '#5B32C2'],
-    'Забота': ['#FFDCE6', '#B0315E'],
-    'Штрафы': ['#FFD1DC', '#B8254B']
-  };
+  const CAT = { 'Кухня': ['#FFE3D3', '#B04A12'], 'Дом': ['#E6DAFF', '#5B32C2'], 'Забота': ['#FFDCE6', '#B0315E'], 'Штрафы': ['#FFD1DC', '#B8254B'] };
+  const EXP_CATS = ['c1', 'c2', 'c3', 'c4', 'c5'];
   const AV_EMOJIS = ['', '👩', '👨', '🐱', '🦊', '🐻', '🐰', '🌸', '⚡', '👑', '💖', '🐼'];
   const DATE_ICONS = ['💍', '🎂', '☕', '❤️', '✈️', '🏠', '🎉', '🌹'];
+  const BONUS7 = [
+    { d: 1, type: 'pts', v: 10 },
+    { d: 2, type: 'pts', v: 15 },
+    { d: 3, type: 'pts', v: 20 },
+    { d: 4, type: 'x2', v: 24 },
+    { d: 5, type: 'pts', v: 30 },
+    { d: 6, type: 'pts', v: 40 },
+    { d: 7, type: 'box', v: 50 }
+  ];
+  const GAME_CAP = 30;
+  const GAME_WIN_PTS = 10;
+  const MOVIE_MATCH_PTS = 10;
+  const QOD_PTS = 5;
+  const BAL_TASKS = { 1: 8, 2: 15, 3: 20, 4: 5, 5: 15, 6: 18, 7: 5, 8: 15, 9: 15 };
+  const BAL_REWARDS = { 1: 300, 2: 350, 3: 450, 4: 140, 5: 180, 6: 60 };
+  const BAL_SBOX = 220;
 
   const sample = () => PACK.SAMPLE[lang] || PACK.SAMPLE.ru;
   const defWheel = () => PACK.DEF_WHEEL[lang] || PACK.DEF_WHEEL.ru;
+  const defBottle = () => PACK.BOTTLE[lang] || PACK.BOTTLE.ru;
   const moodsList = () => PACK.MOODS[lang] || PACK.MOODS.ru;
+  const emptyDaily = () => ({ lastChest: '', loginStreak: 0, lastClaim: '', boostUntil: 0, gameDay: '', gamePts: 0 });
+  const emptyGame = () => ({ rps: { a: null, b: null, round: 1, last: null }, ttt: { b: Array(9).fill(''), turn: 'a', win: null } });
 
   const makeDef = () => {
     const sp = sample();
     return {
       meta: {
         nameA: sp.names[0], nameB: sp.names[1], avA: '', avB: '', startDate: '',
-        style: 'hearts', confirmTasks: false, lastDaily: localDay(), lastWeekly: weekKey(),
-        chatA: '', chatB: '', v: 3
+        style: 'hearts', confirmTasks: false, sboxPrice: BAL_SBOX,
+        lastDaily: localDay(), lastWeekly: weekKey(), chatA: '', chatB: '', v: 6
       },
-      pts: { a: 140, b: 95 },
+      pts: { a: 30, b: 30 },
       streak: { count: 0, best: 0, lastBoth: '', daysA: '', daysB: '' },
+      wstats: { week: weekKey(), a: { k: 0, h: 0, c: 0, t: 0 }, b: { k: 0, h: 0, c: 0, t: 0 } },
+      daily: { a: emptyDaily(), b: emptyDaily() },
       mood: { a: null, b: null },
       note: { a: null, b: null },
+      hug: null,
+      qod: { day: localDay(), a: '', b: '', rewarded: false },
       items: sp.items.map((text, i) => ({ id: i + 1, text, done: i === 2 })),
+      shopHist: [],
       tasks: [
-        { id: 1, title: sp.tasks[0], cat: 'Кухня', reward: 10, kind: 'task', repeat: 'daily', assignedTo: '', by: null, pendingBy: null },
-        { id: 2, title: sp.tasks[1], cat: 'Дом', reward: 15, kind: 'task', repeat: 'weekly', assignedTo: '', by: null, pendingBy: null },
-        { id: 3, title: sp.tasks[2], cat: 'Кухня', reward: 25, kind: 'task', repeat: 'daily', assignedTo: '', by: null, pendingBy: null },
-        { id: 4, title: sp.tasks[3], cat: 'Дом', reward: 5, kind: 'task', repeat: 'daily', assignedTo: '', by: 'b', pendingBy: null },
-        { id: 5, title: sp.tasks[4], cat: 'Дом', reward: 15, kind: 'task', repeat: 'weekly', assignedTo: '', by: null, pendingBy: null },
-        { id: 6, title: sp.tasks[5], cat: 'Забота', reward: 20, kind: 'task', repeat: 'none', assignedTo: '', by: null, pendingBy: null },
-        { id: 7, title: sp.tasks[6], cat: 'Дом', reward: 5, kind: 'task', repeat: 'weekly', assignedTo: '', by: 'a', pendingBy: null },
-        { id: 8, title: sp.tasks[7], cat: 'Штрафы', reward: 10, kind: 'penalty', repeat: 'none', assignedTo: '', by: null, pendingBy: null },
-        { id: 9, title: sp.tasks[8], cat: 'Штрафы', reward: 10, kind: 'penalty', repeat: 'none', assignedTo: '', by: null, pendingBy: null }
+        { id: 1, title: sp.tasks[0], cat: 'Кухня', reward: 8, kind: 'task', repeat: 'daily', assignedTo: '', by: null, pendingBy: null, doneAt: null },
+        { id: 2, title: sp.tasks[1], cat: 'Дом', reward: 15, kind: 'task', repeat: 'weekly', assignedTo: '', by: null, pendingBy: null, doneAt: null },
+        { id: 3, title: sp.tasks[2], cat: 'Кухня', reward: 20, kind: 'task', repeat: 'daily', assignedTo: '', by: null, pendingBy: null, doneAt: null },
+        { id: 4, title: sp.tasks[3], cat: 'Дом', reward: 5, kind: 'task', repeat: 'daily', assignedTo: '', by: null, pendingBy: null, doneAt: null },
+        { id: 5, title: sp.tasks[4], cat: 'Дом', reward: 15, kind: 'task', repeat: 'weekly', assignedTo: '', by: null, pendingBy: null, doneAt: null },
+        { id: 6, title: sp.tasks[5], cat: 'Забота', reward: 18, kind: 'task', repeat: 'none', assignedTo: '', by: null, pendingBy: null, doneAt: null },
+        { id: 7, title: sp.tasks[6], cat: 'Дом', reward: 5, kind: 'task', repeat: 'weekly', assignedTo: '', by: null, pendingBy: null, doneAt: null },
+        { id: 8, title: sp.tasks[7], cat: 'Штрафы', reward: 15, kind: 'penalty', repeat: 'none', assignedTo: '', by: null, pendingBy: null, doneAt: null },
+        { id: 9, title: sp.tasks[8], cat: 'Штрафы', reward: 15, kind: 'penalty', repeat: 'none', assignedTo: '', by: null, pendingBy: null, doneAt: null }
       ],
       rewards: [
-        { id: 1, title: sp.rewards[0], price: 120, bg: '#FFE3D3', kind: 'reward' },
-        { id: 2, title: sp.rewards[1], price: 150, bg: '#E6DAFF', kind: 'reward' },
-        { id: 3, title: sp.rewards[2], price: 200, bg: '#FFDCE6', kind: 'reward' },
-        { id: 4, title: sp.rewards[3], price: 80, bg: '#D9F1E6', kind: 'reward' },
-        { id: 5, title: sp.rewards[4], price: 100, bg: '#FFF1C9', kind: 'reward' },
-        { id: 6, title: sp.rewards[5], price: 40, bg: '#DCEBFF', kind: 'reward' },
+        { id: 1, title: sp.rewards[0], price: 300, bg: '#FFE3D3', kind: 'reward' },
+        { id: 2, title: sp.rewards[1], price: 350, bg: '#E6DAFF', kind: 'reward' },
+        { id: 3, title: sp.rewards[2], price: 450, bg: '#FFDCE6', kind: 'reward' },
+        { id: 4, title: sp.rewards[3], price: 140, bg: '#D9F1E6', kind: 'reward' },
+        { id: 5, title: sp.rewards[4], price: 180, bg: '#FFF1C9', kind: 'reward' },
+        { id: 6, title: sp.rewards[5], price: 60, bg: '#DCEBFF', kind: 'reward' },
         { id: 10, title: sp.rewards[6], price: 0, bg: '#FFF1C9', kind: 'punish' },
         { id: 11, title: sp.rewards[7], price: 0, bg: '#FFDCE6', kind: 'punish' },
         { id: 12, title: sp.rewards[8], price: 0, bg: '#E6DAFF', kind: 'punish' },
-        { id: 13, title: sp.rewards[9], price: 50, bg: '#FFE3D3', kind: 'punish' }
+        { id: 13, title: sp.rewards[9], price: 80, bg: '#FFE3D3', kind: 'punish' }
       ],
       owned: [],
-      goals: [{ id: 1, title: sp.goal, target: 500, byA: 120, byB: 90, bg: '#FFDCE6' }],
+      storeHist: [],
+      goals: [{ id: 1, title: sp.goal, target: 900, byA: 0, byB: 0, bg: '#FFDCE6' }],
       dreams: [
         { id: 1, title: sp.dreams[0], type: 'Мечта', p: 35 },
         { id: 2, title: sp.dreams[1], type: 'Цель', p: 60 },
@@ -186,7 +191,15 @@
         { id: 2, owner: 'b', title: sp.wish[1][0], price: sp.wish[1][1], url: '', bookedBy: null, done: false }
       ],
       dates: [{ id: 1, title: sp.date, date: '2025-05-14', repeat: true, icon: '💍' }],
+      movies: [],
+      expenses: [],
+      jar: (PACK.JAR[lang] || PACK.JAR.ru).map(([text, tag], i) => ({ id: i + 1, text, tag })),
+      bets: [],
+      moments: [],
+      capsules: [],
       wheel: JSON.parse(JSON.stringify(defWheel())),
+      bottle: defBottle().slice(),
+      game: emptyGame(),
       log: []
     };
   };
@@ -194,42 +207,42 @@
   const DATA_KEY = 'duozy_data_v2';
   const LEGACY_KEY = 'couple_v1';
   const PTR_KEY = 'duozy_ptr_v2';
+  const HUG_KEY = 'duozy_last_hug';
 
   let S = makeDef();
   let cfg = {
-    who: 'a',
-    theme: 'lavender',
-    url: cleanUrl(DEF_CFG.firebaseUrl),
-    room: cleanRoom(DEF_CFG.room),
-    notifyUrl: cleanUrl(DEF_CFG.notifyUrl),
-    notifySecret: String(DEF_CFG.notifySecret || ''),
+    who: 'a', theme: 'lavender', sound: true, pinHash: '',
+    url: cleanUrl(DEF_CFG.firebaseUrl), room: cleanRoom(DEF_CFG.room),
+    notifyUrl: cleanUrl(DEF_CFG.notifyUrl), notifySecret: String(DEF_CFG.notifySecret || ''),
     hideInstall: false
   };
   let ui = {
     tab: 'home', taskCat: 'Все', storeTab: 'reward',
-    planTab: 'dreams', dreamCat: 'Все', dreamType: 'Желание', wishFilter: 'all'
+    planTab: 'dreams', dreamCat: 'Все', dreamType: 'Желание', wishFilter: 'all',
+    expMonth: localMonth(), showShopHist: false, showUsed: false
   };
-  let draft = { item: '', dream: '' };
+  let draft = { item: '', dream: '', jar: '' };
   let modal = null;
   let form = {};
   let confirmCb = null;
   let installEvt = null;
   let renderPending = false;
   let toastTimer = null;
+  let hiddenAt = 0;
+  let pinState = { mode: '', buf: '', first: '', err: '' }; // '' | 'unlock' | 'new' | 'confirm'
   let wheelState = { mode: 'punish', rot: 0, spinning: false, winner: null, editing: false };
+  let gameState = { tab: 'bottle', bRot: 0, spinning: false, bWinner: null, bTurn: 'a', bEditing: false, passMode: false, passStep: 'a', passA: null };
+  let jarPick = '';
 
-  const sync = {
-    state: 'off', msg: 'local',
-    dirty: new Set(), inFlight: new Set(),
-    es: null, timer: null, retryTimer: null, retry: 4000, poll: null, flushing: false
-  };
+  const sync = { state: 'off', msg: 'local', dirty: new Set(), inFlight: new Set(), es: null, timer: null, retryTimer: null, retry: 4000, poll: null, flushing: false };
 
+  const isBusyAnim = () => wheelState.spinning || gameState.spinning;
   const isTyping = () => {
     const el = document.activeElement;
     return !!(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'));
   };
   const safeRender = () => {
-    if (isTyping() || wheelState.spinning) { renderPending = true; return; }
+    if (isTyping() || isBusyAnim()) { renderPending = true; return; }
     renderPending = false; render();
   };
   const pName = (w) => (w === 'b' ? (S.meta.nameB || T('partner2')) : (S.meta.nameA || T('partner1')));
@@ -238,23 +251,19 @@
   const pt = () => `<span style="color:${cur().c}">${cur().g}</span>`;
   const hasSync = () => !!(cfg.url && cfg.room);
   const roomUrl = () => `${cleanUrl(cfg.url)}/rooms/${encodeURIComponent(cleanRoom(cfg.room))}`;
+  const isBoosted = (w) => ((S.daily[w] && S.daily[w].boostUntil) || 0) > Date.now();
+  const boostHours = (w) => Math.max(1, Math.ceil(((S.daily[w].boostUntil || 0) - Date.now()) / 3600000));
   const logText = (l) => (l && l.k)
     ? T('log.' + l.k, { ...(l.p || {}), name: l.p && l.p.w ? pName(l.p.w) : '', by: l.p && l.p.by ? pName(l.p.by) : '', g: cur().g })
     : (l && l.text ? l.text : '');
 
   function applyTheme() {
-    const k = THEMES[cfg.theme] ? cfg.theme : 'lavender';
-    const th = THEMES[k];
+    const k = THEMES[cfg.theme] ? cfg.theme : 'lavender', th = THEMES[k];
     if (k === 'lavender') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', k);
-    const mt = document.getElementById('metaTheme');
-    if (mt) mt.setAttribute('content', th.bg);
+    const mt = document.getElementById('metaTheme'); if (mt) mt.setAttribute('content', th.bg);
     if (inTg) {
-      try {
-        tg.setHeaderColor(th.bg);
-        tg.setBackgroundColor(th.bg);
-        if (tg.setBottomBarColor) tg.setBottomBarColor(th.bot);
-      } catch (e) {}
+      try { tg.setHeaderColor(th.bg); tg.setBackgroundColor(th.bg); if (tg.setBottomBarColor) tg.setBottomBarColor(th.bot); } catch (e) {}
     }
   }
 
@@ -262,52 +271,42 @@
     const el = document.getElementById('toast');
     el.innerHTML = `<div class="toast" role="status">${esc(msg)}</div>`;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.innerHTML = ''; }, 2400);
+    toastTimer = setTimeout(() => { el.innerHTML = ''; }, 2500);
   }
-
-  function setSyncState(state, msgKey) {
-    if (sync.state === state && sync.msg === msgKey) return;
-    sync.state = state; sync.msg = msgKey;
-    safeRender();
-  }
-
-  function addLog(k, p, who = cfg.who) {
-    S.log.unshift({ id: uid(), k, p, who, at: Date.now() });
-    if (S.log.length > 25) S.log.length = 25;
-  }
+  function setSyncState(state, msgKey) { if (sync.state === state && sync.msg === msgKey) return; sync.state = state; sync.msg = msgKey; safeRender(); }
+  function addLog(k, p, who = cfg.who) { S.log.unshift({ id: uid(), k, p, who, at: Date.now() }); if (S.log.length > 25) S.log.length = 25; }
 
   function notify(target, text) {
-    if (!cfg.notifyUrl) return;
-    const ids = [];
-    if ((target === 'a' || target === 'both') && S.meta.chatA) ids.push(S.meta.chatA);
-    if ((target === 'b' || target === 'both') && S.meta.chatB) ids.push(S.meta.chatB);
-    if (!ids.length) return;
-    try {
-      fetch(cleanUrl(cfg.notifyUrl), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatIds: ids, text, secret: cfg.notifySecret || '' })
-      }).catch(() => {});
-    } catch (e) {}
+    if (cfg.notifyUrl) {
+      const ids = [];
+      if ((target === 'a' || target === 'both') && S.meta.chatA) ids.push(S.meta.chatA);
+      if ((target === 'b' || target === 'both') && S.meta.chatB) ids.push(S.meta.chatB);
+      if (ids.length) {
+        try {
+          fetch(cleanUrl(cfg.notifyUrl), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chatIds: ids, text, secret: cfg.notifySecret || '' })
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
   }
 
-  function openConfirm(title, text, btnLabel, cb) {
-    confirmCb = cb;
-    modal = { type: 'confirm', title, text, btnLabel: btnLabel || T('del') };
-    hap();
-  }
+  function openConfirm(title, text, btnLabel, cb) { confirmCb = cb; modal = { type: 'confirm', title, text, btnLabel: btnLabel || T('del') }; hap(); }
 
-  // ---------- локальное сохранение + CloudStorage указатель ----------
+  // ---------- локальное сохранение ----------
   function saveCfg() {
     try { localStorage.setItem(PTR_KEY, JSON.stringify(cfg)); } catch (e) {}
     try {
       if (inTg && tg.CloudStorage) {
-        const ptr = { who: cfg.who, theme: cfg.theme, url: cfg.url, room: cfg.room, nu: cfg.notifyUrl, ns: cfg.notifySecret };
-        tg.CloudStorage.setItem(PTR_KEY, JSON.stringify(ptr), () => {});
+        tg.CloudStorage.setItem(PTR_KEY, JSON.stringify({ who: cfg.who, theme: cfg.theme, sound: cfg.sound, url: cfg.url, room: cfg.room, nu: cfg.notifyUrl, ns: cfg.notifySecret }), () => {});
       }
     } catch (e) {}
   }
   function saveLocal() { try { localStorage.setItem(DATA_KEY, JSON.stringify(S)); } catch (e) {} }
+
+  const ALL_KEYS = ['meta', 'pts', 'streak', 'wstats', 'daily', 'mood', 'note', 'hug', 'qod', 'items', 'shopHist', 'tasks', 'rewards', 'owned', 'storeHist', 'goals', 'dreams', 'wish', 'dates', 'movies', 'expenses', 'jar', 'bets', 'moments', 'capsules', 'wheel', 'bottle', 'game', 'log'];
+  const ARR_KEYS = ['items', 'shopHist', 'tasks', 'rewards', 'owned', 'storeHist', 'goals', 'dreams', 'wish', 'dates', 'movies', 'expenses', 'jar', 'bets', 'moments', 'capsules', 'log'];
 
   function normalizeState(raw) {
     const d = makeDef();
@@ -317,63 +316,62 @@
       d.meta = { ...d.meta, ...raw.meta };
       if (!P[d.meta.style]) d.meta.style = 'hearts';
       d.meta.confirmTasks = !!d.meta.confirmTasks;
+      d.meta.sboxPrice = Math.max(10, Number(d.meta.sboxPrice) || BAL_SBOX);
     }
-    if (raw.pts && typeof raw.pts === 'object') {
-      d.pts = { a: Math.max(0, Number(raw.pts.a) || 0), b: Math.max(0, Number(raw.pts.b) || 0) };
-    }
+    if (raw.pts && typeof raw.pts === 'object') d.pts = { a: Math.max(0, Number(raw.pts.a) || 0), b: Math.max(0, Number(raw.pts.b) || 0) };
     if (raw.streak && typeof raw.streak === 'object') d.streak = { ...d.streak, ...raw.streak };
+    if (raw.wstats && typeof raw.wstats === 'object') {
+      d.wstats = { week: raw.wstats.week || weekKey(), a: { k: 0, h: 0, c: 0, t: 0, ...(raw.wstats.a || {}) }, b: { k: 0, h: 0, c: 0, t: 0, ...(raw.wstats.b || {}) } };
+    }
+    if (raw.daily && typeof raw.daily === 'object') {
+      d.daily = { a: { ...emptyDaily(), ...(raw.daily.a || {}) }, b: { ...emptyDaily(), ...(raw.daily.b || {}) } };
+    }
     if (raw.mood && typeof raw.mood === 'object') d.mood = { a: raw.mood.a || null, b: raw.mood.b || null };
     if (raw.note && typeof raw.note === 'object') d.note = { a: raw.note.a || null, b: raw.note.b || null };
-    if ('items' in raw) d.items = toArr(raw.items);
-    if ('tasks' in raw) d.tasks = toArr(raw.tasks).map((t) => ({ kind: 'task', repeat: 'none', assignedTo: '', pendingBy: null, ...t }));
-    if ('rewards' in raw) d.rewards = toArr(raw.rewards).map((r) => ({ kind: 'reward', bg: COLORS[0], ...r }));
-    if ('owned' in raw) d.owned = toArr(raw.owned);
-    if ('goals' in raw) d.goals = toArr(raw.goals).map((g) => ({ byA: 0, byB: 0, bg: COLORS[2], ...g }));
-    if ('dreams' in raw) d.dreams = toArr(raw.dreams);
-    if ('wish' in raw) d.wish = toArr(raw.wish).map((w) => ({ owner: 'a', bookedBy: null, done: false, ...w }));
-    if ('dates' in raw) d.dates = toArr(raw.dates).map((x) => ({ repeat: true, icon: '❤️', ...x }));
+    if ('hug' in raw) d.hug = raw.hug || null;
+    if (raw.qod && typeof raw.qod === 'object') d.qod = { day: raw.qod.day || localDay(), a: raw.qod.a || '', b: raw.qod.b || '', rewarded: !!raw.qod.rewarded };
+    ARR_KEYS.forEach((k) => { if (k in raw) d[k] = toArr(raw[k]); });
+    d.tasks = d.tasks.map((t) => ({ kind: 'task', repeat: 'none', assignedTo: '', pendingBy: null, doneAt: null, ...t }));
+    d.rewards = d.rewards.map((r) => ({ kind: 'reward', bg: COLORS[0], ...r }));
+    d.goals = d.goals.map((g) => ({ byA: 0, byB: 0, bg: COLORS[2], ...g }));
+    d.wish = d.wish.map((w) => ({ owner: 'a', bookedBy: null, done: false, ...w }));
+    d.dates = d.dates.map((x) => ({ repeat: true, icon: '❤️', ...x }));
     if (raw.wheel && typeof raw.wheel === 'object') {
       const dw = defWheel();
-      d.wheel = {
-        food: toArr(raw.wheel.food).length ? toArr(raw.wheel.food) : dw.food.slice(),
-        movie: toArr(raw.wheel.movie).length ? toArr(raw.wheel.movie) : dw.movie.slice(),
-        custom: toArr(raw.wheel.custom).length ? toArr(raw.wheel.custom) : dw.custom.slice()
+      d.wheel = { food: toArr(raw.wheel.food).length ? toArr(raw.wheel.food) : dw.food.slice(), movie: toArr(raw.wheel.movie).length ? toArr(raw.wheel.movie) : dw.movie.slice(), custom: toArr(raw.wheel.custom).length ? toArr(raw.wheel.custom) : dw.custom.slice() };
+    }
+    if ('bottle' in raw) { const bt = toArr(raw.bottle); if (bt.length) d.bottle = bt; }
+    if (raw.game && typeof raw.game === 'object') {
+      const eg = emptyGame();
+      d.game = {
+        rps: { ...eg.rps, ...(raw.game.rps || {}) },
+        ttt: { ...eg.ttt, ...(raw.game.ttt || {}), b: Array.from({ length: 9 }, (_, i) => (raw.game.ttt && raw.game.ttt.b && raw.game.ttt.b[i]) || '') }
       };
     }
-    if ('log' in raw) d.log = toArr(raw.log);
     return d;
   }
 
   function loadInitial(done) {
-    try {
-      const p = localStorage.getItem(PTR_KEY);
-      if (p) cfg = { ...cfg, ...JSON.parse(p) };
-    } catch (e) {}
+    try { const p = localStorage.getItem(PTR_KEY); if (p) cfg = { ...cfg, ...JSON.parse(p) }; } catch (e) {}
     if (!cfg.url && DEF_CFG.firebaseUrl) cfg.url = cleanUrl(DEF_CFG.firebaseUrl);
     if (!cfg.room && DEF_CFG.room) cfg.room = cleanRoom(DEF_CFG.room);
     if (!cfg.notifyUrl && DEF_CFG.notifyUrl) cfg.notifyUrl = cleanUrl(DEF_CFG.notifyUrl);
     if (!cfg.notifySecret && DEF_CFG.notifySecret) cfg.notifySecret = String(DEF_CFG.notifySecret);
+    if (cfg.pinHash) pinState = { mode: 'unlock', buf: '', first: '', err: '' };
     applyTheme();
-
-    try {
-      const raw = localStorage.getItem(DATA_KEY) || localStorage.getItem(LEGACY_KEY);
-      if (raw) S = normalizeState(JSON.parse(raw));
-    } catch (e) {}
+    try { const raw = localStorage.getItem(DATA_KEY) || localStorage.getItem(LEGACY_KEY); if (raw) S = normalizeState(JSON.parse(raw)); } catch (e) {}
 
     let paired = false;
     if (location.hash && location.hash.startsWith('#pair=')) {
       try {
         const b64 = location.hash.slice(6).replace(/-/g, '+').replace(/_/g, '/');
         const pad = b64 + '==='.slice((b64.length + 3) % 4);
-        const bytes = Uint8Array.from(atob(pad), (c) => c.charCodeAt(0));
-        const obj = JSON.parse(new TextDecoder().decode(bytes));
+        const obj = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(pad), (c) => c.charCodeAt(0))));
         if (obj.u && obj.r) {
-          cfg.url = cleanUrl(obj.u);
-          cfg.room = cleanRoom(obj.r);
+          cfg.url = cleanUrl(obj.u); cfg.room = cleanRoom(obj.r);
           if (obj.nu) cfg.notifyUrl = cleanUrl(obj.nu);
           if (obj.ns) cfg.notifySecret = String(obj.ns);
-          saveCfg();
-          paired = true;
+          saveCfg(); paired = true;
         }
       } catch (e) {}
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
@@ -387,13 +385,14 @@
         tg.CloudStorage.getItem(PTR_KEY, (err, v) => {
           if (!err && v) {
             try {
-              const obj = JSON.parse(v);
-              if (obj.url) cfg.url = cleanUrl(obj.url);
-              if (obj.room) cfg.room = cleanRoom(obj.room);
-              if (obj.nu) cfg.notifyUrl = cleanUrl(obj.nu);
-              if (obj.ns) cfg.notifySecret = String(obj.ns);
-              if (obj.who === 'a' || obj.who === 'b') cfg.who = obj.who;
-              if (obj.theme && THEMES[obj.theme]) cfg.theme = obj.theme;
+              const o = JSON.parse(v);
+              if (o.url) cfg.url = cleanUrl(o.url);
+              if (o.room) cfg.room = cleanRoom(o.room);
+              if (o.nu) cfg.notifyUrl = cleanUrl(o.nu);
+              if (o.ns) cfg.notifySecret = String(o.ns);
+              if (o.who === 'a' || o.who === 'b') cfg.who = o.who;
+              if (o.theme && THEMES[o.theme]) cfg.theme = o.theme;
+              if (typeof o.sound === 'boolean') cfg.sound = o.sound;
               localStorage.setItem(PTR_KEY, JSON.stringify(cfg));
             } catch (e) {}
           }
@@ -407,26 +406,69 @@
 
   function autoCaptureTgId() {
     if (!inTg || !tg.initDataUnsafe || !tg.initDataUnsafe.user || !tg.initDataUnsafe.user.id) return;
-    const id = String(tg.initDataUnsafe.user.id);
-    const key = cfg.who === 'b' ? 'chatB' : 'chatA';
-    if (S.meta[key] !== id) {
-      S.meta[key] = id;
-      markDirty(['meta']);
+    const id = String(tg.initDataUnsafe.user.id), key = cfg.who === 'b' ? 'chatB' : 'chatA';
+    if (S.meta[key] !== id) { S.meta[key] = id; markDirty(['meta']); }
+  }
+
+  function checkHugIncoming(h) {
+    if (!h || !h.id || h.by === cfg.who) return;
+    let last = '';
+    try { last = localStorage.getItem(HUG_KEY) || ''; } catch (e) {}
+    if (String(h.id) === last) return;
+    try { localStorage.setItem(HUG_KEY, String(h.id)); } catch (e) {}
+    if (Date.now() - (h.at || 0) < 3600000) {
+      FX.hearts(18); sfx('hug'); toast(T('toast.hugFrom', { name: pName(h.by) }));
     }
   }
 
   function checkRecurring() {
-    const td = localDay(), wk = weekKey();
-    let tasksChanged = false, metaChanged = false;
+    const td = localDay(), wk = weekKey(), now = Date.now();
+    let tasksChanged = false, metaChanged = false, wsChanged = false, qodChanged = false;
+    // Автоудаление одноразовых выполненных через 24 часа
+    const before = S.tasks.length;
+    S.tasks = S.tasks.filter((t) => !(t.by && (t.repeat === 'none' || !t.repeat) && t.doneAt && (now - t.doneAt >= 86400000)));
+    if (S.tasks.length !== before) tasksChanged = true;
+
     if (S.meta.lastDaily !== td) {
-      S.tasks.forEach((t) => { if (t.repeat === 'daily' && (t.by || t.pendingBy)) { t.by = null; t.pendingBy = null; tasksChanged = true; } });
+      S.tasks.forEach((t) => { if (t.repeat === 'daily' && (t.by || t.pendingBy)) { t.by = null; t.pendingBy = null; t.doneAt = null; tasksChanged = true; } });
       S.meta.lastDaily = td; metaChanged = true;
     }
     if (S.meta.lastWeekly !== wk) {
-      S.tasks.forEach((t) => { if (t.repeat === 'weekly' && (t.by || t.pendingBy)) { t.by = null; t.pendingBy = null; tasksChanged = true; } });
+      S.tasks.forEach((t) => { if (t.repeat === 'weekly' && (t.by || t.pendingBy)) { t.by = null; t.pendingBy = null; t.doneAt = null; tasksChanged = true; } });
       S.meta.lastWeekly = wk; metaChanged = true;
     }
-    if (metaChanged) markDirty(tasksChanged ? ['tasks', 'meta'] : ['meta']);
+    if (S.wstats.week !== wk) {
+      S.wstats = { week: wk, a: { k: 0, h: 0, c: 0, t: 0 }, b: { k: 0, h: 0, c: 0, t: 0 } };
+      wsChanged = true;
+    }
+    if (S.qod.day !== td) {
+      S.qod = { day: td, a: '', b: '', rewarded: false };
+      qodChanged = true;
+    }
+    const dirty = [];
+    if (tasksChanged) dirty.push('tasks');
+    if (metaChanged) dirty.push('meta');
+    if (wsChanged) dirty.push('wstats');
+    if (qodChanged) dirty.push('qod');
+    if (dirty.length) markDirty(dirty);
+  }
+
+  function recordWeeklyStat(w, cat, delta) {
+    if (S.wstats.week !== weekKey()) S.wstats = { week: weekKey(), a: { k: 0, h: 0, c: 0, t: 0 }, b: { k: 0, h: 0, c: 0, t: 0 } };
+    const st = S.wstats[w];
+    st.t = Math.max(0, (st.t || 0) + delta);
+    if (cat === 'Кухня') st.k = Math.max(0, (st.k || 0) + delta);
+    else if (cat === 'Дом') st.h = Math.max(0, (st.h || 0) + delta);
+    else if (cat === 'Забота') st.c = Math.max(0, (st.c || 0) + delta);
+  }
+
+  function getTitleKey(w) {
+    const st = S.wstats[w] || { k: 0, h: 0, c: 0, t: 0 };
+    const ost = S.wstats[other(w)] || { t: 0 };
+    const bestCat = [['chef', st.k], ['cozy', st.h], ['care', st.c]].sort((a, b) => b[1] - a[1])[0];
+    if (bestCat[1] >= 3) return 'title.' + bestCat[0];
+    if (st.t >= 5 && st.t >= ost.t) return 'title.champ';
+    return '';
   }
 
   function activeStreak() {
@@ -435,8 +477,7 @@
   }
 
   function recordStreak(w) {
-    const td = localDay(), yd = yesterdayDay();
-    const k = w === 'b' ? 'daysB' : 'daysA';
+    const td = localDay(), yd = yesterdayDay(), k = w === 'b' ? 'daysB' : 'daysA';
     if (S.streak[k] === td) return [];
     S.streak[k] = td;
     const dirty = ['streak'];
@@ -448,42 +489,64 @@
         S.pts.a += 25; S.pts.b += 25;
         dirty.push('pts/a', 'pts/b', 'log');
         addLog('streakBonus', { n: S.streak.count }, w);
+        FX.confetti(); sfx('win');
         toast(T('toast.streakBonus', { n: S.streak.count }));
         notify('both', T('log.streakBonus', { n: S.streak.count, g: cur().g }));
-      } else {
-        addLog('streak', { n: S.streak.count }, w);
-        dirty.push('log');
-      }
+      } else { addLog('streak', { n: S.streak.count }, w); dirty.push('log'); }
     }
     return dirty;
   }
 
-  // ---------- Firebase RTDB REST + SSE синхронизация ----------
-  const ALL_KEYS = ['meta', 'pts', 'streak', 'mood', 'note', 'items', 'tasks', 'rewards', 'owned', 'goals', 'dreams', 'wish', 'dates', 'wheel', 'log'];
-  const ARR_KEYS = ['items', 'tasks', 'rewards', 'owned', 'goals', 'dreams', 'wish', 'dates', 'log'];
-  const isPending = (k) => sync.dirty.has(k) || sync.inFlight.has(k);
-
-  function markDirty(keys) {
-    saveLocal();
-    if (!hasSync()) return;
-    keys.forEach((k) => sync.dirty.add(k));
-    if (!navigator.onLine) { setSyncState('busy', 'offline'); return; }
-    clearTimeout(sync.timer);
-    sync.timer = setTimeout(flushSync, 260);
+  function nextLoginDay(w) {
+    const d = S.daily[w] || emptyDaily(), td = localDay(), yd = yesterdayDay();
+    if (d.lastClaim === td) return { claimed: true, day: d.loginStreak || 1 };
+    if (d.lastClaim === yd) return { claimed: false, day: (d.loginStreak % 7) + 1 };
+    return { claimed: false, day: 1 };
   }
 
+  function getGamePtsToday(w) {
+    const d = S.daily[w] || emptyDaily();
+    return d.gameDay === localDay() ? (Number(d.gamePts) || 0) : 0;
+  }
+
+  function awardGamePts(w, gameName) {
+    const td = localDay();
+    if (S.daily[w].gameDay !== td) { S.daily[w].gameDay = td; S.daily[w].gamePts = 0; }
+    const left = Math.max(0, GAME_CAP - S.daily[w].gamePts);
+    const give = Math.min(GAME_WIN_PTS, left);
+    if (give > 0) {
+      S.pts[w] += give; S.daily[w].gamePts += give;
+      addLog('game', { w, title: gameName }, w);
+      FX.confetti(); sfx('win');
+      toast(T('toast.gameWin', { name: pName(w), n: give, g: cur().g }));
+      return ['pts/' + w, 'daily/' + w, 'log'];
+    }
+    sfx('win'); toast(T('toast.gameCap'));
+    return [];
+  }
+
+  function todayQuestion() {
+    const list = PACK.QUESTIONS[lang] || PACK.QUESTIONS.ru;
+    const idx = Math.floor(Date.now() / 86400000) % list.length;
+    return list[idx];
+  }
+
+  // ---------- Firebase RTDB REST + SSE ----------
+  const isPending = (k) => sync.dirty.has(k) || sync.inFlight.has(k);
+  function markDirty(keys) {
+    saveLocal(); if (!hasSync()) return;
+    keys.forEach((k) => sync.dirty.add(k));
+    if (!navigator.onLine) { setSyncState('busy', 'offline'); return; }
+    clearTimeout(sync.timer); sync.timer = setTimeout(flushSync, 260);
+  }
   function buildPatch(keys) {
     const out = {};
     keys.forEach((k) => {
-      if (k.includes('/')) {
-        const [a, b] = k.split('/');
-        out[k] = S[a] ? S[a][b] : null;
-      } else out[k] = S[k];
+      if (k.includes('/')) { const [a, b] = k.split('/'); out[k] = S[a] ? S[a][b] : null; }
+      else out[k] = S[k];
     });
-    out._ts = Date.now();
-    return out;
+    out._ts = Date.now(); return out;
   }
-
   async function flushSync() {
     if (!hasSync() || sync.flushing || sync.dirty.size === 0) return;
     if (!navigator.onLine) { setSyncState('busy', 'offline'); return; }
@@ -492,11 +555,7 @@
     batch.forEach((k) => { sync.dirty.delete(k); sync.inFlight.add(k); });
     setSyncState('busy', 'saving');
     try {
-      const res = await fetch(roomUrl() + '.json', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildPatch(batch))
-      });
+      const res = await fetch(roomUrl() + '.json', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildPatch(batch)) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       setSyncState('ok', 'ok');
     } catch (e) {
@@ -505,12 +564,10 @@
     } finally {
       batch.forEach((k) => sync.inFlight.delete(k));
       sync.flushing = false;
-      if (sync.dirty.size > 0 && navigator.onLine && sync.state !== 'err') {
-        sync.timer = setTimeout(flushSync, 500);
-      }
+      if (sync.dirty.size > 0 && navigator.onLine && sync.state !== 'err') sync.timer = setTimeout(flushSync, 500);
     }
   }
-
+  const SUB_KEYS = ['pts', 'daily', 'mood', 'note'];
   function applyRemoteRoot(data, allowInit) {
     if (data === null || typeof data !== 'object' || !data.meta) {
       if (allowInit) { ALL_KEYS.forEach((k) => sync.dirty.add(k)); flushSync(); }
@@ -519,52 +576,27 @@
     const merged = { ...data };
     ARR_KEYS.forEach((k) => { if (!(k in merged)) merged[k] = []; });
     const d = normalizeState(merged);
-    if (!isPending('meta')) S.meta = d.meta;
-    if (!isPending('pts') && !isPending('pts/a')) S.pts.a = d.pts.a;
-    if (!isPending('pts') && !isPending('pts/b')) S.pts.b = d.pts.b;
-    if (!isPending('streak')) S.streak = d.streak;
-    if (!isPending('mood') && !isPending('mood/a')) S.mood.a = d.mood.a;
-    if (!isPending('mood') && !isPending('mood/b')) S.mood.b = d.mood.b;
-    if (!isPending('note') && !isPending('note/a')) S.note.a = d.note.a;
-    if (!isPending('note') && !isPending('note/b')) S.note.b = d.note.b;
-    if (!isPending('wheel')) S.wheel = d.wheel;
+    ['meta', 'streak', 'wstats', 'hug', 'qod', 'wheel', 'bottle', 'game'].forEach((k) => { if (!isPending(k)) S[k] = d[k]; });
+    SUB_KEYS.forEach((k) => ['a', 'b'].forEach((w) => { if (!isPending(k) && !isPending(`${k}/${w}`)) S[k][w] = d[k][w]; }));
     ARR_KEYS.forEach((k) => { if (!isPending(k)) S[k] = d[k]; });
-    saveLocal();
-    checkRecurring();
-    safeRender();
+    saveLocal(); checkHugIncoming(S.hug); checkRecurring(); safeRender();
   }
-
   function applyRemotePath(path, data) {
     if (path === '/') return applyRemoteRoot(data, true);
-    const parts = path.replace(/^\/+/, '').split('/');
-    const k = parts[0], sub = parts[1];
+    const parts = path.replace(/^\/+/, '').split('/'), k = parts[0], sub = parts[1];
     if (k === '_ts') return;
-    if (k === 'pts' || k === 'mood' || k === 'note') {
-      if (sub === 'a' || sub === 'b') {
-        if (!isPending(k) && !isPending(`${k}/${sub}`)) {
-          S[k][sub] = k === 'pts' ? Math.max(0, Number(data) || 0) : (data || null);
-        }
-      } else if (data && typeof data === 'object') {
-        ['a', 'b'].forEach((w) => {
-          if (w in data && !isPending(k) && !isPending(`${k}/${w}`)) {
-            S[k][w] = k === 'pts' ? Math.max(0, Number(data[w]) || 0) : (data[w] || null);
-          }
-        });
-      }
-    } else if (k === 'meta' && data && !isPending('meta')) {
-      S.meta = { ...S.meta, ...data };
-      if (!P[S.meta.style]) S.meta.style = 'hearts';
-    } else if (k === 'streak' && data && !isPending('streak')) {
-      S.streak = { ...S.streak, ...data };
-    } else if (k === 'wheel' && data && !isPending('wheel')) {
-      S.wheel = normalizeState({ wheel: data }).wheel;
+    if (SUB_KEYS.includes(k)) {
+      const normSub = (v) => k === 'pts' ? Math.max(0, Number(v) || 0) : k === 'daily' ? { ...emptyDaily(), ...(v || {}) } : (v || null);
+      if (sub === 'a' || sub === 'b') { if (!isPending(k) && !isPending(`${k}/${sub}`)) S[k][sub] = normSub(data); }
+      else if (data && typeof data === 'object') ['a', 'b'].forEach((w) => { if (w in data && !isPending(k) && !isPending(`${k}/${w}`)) S[k][w] = normSub(data[w]); });
+    } else if (['meta', 'streak', 'wstats', 'hug', 'qod', 'wheel', 'bottle', 'game'].includes(k) && !isPending(k)) {
+      S[k] = normalizeState({ [k]: data })[k];
+      if (k === 'hug') checkHugIncoming(S.hug);
     } else if (ARR_KEYS.includes(k) && !isPending(k)) {
       S[k] = normalizeState({ [k]: data ?? [] })[k];
     }
-    saveLocal();
-    safeRender();
+    saveLocal(); safeRender();
   }
-
   async function pullSync(manual = false) {
     if (!hasSync()) { setSyncState('off', 'local'); return; }
     if (!navigator.onLine) { setSyncState('busy', 'offline'); return; }
@@ -572,46 +604,34 @@
     try {
       const res = await fetch(roomUrl() + '.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      applyRemoteRoot(data, true);
+      applyRemoteRoot(await res.json(), true);
       if (sync.dirty.size === 0 && sync.inFlight.size === 0) setSyncState('ok', 'ok');
       if (manual) toast(T('toast.synced'));
-    } catch (e) {
-      setSyncState('err', 'netErr');
-      if (manual) toast(T('toast.noConnect'));
-    }
+    } catch (e) { setSyncState('err', 'netErr'); if (manual) toast(T('toast.noConnect')); }
   }
-
   function stopSync() {
     if (sync.es) { try { sync.es.close(); } catch (e) {} sync.es = null; }
     if (sync.poll) { clearInterval(sync.poll); sync.poll = null; }
     if (sync.retryTimer) { clearTimeout(sync.retryTimer); sync.retryTimer = null; }
   }
-
   function startSync() {
-    stopSync();
-    if (!hasSync()) { setSyncState('off', 'local'); return; }
+    stopSync(); if (!hasSync()) { setSyncState('off', 'local'); return; }
     setSyncState('busy', 'connecting');
     pullSync(false).then(() => { autoCaptureTgId(); flushSync(); });
-
     if (typeof EventSource !== 'undefined') {
       try {
-        const es = new EventSource(roomUrl() + '.json');
-        sync.es = es;
+        const es = new EventSource(roomUrl() + '.json'); sync.es = es;
         es.addEventListener('open', () => { sync.retry = 4000; if (sync.dirty.size === 0) setSyncState('ok', 'ok'); });
         es.addEventListener('put', (ev) => { try { const m = JSON.parse(ev.data); applyRemotePath(m.path, m.data); } catch (e) {} });
         es.addEventListener('patch', (ev) => {
           try {
             const m = JSON.parse(ev.data);
-            if (m.path === '/' && m.data && typeof m.data === 'object') {
-              Object.entries(m.data).forEach(([k, v]) => applyRemotePath('/' + k, v));
-            } else applyRemotePath(m.path, m.data);
+            if (m.path === '/' && m.data && typeof m.data === 'object') Object.entries(m.data).forEach(([k, v]) => applyRemotePath('/' + k, v));
+            else applyRemotePath(m.path, m.data);
           } catch (e) {}
         });
         es.onerror = () => {
-          try { es.close(); } catch (e) {}
-          sync.es = null;
-          if (!hasSync()) return;
+          try { es.close(); } catch (e) {} sync.es = null; if (!hasSync()) return;
           setSyncState('busy', navigator.onLine ? 'reconnecting' : 'offline');
           clearTimeout(sync.retryTimer);
           sync.retryTimer = setTimeout(() => { if (hasSync() && !sync.es && !document.hidden) startSync(); }, sync.retry);
@@ -625,17 +645,13 @@
       if (sync.dirty.size > 0) flushSync();
     }, 15000);
   }
-
   window.addEventListener('online', () => { if (hasSync()) { startSync(); flushSync(); } });
   window.addEventListener('offline', () => { if (hasSync()) setSyncState('busy', 'offline'); });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      checkRecurring();
-      if (hasSync()) {
-        pullSync(false); flushSync();
-        if (!sync.es || sync.es.readyState !== 1) startSync();
-      }
-    }
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (cfg.pinHash && hiddenAt && Date.now() - hiddenAt > 120000) { pinState = { mode: 'unlock', buf: '', first: '', err: '' }; renderPin(); }
+    checkRecurring();
+    if (hasSync()) { pullSync(false); flushSync(); if (!sync.es || sync.es.readyState !== 1) startSync(); }
   });
 
   // ---------- иконки ----------
@@ -649,13 +665,27 @@
   };
   const svg = (p, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const TAB_KEYS = ['home', 'shop', 'tasks', 'store', 'plans'];
-
-  const avHtml = (w, valOverride) => {
-    const v = valOverride !== undefined ? valOverride : (w === 'b' ? S.meta.avB : S.meta.avA);
-    if (isImgData(v)) return `<img src="${v}" alt="">`;
-    return esc(v || pName(w)[0] || '?');
-  };
+  const avHtml = (w, v) => { const x = v !== undefined ? v : (w === 'b' ? S.meta.avB : S.meta.avA); return isImgData(x) ? `<img src="${x}" alt="">` : esc(x || pName(w)[0] || '?'); };
   const avBg = (w) => w === 'b' ? 'linear-gradient(140deg,#C9B6FF,#9C7BF0)' : 'linear-gradient(140deg,#FFC9DA,#F59BB8)';
+
+  // ---------- PIN экран ----------
+  function renderPin() {
+    const el = document.getElementById('pinLock');
+    if (!pinState.mode) { el.innerHTML = ''; return; }
+    const ttl = pinState.mode === 'new' ? T('pin.new') : pinState.mode === 'confirm' ? T('pin.confirm') : T('pin.enter');
+    el.innerHTML = `<div class="pin-ov">
+      <div style="font-size:38px">🔒</div>
+      <h2 style="margin:0">${esc(ttl)}</h2>
+      <div class="pin-dots">${[0, 1, 2, 3].map((i) => `<i class="${i < pinState.buf.length ? 'on' : ''}"></i>`).join('')}</div>
+      <div style="min-height:18px;font-size:13px;font-weight:800;color:var(--danger)">${esc(pinState.err)}</div>
+      <div class="pin-pad">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button data-a="pinKey" data-v="${d}">${d}</button>`).join('')}
+        <button data-a="pinCancel" style="font-size:13px;font-weight:800;color:var(--muted)">${pinState.mode === 'unlock' ? '' : T('cancel')}</button>
+        <button data-a="pinKey" data-v="0">0</button>
+        <button data-a="pinBack" style="font-size:20px">⌫</button>
+      </div>
+    </div>`;
+  }
 
   // ---------- экраны ----------
   function header() {
@@ -672,7 +702,7 @@
         </div>
       </div>
       <div class="head-r">
-        <div class="bal">${pt()} ${S.pts[cfg.who]}</div>
+        <div class="bal">${pt()} ${S.pts[cfg.who]}${isBoosted(cfg.who) ? ` <span class="boost">x2</span>` : ''}</div>
         <button class="gear" data-a="openSettings" aria-label="${esc(T('set.title'))}">${svg(ICON.gear, 19)}</button>
       </div>
     </div>`;
@@ -680,87 +710,89 @@
 
   function installBanner() {
     if (cfg.hideInstall || isStandalone) return '';
-    if (inTg && tg && tg.addToHomeScreen) {
-      return `<div class="banner"><div class="bt">${T('banner.tg')}</div><button class="ba" data-a="install">${T('banner.tgBtn')}</button><button class="bx" data-a="hideInstall" aria-label="${esc(T('hide'))}">×</button></div>`;
-    }
-    if (!inTg && installEvt) {
-      return `<div class="banner"><div class="bt">${T('banner.pwa')}</div><button class="ba" data-a="install">${T('banner.pwaBtn')}</button><button class="bx" data-a="hideInstall" aria-label="${esc(T('hide'))}">×</button></div>`;
-    }
-    if (!inTg && isIOS) {
-      return `<div class="banner"><div class="bt">${T('banner.ios')}</div><button class="bx" data-a="hideInstall" aria-label="${esc(T('hide'))}">×</button></div>`;
-    }
+    if (inTg && tg && tg.addToHomeScreen) return `<div class="banner"><div class="bt">${T('banner.tg')}</div><button class="ba" data-a="install">${T('banner.tgBtn')}</button><button class="bx" data-a="hideInstall">×</button></div>`;
+    if (!inTg && installEvt) return `<div class="banner"><div class="bt">${T('banner.pwa')}</div><button class="ba" data-a="install">${T('banner.pwaBtn')}</button><button class="bx" data-a="hideInstall">×</button></div>`;
+    if (!inTg && isIOS) return `<div class="banner"><div class="bt">${T('banner.ios')}</div><button class="bx" data-a="hideInstall">×</button></div>`;
     return '';
   }
 
   function nearestDateHtml() {
-    const upcoming = S.dates
-      .map((d) => ({ ...d, diff: daysUntil(d.date, d.repeat) }))
-      .filter((d) => d.diff !== null && d.diff >= 0)
-      .sort((a, b) => a.diff - b.diff)[0];
-    if (!upcoming) return '';
-    const when = upcoming.diff === 0 ? T('days.todayLow') : upcoming.diff === 1 ? T('days.tomorrowLow') : T('days.in', { n: upcoming.diff });
-    return `<button class="datepill" data-a="goDates">${esc(upcoming.icon || '❤️')} ${esc(upcoming.title)} — ${esc(when)}</button>`;
-  }
-
-  function daysText() {
-    if (!S.meta.startDate) return `<button class="sbtn" data-a="openSettings" style="font-size:13px;justify-content:center;width:100%">${T('home.setDate')}</button>`;
-    const start = new Date(S.meta.startDate + 'T00:00:00');
-    if (isNaN(start)) return '';
-    const diff = Math.max(0, Math.floor((Date.now() - start.getTime()) / 86400000));
-    return `<div class="sub">${esc(T('home.together', { n: diff }))}</div>`;
-  }
-
-  function noteBlock() {
-    const ow = other(cfg.who);
-    const n = S.note[ow];
-    if (n && n.text && !n.read) {
-      return `<div class="notecard">
-        <div class="between"><div class="t17" style="font-size:14px">${esc(T('home.noteFrom', { name: pName(ow) }))}</div><span class="logd">${relTime(n.at)}</span></div>
-        <div class="notetxt">${esc(n.text)}</div>
-        <div class="row" style="justify-content:flex-end">
-          <button class="btn sm secb" data-a="openNote">${T('home.reply')}</button>
-          <button class="btn sm" data-a="readNote">${T('home.read')}</button>
-        </div>
-      </div>`;
-    }
-    return '';
+    const up = S.dates.map((d) => ({ ...d, diff: daysUntil(d.date, d.repeat) })).filter((d) => d.diff !== null && d.diff >= 0).sort((a, b) => a.diff - b.diff)[0];
+    if (!up) return '';
+    const when = up.diff === 0 ? T('days.todayLow') : up.diff === 1 ? T('days.tomorrowLow') : T('days.in', { n: up.diff });
+    return `<button class="datepill" data-a="goDates">${esc(up.icon || '❤️')} ${esc(up.title)} — ${esc(when)}</button>`;
   }
 
   function home() {
-    const max = Math.max(S.pts.a, S.pts.b, 1);
-    const bar = (v) => Math.round(46 + 88 * v / max);
+    const w = cfg.who, ow = other(w), td = localDay();
+    const max = Math.max(S.pts.a, S.pts.b, 1), bar = (v) => Math.round(46 + 86 * v / max);
     const done = S.tasks.filter((t) => t.by && t.kind !== 'penalty').length;
     const openTasks = S.tasks.filter((t) => !t.by && t.kind !== 'penalty').length;
-    const st = activeStreak(), td = localDay();
-    const myMood = S.mood[cfg.who], pMood = S.mood[other(cfg.who)];
-    const pendCount = S.tasks.filter((t) => t.pendingBy && t.pendingBy !== cfg.who).length;
+    const st = activeStreak();
+    const myMood = S.mood[w], pMood = S.mood[ow];
+    const pendCount = S.tasks.filter((t) => t.pendingBy && t.pendingBy !== w).length;
+    const assCount = S.tasks.filter((t) => t.assignedTo === w && !t.by).length;
+    const eveningRem = new Date().getHours() >= 19 && S.streak[w === 'b' ? 'daysB' : 'daysA'] !== td;
+    const chestDone = (S.daily[w] && S.daily[w].lastChest) === td;
+    const b7 = nextLoginDay(w);
+    const n = S.note[ow];
+    const myAns = S.qod[w], pAns = S.qod[ow];
+    const daysEl = S.meta.startDate && !isNaN(new Date(S.meta.startDate + 'T00:00:00'))
+      ? `<div class="sub">${esc(T('home.together', { n: Math.max(0, Math.floor((Date.now() - new Date(S.meta.startDate + 'T00:00:00')) / 86400000)) }))}</div>`
+      : `<button class="sbtn" data-a="openSettings" style="font-size:13px;justify-content:center;width:100%">${T('home.setDate')}</button>`;
+
     return `<div class="col">
       ${installBanner()}
-      ${noteBlock()}
-      <div style="text-align:center">
-        <div style="display:inline-block;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 16px;font-size:13px;color:var(--muted);font-weight:700">${esc(T('home.hi', { a: pName('a'), b: pName('b') }))}</div>
-        <h1 style="margin:9px 0 3px;font-size:28px">${T('home.title')}</h1>
-        ${daysText()}
-        ${nearestDateHtml()}
+      ${n && n.text && !n.read ? `<div class="notecard">
+        <div class="between"><div class="t17" style="font-size:14px">${esc(T('home.noteFrom', { name: pName(ow) }))}</div><span class="logd">${relTime(n.at)}</span></div>
+        <div class="notetxt">${esc(n.text)}</div>
+        <div class="row" style="justify-content:flex-end"><button class="btn sm secb" data-a="openNote">${T('home.reply')}</button><button class="btn sm" data-a="readNote">${T('home.read')}</button></div>
+      </div>` : ''}
+
+      <div class="bonusbar">
+        <button class="bonusbtn ${chestDone ? 'done' : ''}" data-a="openChest" ${chestDone ? 'disabled' : ''}>${T(chestDone ? 'home.chestDone' : 'home.chest')}</button>
+        <button class="bonusbtn alt ${b7.claimed ? 'done' : ''}" data-a="openBonus7">${b7.claimed ? T('home.bonus7Done') : esc(T('home.bonus7', { n: b7.day }))}</button>
       </div>
 
-      ${pendCount ? `<button class="banner" style="background:var(--warn-bg);text-align:left" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.pend', { name: pName(other(cfg.who)), n: pendCount }))}</div><span style="font-weight:900">→</span></button>` : ''}
+      ${pendCount ? `<button class="banner" style="background:var(--warn-bg);text-align:left" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.pend', { name: pName(ow), n: pendCount }))}</div><b>→</b></button>` : ''}
+      ${assCount ? `<button class="banner" style="text-align:left" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.assigned', { n: assCount }))}</div><b>→</b></button>` : ''}
+      ${eveningRem ? `<div class="banner" style="background:var(--warn-bg)"><div class="bt">${T('home.remStreak')}</div></div>` : ''}
+
+      <div style="text-align:center">
+        <div style="display:inline-block;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 15px;font-size:13px;color:var(--muted);font-weight:700">${esc(T('home.hi', { a: pName('a'), b: pName('b') }))}</div>
+        <h1 style="margin:8px 0 3px;font-size:27px">${T('home.title')}</h1>
+        ${daysEl}
+        ${nearestDateHtml()}
+      </div>
 
       <div class="card">
         <div class="between" style="margin-bottom:8px">
           <div class="t17">${T('home.mood')}</div>
-          <button class="sbtn" style="color:var(--accent);font-weight:800" data-a="openNote">${T('home.leaveNote')}</button>
+          <div class="row" style="gap:10px">
+            <button class="sbtn" style="color:var(--danger);font-weight:900" data-a="sendHug">${T('home.hugBtn')}</button>
+            <button class="sbtn" style="color:var(--accent);font-weight:800" data-a="openNote">${T('home.leaveNote')}</button>
+          </div>
         </div>
         <div class="moodbox">
           <button class="mooditem" data-a="openMood">
             <span class="moode">${esc(myMood ? myMood.e : '➕')}</span>
-            <div style="min-width:0"><div class="moodn">${esc(T('head.you', { name: pName(cfg.who) }))}</div><div class="moodt">${esc(myMood ? myMood.t : T('home.pickMood'))}</div></div>
+            <div style="min-width:0"><div class="moodn">${esc(T('head.you', { name: pName(w) }))}</div><div class="moodt">${esc(myMood ? myMood.t : T('home.pickMood'))}</div></div>
           </button>
           <div class="mooditem">
             <span class="moode">${esc(pMood ? pMood.e : '💭')}</span>
-            <div style="min-width:0"><div class="moodn">${esc(pName(other(cfg.who)))}</div><div class="moodt">${esc(pMood ? pMood.t : T('home.quiet'))}</div></div>
+            <div style="min-width:0"><div class="moodn">${esc(pName(ow))}</div><div class="moodt">${esc(pMood ? pMood.t : T('home.quiet'))}</div></div>
           </div>
         </div>
+      </div>
+
+      <div class="qcard">
+        <div class="between"><div class="t17" style="font-size:14px">${T('home.qTitle')}</div><span class="sub" style="font-size:11px;font-weight:800">${T('home.qBonus', { g: cur().g })}</span></div>
+        <div class="qtxt">${esc(todayQuestion())}</div>
+        ${myAns ? `<div class="qans"><b>${esc(pName(w))}:</b> ${esc(myAns)}</div>` : ''}
+        ${myAns && pAns ? `<div class="qans"><b>${esc(pName(ow))}:</b> ${esc(pAns)}</div>`
+          : myAns ? `<div class="qans locked">${esc(T('home.qWait', { name: pName(ow) }))}</div>`
+          : pAns ? `<div class="qans locked">${esc(T('home.qLocked', { name: pName(ow) }))}</div>` : ''}
+        ${!myAns ? `<button class="btn sm" data-a="openQod">${T('home.qAnswer')}</button>` : ''}
       </div>
 
       <div class="card">
@@ -768,10 +800,15 @@
           <div class="t17">${T('home.balance')}</div>
           <span class="streak">🔥 ${esc(T('days', { n: st }))}${S.streak.best > st ? esc(T('home.max', { n: S.streak.best })) : ''}</span>
         </div>
-        <div style="display:flex;align-items:flex-end;justify-content:center;gap:28px;height:138px">
-          ${['a', 'b'].map((w) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-            <div style="width:64px;height:${bar(S.pts[w])}px;border-radius:32px;background:${w === 'a' ? 'linear-gradient(180deg,#FFC2D4,#FBE3EB)' : 'linear-gradient(180deg,#D3C2FF,#EEE6FF)'};display:flex;justify-content:center;padding-top:9px;transition:height .3s"><span style="font-weight:900;font-size:15px;color:${w === 'a' ? '#B0315E' : '#5B32C2'}">${S.pts[w]}</span></div>
-            <div style="font-size:13px;font-weight:700">${esc(pName(w))}</div></div>`).join('')}
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:28px;min-height:142px">
+          ${['a', 'b'].map((k) => {
+            const tk = getTitleKey(k);
+            return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+              <div style="width:64px;height:${bar(S.pts[k])}px;border-radius:32px;background:${k === 'a' ? 'linear-gradient(180deg,#FFC2D4,#FBE3EB)' : 'linear-gradient(180deg,#D3C2FF,#EEE6FF)'};display:flex;justify-content:center;padding-top:9px;transition:height .3s"><span style="font-weight:900;font-size:15px;color:${k === 'a' ? '#B0315E' : '#5B32C2'}">${S.pts[k]}</span></div>
+              <div style="font-size:13px;font-weight:800">${esc(pName(k))}</div>
+              ${tk ? `<span class="title-bdg">${T(tk)}</span>` : ''}
+            </div>`;
+          }).join('')}
         </div>
         <div class="between" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border-soft)">
           <div class="row" style="gap:10px">
@@ -788,12 +825,23 @@
         <button class="tile" data-a="tab" data-v="plans" style="background:#E6DAFF"><b>${S.dreams.length}</b><span>${T('home.dreams')}</span></button>
       </div>
 
+      <div class="card">
+        <div class="t17" style="margin-bottom:9px">${T('home.hub')}</div>
+        <div class="hubgrid">
+          <button class="hubbtn" data-a="openGames"><i>🎮</i>${T('hub.games')}</button>
+          <button class="hubbtn" data-a="openWheel"><i>🎡</i>${T('hub.wheel')}</button>
+          <button class="hubbtn" data-a="openJar"><i>🫙</i>${T('hub.jar')}</button>
+          <button class="hubbtn" data-a="openBets"><i>⚔️</i>${T('hub.bets')}</button>
+          <button class="hubbtn" data-a="openMoments"><i>📸</i>${T('hub.moments')}</button>
+          <button class="hubbtn" data-a="openCapsules"><i>⏳</i>${T('hub.capsules')}</button>
+        </div>
+      </div>
+
       ${S.log.length ? `<div class="card"><div class="t17" style="margin-bottom:9px">${T('home.recent')}</div><div class="col" style="gap:7px">
-        ${S.log.slice(0, 6).map((l) => `<div class="logrow"><span class="logdot" style="background:${l.who === 'a' ? '#F08AB0' : '#9C7BF0'}"></span><span class="logt">${esc(logText(l))}</span><span class="logd">${relTime(l.at)}</span></div>`).join('')}
+        ${S.log.slice(0, 5).map((l) => `<div class="logrow"><span class="logdot" style="background:${l.who === 'a' ? '#F08AB0' : '#9C7BF0'}"></span><span class="logt">${esc(logText(l))}</span><span class="logd">${relTime(l.at)}</span></div>`).join('')}
       </div></div>` : ''}
 
       <div class="card">
-        <div class="between" style="margin-bottom:10px"><div class="t17">${T('home.ptsWheel')}</div><button class="btn sm secb" data-a="openWheel">${T('home.wheelBtn')}</button></div>
         <div class="grid4">${Object.keys(P).map((k) => `<button class="sty ${S.meta.style === k ? 'on' : ''}" data-a="style" data-v="${k}"><i style="color:${P[k].c}">${P[k].g}</i><span>${T('sty.' + k)}</span></button>`).join('')}</div>
       </div>
     </div>`;
@@ -809,33 +857,50 @@
       <div class="grid2" style="gap:14px;padding:6px 2px">
         ${S.items.map((it, i) => `<div class="sticker ${it.done ? 'done' : ''}" style="background:${bg[i % 5]};transform:rotate(${rot[i % 6]}deg)">
           <button class="txt" data-a="toggleItem" data-id="${it.id}">${esc(it.text)}</button>
-          <button class="x" style="right:26px;font-size:14px;opacity:.6" data-a="editItem" data-id="${it.id}" aria-label="${esc(T('edit'))}">✎</button>
-          <button class="x" data-a="delItem" data-id="${it.id}" aria-label="${esc(T('del'))}">×</button></div>`).join('')}
+          <button class="x" style="right:26px;font-size:14px;opacity:.6" data-a="editItem" data-id="${it.id}">✎</button>
+          <button class="x" data-a="delItem" data-id="${it.id}">×</button></div>`).join('')}
       </div>
       ${S.items.some((i) => i.done) ? `<button class="ghost" data-a="clearDone">${T('shop.clear')}</button>` : ''}
       ${S.items.length ? '' : `<div class="sub" style="text-align:center">${T('shop.empty')}</div>`}
+      ${S.shopHist.length ? `<div class="card">
+        <div class="between">
+          <button class="sbtn t17" style="color:var(--ink)" data-a="toggleShopHist">${T('shop.hist')} (${S.shopHist.length}) ${ui.showShopHist ? '▴' : '▾'}</button>
+          ${ui.showShopHist ? `<button class="sbtn" style="color:var(--danger)" data-a="clearShopHist">${T('shop.histClear')}</button>` : ''}
+        </div>
+        ${ui.showShopHist ? `<div style="margin-top:8px">${S.shopHist.slice(0, 20).map((h) => `<div class="histrow">
+          <span><b>${esc(h.text)}</b> <span class="sub" style="font-size:11px">· ${fmtTsDay(h.at)}</span></span>
+          <button class="btn sm secb" style="height:28px;padding:0 10px" data-a="readdItem" data-v="${esc(h.text)}">+</button>
+        </div>`).join('')}</div>` : ''}
+      </div>` : ''}
     </div>`;
   }
 
   const chips = (list, curv, act, prefix, dangerVal) => `<div class="chips">${list.map((l) => `<button class="chip ${curv === l ? 'on' : ''} ${l === dangerVal ? 'd' : ''}" data-a="${act}" data-v="${l}">${esc(tx(prefix, l))}</button>`).join('')}</div>`;
 
   function tasks() {
-    const list = S.tasks.filter((t) => ui.taskCat === 'Все' || t.cat === ui.taskCat || (ui.taskCat === 'Штрафы' && t.kind === 'penalty'));
+    const w = cfg.who, boosted = isBoosted(w);
+    const rank = (t) => t.by ? 2 : t.pendingBy ? 1 : 0;
+    const list = S.tasks
+      .filter((t) => ui.taskCat === 'Все' || t.cat === ui.taskCat || (ui.taskCat === 'Штрафы' && t.kind === 'penalty'))
+      .slice()
+      .sort((a, b) => rank(a) - rank(b));
     const hasDone = S.tasks.some((t) => t.by || t.pendingBy);
     return `<div class="col">
       <div class="between">
-        <div><h1>${T('tasks.title')}</h1><div class="sub">${T('tasks.player')} <b style="color:var(--accent)">${esc(pName(cfg.who))}</b>${S.meta.confirmTasks ? T('tasks.withConfirm') : ''}</div></div>
+        <div>
+          <h1>${T('tasks.title')} ${boosted ? `<span class="boost">${T('boost.tag', { h: boostHours(w) })}</span>` : ''}</h1>
+          <div class="sub">${T('tasks.player')} <b style="color:var(--accent)">${esc(pName(w))}</b>${S.meta.confirmTasks ? T('tasks.withConfirm') : ''}</div>
+        </div>
         <button class="addpill" data-a="openAddTask">${T('new')}</button>
       </div>
       ${chips(['Все', 'Дом', 'Кухня', 'Забота', 'Штрафы'], ui.taskCat, 'taskCat', 'cat.', 'Штрафы')}
       <div class="col" style="gap:9px">${list.map((t) => {
-        const pen = t.kind === 'penalty';
-        const pend = !!t.pendingBy && !t.by;
-        const canApprove = pend && t.pendingBy !== cfg.who;
+        const pen = t.kind === 'penalty', pend = !!t.pendingBy && !t.by, canApprove = pend && t.pendingBy !== w;
         const cc = CAT[t.cat] || CAT['Дом'];
-        const catLabel = tx('cat.', t.cat || 'Дом');
+        const shownRew = (!pen && !t.by && boosted) ? t.reward * 2 : t.reward;
+        const hrsLeft = (t.by && (t.repeat === 'none' || !t.repeat) && t.doneAt) ? Math.max(1, Math.ceil((86400000 - (Date.now() - t.doneAt)) / 3600000)) : 0;
         return `<div class="task ${t.by ? 'done' : ''} ${pen ? 'pen' : ''} ${pend ? 'pend' : ''}">
-          <div class="cat" style="background:${pen ? '#FFD1DC' : cc[0]};color:${pen ? '#B8254B' : cc[1]}">${pen ? '−' : esc(catLabel.slice(0, 2))}</div>
+          <div class="cat" style="background:${pen ? '#FFD1DC' : cc[0]};color:${pen ? '#B8254B' : cc[1]}">${pen ? '−' : esc(tx('cat.', t.cat || 'Дом').slice(0, 2))}</div>
           <div style="flex:1;min-width:0">
             <div class="tt">${esc(t.title)}</div>
             <div class="badges">
@@ -843,15 +908,15 @@
               ${pend ? `<span class="bdg wait">⏳ ${esc(pName(t.pendingBy))}</span>` : ''}
               ${t.assignedTo && !t.by ? `<span class="bdg for">→ ${esc(pName(t.assignedTo))}</span>` : ''}
               ${t.repeat === 'daily' ? `<span class="bdg">${T('tasks.repDay')}</span>` : t.repeat === 'weekly' ? `<span class="bdg">${T('tasks.repWeek')}</span>` : ''}
+              ${hrsLeft ? `<span class="bdg">${T('tasks.delIn', { h: hrsLeft })}</span>` : ''}
             </div>
           </div>
-          <div class="rew" style="color:${pen ? 'var(--danger)' : cur().c}">${pen ? '−' : '+'}${t.reward} ${cur().g}</div>
-          ${canApprove
-            ? `<button class="apbtn" data-a="approveTask" data-id="${t.id}">${T('tasks.okBtn')}</button>`
-            : `<button class="chk" data-a="task" data-id="${t.id}" aria-label="${esc(T(t.by ? 'undo' : 'mark'))}">${pend ? '⏳' : svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18)}</button>`}
+          <div class="rew" style="color:${pen ? 'var(--danger)' : cur().c}">${pen ? '−' : '+'}${shownRew} ${cur().g}</div>
+          ${canApprove ? `<button class="apbtn" data-a="approveTask" data-id="${t.id}">${T('tasks.okBtn')}</button>`
+            : `<button class="chk" data-a="task" data-id="${t.id}">${pend ? '⏳' : svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18)}</button>`}
           <div style="display:flex;flex-direction:column">
-            <button class="ibtn" style="height:20px;font-size:13px" data-a="editTask" data-id="${t.id}" aria-label="${esc(T('edit'))}">✎</button>
-            <button class="ibtn" style="height:20px" data-a="delTask" data-id="${t.id}" aria-label="${esc(T('del'))}">×</button>
+            <button class="ibtn" style="height:20px;font-size:13px" data-a="editTask" data-id="${t.id}">✎</button>
+            <button class="ibtn" style="height:20px" data-a="delTask" data-id="${t.id}">×</button>
           </div>
         </div>`;
       }).join('')}</div>
@@ -864,53 +929,48 @@
     ? (PACK.DINNER[lang] || PACK.DINNER.ru)[cfg.who === 'a' ? 0 : 1] : r.title;
 
   function store() {
-    const my = S.pts[cfg.who];
-    const tab = ui.storeTab;
+    const my = S.pts[cfg.who], tab = ui.storeTab;
+    const activeOwned = S.owned.filter((o) => !o.used);
+    const usedOwned = S.owned.filter((o) => o.used);
     let content = '';
+
     if (tab === 'goals') {
       content = `<div class="col" style="gap:11px">
         ${S.goals.map((g) => {
-          const saved = (Number(g.byA) || 0) + (Number(g.byB) || 0);
-          const pct = Math.min(100, Math.round(100 * saved / Math.max(1, g.target)));
-          const full = saved >= g.target;
+          const saved = (Number(g.byA) || 0) + (Number(g.byB) || 0), pct = Math.min(100, Math.round(100 * saved / Math.max(1, g.target))), full = saved >= g.target;
           return `<div class="pastel-card" style="background:${g.bg || COLORS[2]}">
             <div class="between" style="align-items:flex-start">
-              <div style="flex:1;min-width:0">
-                <div style="font-weight:900;font-size:17px">${esc(g.title)}</div>
-                <div style="font-size:12px;font-weight:700;opacity:.75;margin-top:2px">${esc(pName('a'))}: ${g.byA || 0} · ${esc(pName('b'))}: ${g.byB || 0}</div>
-              </div>
-              <div class="row" style="gap:0">
-                <button class="ibtn" data-a="editGoal" data-id="${g.id}" aria-label="${esc(T('edit'))}">✎</button>
-                <button class="ibtn" data-a="delGoal" data-id="${g.id}" aria-label="${esc(T('del'))}">×</button>
-              </div>
+              <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:17px">${esc(g.title)}</div>
+              <div style="font-size:12px;font-weight:700;opacity:.75;margin-top:2px">${esc(pName('a'))}: ${g.byA || 0} · ${esc(pName('b'))}: ${g.byB || 0}</div></div>
+              <div class="row" style="gap:0"><button class="ibtn" data-a="editGoal" data-id="${g.id}">✎</button><button class="ibtn" data-a="delGoal" data-id="${g.id}">×</button></div>
             </div>
-            <div class="row" style="margin:10px 0">
-              <div class="track"><div class="fill ${full ? 'ok' : ''}" style="width:${pct}%"></div></div>
-              <div style="font-weight:900;font-size:13px;white-space:nowrap">${saved} / ${g.target} ${cur().g}</div>
-            </div>
-            ${full
-              ? `<button class="buy" style="width:100%;background:var(--grad-ok)" data-a="claimGoal" data-id="${g.id}">${T('goal.claim')}</button>`
-              : `<div class="row" style="flex-wrap:wrap">
-                  ${[10, 25, 50].map((v) => `<button class="addamt" data-a="fundQuick" data-id="${g.id}" data-v="${v}" ${my < v ? 'disabled' : ''}>+${v}</button>`).join('')}
-                  <button class="addamt" data-a="openFund" data-id="${g.id}" ${my < 1 ? 'disabled' : ''}>${T('goal.custom')}</button>
-                 </div>`}
+            <div class="row" style="margin:10px 0"><div class="track"><div class="fill ${full ? 'ok' : ''}" style="width:${pct}%"></div></div><div style="font-weight:900;font-size:13px;white-space:nowrap">${saved} / ${g.target} ${cur().g}</div></div>
+            ${full ? `<button class="buy" style="width:100%;background:var(--grad-ok)" data-a="claimGoal" data-id="${g.id}">${T('goal.claim')}</button>`
+              : `<div class="row" style="flex-wrap:wrap">${[10, 25, 50].map((v) => `<button class="addamt" data-a="fundQuick" data-id="${g.id}" data-v="${v}" ${my < v ? 'disabled' : ''}>+${v}</button>`).join('')}<button class="addamt" data-a="openFund" data-id="${g.id}" ${my < 1 ? 'disabled' : ''}>${T('goal.custom')}</button></div>`}
           </div>`;
         }).join('')}
         ${S.goals.length ? '' : `<div class="sub" style="text-align:center">${T('goal.empty')}</div>`}
       </div>`;
+    } else if (tab === 'hist') {
+      content = `<div class="card">${S.storeHist.length
+        ? S.storeHist.map((h) => `<div class="histrow"><div><b>${esc(h.title)}</b><div class="sub" style="font-size:11px">${esc(h.by)} · ${fmtTsDay(h.at)}</div></div><b style="white-space:nowrap;color:${cur().c}">${h.price > 0 ? h.price + ' ' + cur().g : '🎁'}</b></div>`).join('')
+        : `<div class="sub" style="text-align:center">${T('store.histEmpty')}</div>`}</div>`;
     } else {
       const isPun = tab === 'punish';
       const list = S.rewards.filter((r) => (r.kind || 'reward') === tab);
+      const sbp = S.meta.sboxPrice || BAL_SBOX;
+      const rewCount = S.rewards.filter((r) => (r.kind || 'reward') === 'reward').length;
       content = `
-        ${isPun ? `<button class="dice" data-a="openWheel">${T('store.wheel')}</button>` : ''}
+        ${!isPun ? `<div class="sbox">
+          <div class="sbox-ic">🎁</div>
+          <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:15px">${T('store.sboxTitle')}</div><div style="font-size:12px;opacity:.78">${T('store.sboxSub')}</div></div>
+          <button class="buy" style="padding:0 14px;flex:none" data-a="openSbox" ${(my < sbp || !rewCount) ? 'disabled' : ''}>${sbp} ${cur().g}</button>
+        </div>` : `<button class="dice" data-a="openWheel">${T('store.wheel')}</button>`}
         <div class="grid2">${list.map((r) => {
           const ok = my >= r.price, free = r.price <= 0;
           const label = isPun ? T(free ? 'store.assign' : (ok ? 'store.give' : 'store.few')) : (ok ? T('store.buy') : T('store.need', { n: r.price - my }));
           return `<div class="prize" style="background:${r.bg || COLORS[0]}">
-            <div class="pacts">
-              <button class="ibtn" style="font-size:13px" data-a="editReward" data-id="${r.id}" aria-label="${esc(T('edit'))}">✎</button>
-              <button class="ibtn" data-a="delReward" data-id="${r.id}" aria-label="${esc(T('del'))}">×</button>
-            </div>
+            <div class="pacts"><button class="ibtn" style="font-size:13px" data-a="editReward" data-id="${r.id}">✎</button><button class="ibtn" data-a="delReward" data-id="${r.id}">×</button></div>
             <div class="tt">${esc(rTitle(r))}</div>
             <div class="price" style="color:${isPun ? '#B8254B' : cur().c}">${free ? T('store.dare') : r.price + ' ' + cur().g}</div>
             <button class="buy ${isPun ? 'd' : ''}" data-a="buy" data-id="${r.id}" ${ok ? '' : 'disabled'}>${esc(label)}</button>
@@ -923,35 +983,36 @@
     return `<div class="col">
       <div class="between">
         <div><h1>${T('store.title')}</h1><div class="sub">${T('store.bal')} <b style="color:var(--accent)">${my} ${pt()}</b> · ${esc(pName(cfg.who))}</div></div>
-        <button class="addpill" data-a="${tab === 'goals' ? 'openAddGoal' : 'openAddReward'}">${T('new')}</button>
+        ${tab !== 'hist' ? `<button class="addpill" data-a="${tab === 'goals' ? 'openAddGoal' : 'openAddReward'}">${T('new')}</button>` : ''}
       </div>
-      <div class="seg s3">
-        <button class="${tab === 'reward' ? 'on' : ''}" data-a="storeTab" data-v="reward">${T('store.rewards')}</button>
-        <button class="${tab === 'punish' ? 'on d' : ''}" data-a="storeTab" data-v="punish">${T('store.punish')}</button>
-        <button class="${tab === 'goals' ? 'on' : ''}" data-a="storeTab" data-v="goals">${T('store.goals')}</button>
-      </div>
+      <div class="chips">${[['reward', 'store.rewards'], ['punish', 'store.punish'], ['goals', 'store.goals'], ['hist', 'store.hist']].map(([v, k]) =>
+        `<button class="chip ${tab === v ? 'on' : ''} ${v === 'punish' ? 'd' : ''}" data-a="storeTab" data-v="${v}">${T(k)}</button>`).join('')}</div>
       ${content}
-      ${S.owned.length ? `<div class="card"><div class="t17" style="margin-bottom:9px">${T('store.active')}</div><div class="col" style="gap:9px">
-        ${S.owned.map((o) => {
-          const whoLabel = o.forWho === '__both__' ? T('both') : (o.forWho || o.by);
+      ${activeOwned.length ? `<div class="card"><div class="t17" style="margin-bottom:9px">${T('store.active')}</div><div class="col" style="gap:9px">
+        ${activeOwned.map((o) => {
+          const wl = o.forWho === '__both__' ? T('both') : (o.forWho || o.by);
           return `<div class="row">
             <div style="flex:1;font-size:14px;font-weight:700;line-height:1.3">${o.kind === 'punish' ? '⚡ ' : '🎁 '}${esc(o.title)}
-              <div class="sub" style="font-size:12px">${esc(o.kind === 'punish' ? T('store.doer', { name: whoLabel }) : T('store.from', { name: o.by }))}</div>
+              <div class="sub" style="font-size:12px">${esc(o.kind === 'punish' ? T('store.doer', { name: wl }) : T('store.from', { name: o.by }))}</div>
             </div>
             <button class="use" data-a="use" data-id="${o.id}">${T(o.kind === 'punish' ? 'store.doneBtn' : 'store.use')}</button>
           </div>`;
         }).join('')}</div></div>` : ''}
+      ${usedOwned.length ? `<div class="card">
+        <div class="between">
+          <button class="sbtn t17" style="color:var(--ink)" data-a="toggleUsed">${T('store.used')} (${usedOwned.length}) ${ui.showUsed ? '▴' : '▾'}</button>
+          ${ui.showUsed ? `<button class="sbtn" style="color:var(--danger)" data-a="clearUsed">${T('shop.histClear')}</button>` : ''}
+        </div>
+        ${ui.showUsed ? `<div class="col" style="gap:6px;margin-top:8px">${usedOwned.slice(0, 15).map((o) =>
+          `<div class="usedrow"><span>✓</span><span style="flex:1"><s>${esc(o.title)}</s></span><span class="sub" style="font-size:11px">${T('store.usedAt', { d: fmtTsDay(o.usedAt || o.at) })}</span></div>`).join('')}</div>` : ''}
+      </div>` : ''}
     </div>`;
   }
 
-  const DT = {
-    'Мечта':   ['#8B35D6', 'rgba(230,218,255,.9)'],
-    'Цель':    ['#B04A12', 'rgba(255,227,211,.9)'],
-    'Желание': ['#B0315E', 'rgba(255,220,230,.9)']
-  };
+  const DT = { 'Мечта': ['#8B35D6', 'rgba(230,218,255,.9)'], 'Цель': ['#B04A12', 'rgba(255,227,211,.9)'], 'Желание': ['#B0315E', 'rgba(255,220,230,.9)'] };
 
   function plans() {
-    const tab = ui.planTab;
+    const tab = ui.planTab, w = cfg.who;
     let body = '';
     if (tab === 'dreams') {
       const map = { 'Цели': 'Цель', 'Мечты': 'Мечта', 'Желания': 'Желание' };
@@ -959,9 +1020,7 @@
       body = `
         ${chips(['Все', 'Цели', 'Мечты', 'Желания'], ui.dreamCat, 'dreamCat', 'dc.')}
         <div class="col" style="gap:8px">
-          <div class="row"><label class="sr" for="nd">${T('dreams.new')}</label>
-            <input class="inp" id="nd" data-d="dream" value="${esc(draft.dream)}" placeholder="${esc(T('dreams.ph'))}" enterkeyhint="done">
-            <button class="plus" data-a="addDream" aria-label="${esc(T('add'))}">+</button></div>
+          <div class="row"><input class="inp" id="nd" data-d="dream" value="${esc(draft.dream)}" placeholder="${esc(T('dreams.ph'))}" enterkeyhint="done"><button class="plus" data-a="addDream">+</button></div>
           <div class="row" style="gap:6px">${['Желание', 'Цель', 'Мечта'].map((t) => `<button class="mchip ${ui.dreamType === t ? 'on' : ''}" data-a="dreamType" data-v="${t}">${esc(tx('dt.', t))}</button>`).join('')}</div>
         </div>
         ${list.map((d) => {
@@ -972,95 +1031,105 @@
               <div class="row" style="gap:3px">
                 ${d.p > 0 ? `<button class="step m" data-a="stepM" data-id="${d.id}">−</button>` : ''}
                 <button class="step ${d.p >= 100 ? 'ok' : ''}" data-a="step" data-id="${d.id}">${d.p >= 100 ? T('dreams.came') : '+10%'}</button>
-                <button class="ibtn" style="font-size:13px" data-a="editDream" data-id="${d.id}" aria-label="${esc(T('edit'))}">✎</button>
-                <button class="ibtn" data-a="delDream" data-id="${d.id}" aria-label="${esc(T('del'))}">×</button>
+                <button class="ibtn" style="font-size:13px" data-a="editDream" data-id="${d.id}">✎</button>
+                <button class="ibtn" data-a="delDream" data-id="${d.id}">×</button>
               </div>
             </div>
-            <div class="row" style="margin-top:10px;gap:10px">
-              <div class="track"><div class="fill ${d.p >= 100 ? 'ok' : ''}" style="width:${d.p}%"></div></div>
-              <div style="font-weight:900;font-size:14px;width:40px;text-align:right">${d.p}%</div>
-            </div>
+            <div class="row" style="margin-top:10px;gap:10px"><div class="track"><div class="fill ${d.p >= 100 ? 'ok' : ''}" style="width:${d.p}%"></div></div><div style="font-weight:900;font-size:14px;width:40px;text-align:right">${d.p}%</div></div>
           </div>`;
-        }).join('')}
-      `;
+        }).join('')}`;
     } else if (tab === 'wish') {
-      const list = S.wish.filter((w) => ui.wishFilter === 'all' || w.owner === ui.wishFilter);
+      const list = S.wish.filter((x) => ui.wishFilter === 'all' || x.owner === ui.wishFilter);
       body = `
         <div class="sub" style="font-size:12px">${T('wish.hint')}</div>
-        <div class="row" style="gap:6px">
-          ${[['all', T('all')], ['a', pName('a')], ['b', pName('b')]].map(([v, l]) => `<button class="mchip ${ui.wishFilter === v ? 'on' : ''}" data-a="wishFilter" data-v="${v}">${esc(l)}</button>`).join('')}
-        </div>
-        <div class="col" style="gap:9px">${list.map((w) => {
-          const isMine = w.owner === cfg.who;
-          const href = safeHref(w.url);
-          const booked = w.bookedBy === cfg.who;
-          return `<div class="card" style="padding:13px;${w.done ? 'opacity:.6' : ''}">
+        <div class="row" style="gap:6px">${[['all', T('all')], ['a', pName('a')], ['b', pName('b')]].map(([v, l]) => `<button class="mchip ${ui.wishFilter === v ? 'on' : ''}" data-a="wishFilter" data-v="${v}">${esc(l)}</button>`).join('')}</div>
+        <div class="col" style="gap:9px">${list.map((x) => {
+          const isMine = x.owner === w, href = safeHref(x.url), booked = x.bookedBy === w;
+          return `<div class="card" style="padding:13px;${x.done ? 'opacity:.6' : ''}">
             <div class="between" style="align-items:flex-start">
               <div style="flex:1;min-width:0">
-                <div class="sub" style="font-size:11px;font-weight:800">${esc(pName(w.owner))}${w.price ? ' · ' + esc(w.price) : ''}</div>
-                <div class="tt" style="${w.done ? 'text-decoration:line-through' : ''};margin-top:2px">${esc(w.title)}</div>
+                <div class="sub" style="font-size:11px;font-weight:800">${esc(pName(x.owner))}${x.price ? ' · ' + esc(x.price) : ''}</div>
+                <div class="tt" style="${x.done ? 'text-decoration:line-through' : ''};margin-top:2px">${esc(x.title)}</div>
                 ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:800;display:inline-block;margin-top:4px">${T('wish.open')}</a>` : ''}
               </div>
-              <div class="row" style="gap:0">
-                <button class="ibtn" style="font-size:13px" data-a="editWish" data-id="${w.id}" aria-label="${esc(T('edit'))}">✎</button>
-                <button class="ibtn" data-a="delWish" data-id="${w.id}" aria-label="${esc(T('del'))}">×</button>
-              </div>
+              <div class="row" style="gap:0"><button class="ibtn" style="font-size:13px" data-a="editWish" data-id="${x.id}">✎</button><button class="ibtn" data-a="delWish" data-id="${x.id}">×</button></div>
             </div>
             <div class="row" style="margin-top:9px;justify-content:flex-end">
-              ${!isMine && !w.done ? `<button class="bookbtn ${booked ? 'on' : ''}" data-a="bookWish" data-id="${w.id}">${T(booked ? 'wish.booked' : 'wish.book')}</button>` : ''}
-              <button class="bookbtn ${w.done ? 'on' : ''}" data-a="doneWish" data-id="${w.id}">${T(w.done ? 'wish.gifted' : 'wish.markGifted')}</button>
+              ${!isMine && !x.done ? `<button class="bookbtn ${booked ? 'on' : ''}" data-a="bookWish" data-id="${x.id}">${T(booked ? 'wish.booked' : 'wish.book')}</button>` : ''}
+              <button class="bookbtn ${x.done ? 'on' : ''}" data-a="doneWish" data-id="${x.id}">${T(x.done ? 'wish.gifted' : 'wish.markGifted')}</button>
             </div>
           </div>`;
         }).join('')}</div>
-        ${list.length ? '' : `<div class="sub" style="text-align:center">${T('wish.empty')}</div>`}
-      `;
-    } else {
-      const sorted = S.dates
-        .map((d) => ({ ...d, diff: daysUntil(d.date, d.repeat) }))
-        .sort((a, b) => (a.diff ?? 99999) - (b.diff ?? 99999));
-      body = `<div class="col" style="gap:9px">
-        ${sorted.map((d) => {
-          let label = '';
-          if (d.diff === 0) label = T('days.today');
-          else if (d.diff === 1) label = T('days.tomorrow');
-          else if (d.diff > 1) label = T('days.in', { n: d.diff });
-          else if (d.diff !== null) label = T('days.ago', { n: Math.abs(d.diff) });
-          return `<div class="card" style="padding:13px">
+        ${list.length ? '' : `<div class="sub" style="text-align:center">${T('wish.empty')}</div>`}`;
+    } else if (tab === 'dates') {
+      const sorted = S.dates.map((d) => ({ ...d, diff: daysUntil(d.date, d.repeat) })).sort((a, b) => (a.diff ?? 99999) - (b.diff ?? 99999));
+      body = `<div class="col" style="gap:9px">${sorted.map((d) => {
+        const label = d.diff === 0 ? T('days.today') : d.diff === 1 ? T('days.tomorrow') : d.diff > 1 ? T('days.in', { n: d.diff }) : (d.diff !== null ? T('days.ago', { n: Math.abs(d.diff) }) : '');
+        return `<div class="card" style="padding:13px"><div class="between">
+          <div class="row" style="min-width:0;flex:1"><span style="font-size:26px">${esc(d.icon || '❤️')}</span>
+            <div style="min-width:0"><div class="tt">${esc(d.title)}</div><div class="sub" style="font-size:12px">${fmtDateShort(d.date)}${d.repeat ? T('dates.yearly') : ''}</div></div></div>
+          <div class="row" style="gap:4px"><span class="daysbig">${esc(label)}</span><button class="ibtn" style="font-size:13px" data-a="editDate" data-id="${d.id}">✎</button><button class="ibtn" data-a="delDate" data-id="${d.id}">×</button></div>
+        </div></div>`;
+      }).join('')}${sorted.length ? '' : `<div class="sub" style="text-align:center">${T('dates.empty')}</div>`}</div>`;
+    } else if (tab === 'movies') {
+      const list = S.movies.slice().sort((a, b) => (a.watched ? 2 : a.matched ? 0 : 1) - (b.watched ? 2 : b.matched ? 0 : 1));
+      body = `
+        <div class="sub" style="font-size:12px">${T('mov.hint', { n: MOVIE_MATCH_PTS, g: cur().g })}</div>
+        <div class="col" style="gap:9px">${list.map((m) => {
+          const mv = w === 'b' ? m.vB : m.vA, pv = w === 'b' ? m.vA : m.vB;
+          const isMatch = m.vA === 1 && m.vB === 1;
+          return `<div class="card" style="padding:13px;${m.watched ? 'opacity:.6' : ''}">
             <div class="between">
-              <div class="row" style="min-width:0;flex:1">
-                <span style="font-size:26px;line-height:1">${esc(d.icon || '❤️')}</span>
-                <div style="min-width:0">
-                  <div class="tt">${esc(d.title)}</div>
-                  <div class="sub" style="font-size:12px">${fmtDateShort(d.date)}${d.repeat ? T('dates.yearly') : ''}</div>
-                </div>
+              <div style="flex:1;min-width:0">
+                <div class="tt" style="${m.watched ? 'text-decoration:line-through' : ''}">${esc(m.title)}</div>
+                <div class="badges">${isMatch ? `<span class="match-pill">${T('mov.match')}</span>` : ''}
+                  ${pv === 1 ? `<span class="bdg">${esc(pName(other(w)))}: 👍</span>` : pv === -1 ? `<span class="bdg">${esc(pName(other(w)))}: 👎</span>` : ''}</div>
               </div>
-              <div class="row" style="gap:4px">
-                <span class="daysbig">${esc(label)}</span>
-                <button class="ibtn" style="font-size:13px" data-a="editDate" data-id="${d.id}" aria-label="${esc(T('edit'))}">✎</button>
-                <button class="ibtn" data-a="delDate" data-id="${d.id}" aria-label="${esc(T('del'))}">×</button>
+              <button class="ibtn" data-a="delMovie" data-id="${m.id}">×</button>
+            </div>
+            <div class="row" style="margin-top:9px;justify-content:space-between">
+              <div class="row">
+                <button class="vote ${mv === 1 ? 'up' : ''}" data-a="voteMovie" data-id="${m.id}" data-v="1">👍</button>
+                <button class="vote ${mv === -1 ? 'dn' : ''}" data-a="voteMovie" data-id="${m.id}" data-v="-1">👎</button>
               </div>
+              <button class="bookbtn ${m.watched ? 'on' : ''}" data-a="watchMovie" data-id="${m.id}">${T(m.watched ? 'mov.watchedDone' : 'mov.watched')}</button>
             </div>
           </div>`;
-        }).join('')}
-        ${sorted.length ? '' : `<div class="sub" style="text-align:center">${T('dates.empty')}</div>`}
-      </div>`;
+        }).join('')}</div>
+        ${list.length ? '' : `<div class="sub" style="text-align:center">${T('mov.empty')}</div>`}`;
+    } else {
+      const list = S.expenses.filter((e) => e.month === ui.expMonth);
+      const sumA = list.filter((e) => e.by === 'a').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const sumB = list.filter((e) => e.by === 'b').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const tot = sumA + sumB;
+      body = `
+        <div class="card">
+          <div class="between" style="margin-bottom:8px">
+            <div><div class="sub" style="font-size:12px">${T('exp.total')}</div><div style="font-size:24px;font-weight:900">${tot.toLocaleString()}</div></div>
+            <input class="inp sm" type="month" style="width:auto" data-ui="expMonth" value="${esc(ui.expMonth)}">
+          </div>
+          <div class="sub" style="font-size:13px;font-weight:700">${esc(pName('a'))}: ${sumA.toLocaleString()} · ${esc(pName('b'))}: ${sumB.toLocaleString()}</div>
+        </div>
+        <div class="col" style="gap:8px">${list.map((e) => `<div class="card" style="padding:12px"><div class="between">
+          <div style="min-width:0;flex:1"><div class="tt">${esc(e.title)}</div><div class="sub" style="font-size:12px">${esc(pName(e.by))} · ${T('exp.' + (e.cat || 'c5'))} · ${fmtTsDay(e.at)}</div></div>
+          <div class="row"><b>${Number(e.amount).toLocaleString()}</b><button class="ibtn" data-a="delExp" data-id="${e.id}">×</button></div>
+        </div></div>`).join('')}</div>
+        ${list.length ? '' : `<div class="sub" style="text-align:center">${T('exp.empty')}</div>`}`;
     }
 
+    const addAct = tab === 'wish' ? 'openAddWish' : tab === 'dates' ? 'openAddDate' : tab === 'movies' ? 'openAddMovie' : tab === 'expenses' ? 'openAddExp' : '';
     return `<div class="col">
       <div class="between">
         <div><h1>${T('plans.title')}</h1><div class="sub">${T('plans.sub')}</div></div>
-        ${tab !== 'dreams' ? `<button class="addpill" data-a="${tab === 'wish' ? 'openAddWish' : 'openAddDate'}">${T('new')}</button>` : ''}
+        ${addAct ? `<button class="addpill" data-a="${addAct}">${T('new')}</button>` : ''}
       </div>
-      <div class="seg s3">
-        <button class="${tab === 'dreams' ? 'on' : ''}" data-a="planTab" data-v="dreams">${T('plans.dreams')}</button>
-        <button class="${tab === 'wish' ? 'on' : ''}" data-a="planTab" data-v="wish">${T('plans.wish')}</button>
-        <button class="${tab === 'dates' ? 'on' : ''}" data-a="planTab" data-v="dates">${T('plans.dates')}</button>
-      </div>
+      <div class="chips">${[['dreams', 'plans.dreams'], ['wish', 'plans.wish'], ['dates', 'plans.dates'], ['movies', 'plans.movies'], ['expenses', 'plans.expenses']].map(([v, k]) =>
+        `<button class="chip ${tab === v ? 'on' : ''}" data-a="planTab" data-v="${v}">${T(k)}</button>`).join('')}</div>
       ${body}
     </div>`;
   }
 
-  // ---------- Колесо фортуны ----------
+  // ---------- Колесо и бутылочка ----------
   function getWheelItems(mode) {
     if (mode === 'punish') {
       const p = S.rewards.filter((r) => r.kind === 'punish').map((r) => r.title);
@@ -1068,24 +1137,81 @@
     }
     return S.wheel[mode] && S.wheel[mode].length ? S.wheel[mode] : (defWheel()[mode] || ['—']);
   }
-
   function wheelSvg(items) {
-    const n = items.length, step = 360 / n;
-    const cx = 150, cy = 150, r = 148;
+    const n = items.length, step = 360 / n, cx = 150, cy = 150, r = 148;
     const slices = items.map((label, i) => {
-      const a0 = (i * step - 90) * Math.PI / 180;
-      const a1 = ((i + 1) * step - 90) * Math.PI / 180;
-      const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
-      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
-      const large = step > 180 ? 1 : 0;
-      const mid = i * step + step / 2 - 90;
-      const short = label.length > 15 ? label.slice(0, 14) + '…' : label;
-      const path = n === 1
-        ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${WHEEL_COLORS[0]}"/>`
-        : `<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${large},1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${WHEEL_COLORS[i % WHEEL_COLORS.length]}" stroke="#fff" stroke-width="2"/>`;
+      const a0 = (i * step - 90) * Math.PI / 180, a1 = ((i + 1) * step - 90) * Math.PI / 180;
+      const mid = i * step + step / 2 - 90, short = label.length > 15 ? label.slice(0, 14) + '…' : label;
+      const path = n === 1 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${WHEEL_COLORS[0]}"/>`
+        : `<path d="M${cx},${cy} L${(cx + r * Math.cos(a0)).toFixed(1)},${(cy + r * Math.sin(a0)).toFixed(1)} A${r},${r} 0 ${step > 180 ? 1 : 0},1 ${(cx + r * Math.cos(a1)).toFixed(1)},${(cy + r * Math.sin(a1)).toFixed(1)} Z" fill="${WHEEL_COLORS[i % WHEEL_COLORS.length]}" stroke="#fff" stroke-width="2"/>`;
       return `${path}<text x="${cx + 88}" y="${cy}" fill="#2A1F33" font-size="${n > 8 ? 10 : 12}" font-weight="800" text-anchor="middle" dominant-baseline="central" transform="rotate(${mid.toFixed(1)} ${cx} ${cy})">${esc(short)}</text>`;
     }).join('');
     return `<svg id="wsvg" class="wheel-svg" viewBox="0 0 300 300" style="transform:rotate(${wheelState.rot}deg)">${slices}</svg>`;
+  }
+
+  function gamesModalBody() {
+    const gt = gameState.tab, w = cfg.who, ow = other(w);
+    const capTxt = T('games.cap', { n: getGamePtsToday(w), max: GAME_CAP });
+    let inner = '';
+    if (gt === 'bottle') {
+      const items = S.bottle.length ? S.bottle : defBottle();
+      if (gameState.bEditing) {
+        inner = `<div class="sec"><label class="lbl">${T('wheel.lines')}<textarea class="inp sm" style="height:140px" data-f="bottleLines">${esc(form.bottleLines)}</textarea></label>
+          <div class="row"><button class="btn secb" style="flex:1" data-a="bEditToggle">${T('cancel')}</button><button class="btn" style="flex:1" data-a="saveBottle">${T('save')}</button></div></div>`;
+      } else {
+        const labels = items.map((lbl, i) => {
+          const ang = (i * (360 / items.length) - 90) * Math.PI / 180;
+          const x = Math.round(92 * Math.cos(ang)), y = Math.round(92 * Math.sin(ang));
+          return `<div class="bottle-lbl" style="transform:translate(calc(-50% + ${x}px),calc(-50% + ${y}px))">${esc(lbl)}</div>`;
+        }).join('');
+        inner = `
+          <div class="sub" style="text-align:center;font-weight:800;margin-top:8px">${esc(T('games.turn', { name: pName(gameState.bTurn) }))}</div>
+          <div class="bottle-wrap">${labels}
+            <svg id="bsvg" class="bottle-svg" viewBox="0 0 60 120" style="transform:rotate(${gameState.bRot}deg)">
+              <rect x="24" y="6" width="12" height="22" rx="4" fill="#A23FE6"/>
+              <path d="M24 28 C16 40 16 52 16 62 L16 102 C16 110 22 114 30 114 C38 114 44 110 44 102 L44 62 C44 52 44 40 36 28 Z" fill="#C86BE6" stroke="#fff" stroke-width="2.5"/>
+              <circle cx="30" cy="70" r="9" fill="#fff" opacity=".85"/>
+            </svg>
+          </div>
+          <div id="bres" style="text-align:center;min-height:26px;font-weight:900;font-size:18px;margin-bottom:10px">${gameState.bWinner ? '🎉 ' + esc(gameState.bWinner) : ''}</div>
+          <div class="col" style="gap:8px">
+            <button class="btn d" data-a="spinBottle" ${gameState.spinning ? 'disabled' : ''}>${T(gameState.spinning ? 'wheel.spinning' : 'games.spin')}</button>
+            <button class="btn sm secb" data-a="bEditToggle">${T('games.edit')}</button>
+          </div>`;
+      }
+    } else if (gt === 'rps') {
+      const r = S.game.rps, em = { r: '✊', p: '✋', s: '✌️' };
+      const my = r[w], pv = r[ow];
+      const both = gameState.passMode ? (gameState.passStep === 'done') : (my && pv);
+      inner = `<div class="sec">
+        <div class="between"><span class="sub">${capTxt}</span><label class="row" style="font-size:11px;font-weight:800"><input type="checkbox" data-a="togglePass" ${gameState.passMode ? 'checked' : ''}>${T('games.passMode')}</label></div>
+        ${r.last && !both ? `<div class="qans" style="text-align:center">${esc(r.last)}</div>` : ''}
+        ${both ? `
+          <div style="text-align:center;font-size:38px;margin:8px 0">${em[r.a] || ''} vs ${em[r.b] || ''}</div>
+          <div style="text-align:center;font-weight:900;font-size:16px">${esc(r.last || '')}</div>
+          <button class="btn" data-a="rpsReset">${T('games.rpsNew')}</button>
+        ` : gameState.passMode ? `
+          <div class="sub" style="font-weight:800;text-align:center">${esc(T('games.turn', { name: pName(gameState.passStep) }))}</div>
+          <div class="row">${['r', 'p', 's'].map((m) => `<button class="rps-btn" data-a="rpsPick" data-v="${m}">${em[m]}<span>${T('games.' + m)}</span></button>`).join('')}</div>
+        ` : `
+          <div class="sub" style="font-weight:800">${my ? esc(T('games.rpsWait', { name: pName(ow) })) : pv ? esc(T('games.rpsReady', { name: pName(ow) })) : T('games.rpsPick')}</div>
+          <div class="row">${['r', 'p', 's'].map((m) => `<button class="rps-btn ${my === m ? 'on' : ''}" data-a="rpsPick" data-v="${m}" ${my ? 'disabled' : ''}>${em[m]}<span>${T('games.' + m)}</span></button>`).join('')}</div>
+        `}
+      </div>`;
+    } else {
+      const t = S.game.ttt;
+      const status = t.win === 'draw' ? T('bets.drawRes') : t.win ? T('bets.winner', { name: pName(t.win) }) : T('games.turn', { name: pName(t.turn) });
+      inner = `<div class="sec">
+        <div class="between"><span class="sub" style="font-weight:800">${esc(status)}</span><span class="sub" style="font-size:11px">${capTxt}</span></div>
+        <div class="ttt">${t.b.map((c, i) => `<button data-a="tttMove" data-id="${i}" style="color:${c === 'X' ? '#D93A72' : '#5B32C2'}">${c}</button>`).join('')}</div>
+        <button class="btn secb" data-a="tttReset">${T('games.tttNew')}</button>
+      </div>`;
+    }
+    return `
+      <div class="between"><h2>${T('games.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      <div class="seg s3" style="margin-top:10px">
+        ${['bottle', 'rps', 'ttt'].map((k) => `<button class="${gt === k ? 'on' : ''}" data-a="gameTab" data-v="${k}">${T('games.' + k)}</button>`).join('')}
+      </div>${inner}`;
   }
 
   // ---------- модалки ----------
@@ -1095,270 +1221,209 @@
     let body = '';
 
     if (modal.type === 'confirm') {
-      body = `
-        <div class="between"><h2>${esc(modal.title)}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
+      body = `<div class="between"><h2>${esc(modal.title)}</h2><button class="ibtn" data-a="closeModal">×</button></div>
         <div class="sub" style="margin:12px 0 16px;font-size:15px">${esc(modal.text)}</div>
-        <div class="row">
-          <button class="btn secb" style="flex:1" data-a="closeModal">${T('cancel')}</button>
-          <button class="btn d" style="flex:1" data-a="doConfirm">${esc(modal.btnLabel)}</button>
-        </div>
-      `;
+        <div class="row"><button class="btn secb" style="flex:1" data-a="closeModal">${T('cancel')}</button><button class="btn d" style="flex:1" data-a="doConfirm">${esc(modal.btnLabel)}</button></div>`;
     } else if (modal.type === 'mood') {
-      body = `
-        <div class="between"><h2>${T('mood.title')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="sec">
-          <div class="grid2">${moodsList().map(([e, t]) => `<button class="mooditem" data-a="pickMood" data-v="${esc(e)}|${esc(t)}"><span class="moode">${e}</span><span class="moodt">${esc(t)}</span></button>`).join('')}</div>
+      body = `<div class="between"><h2>${T('mood.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><div class="grid2">${moodsList().map(([e, t]) => `<button class="mooditem" data-a="pickMood" data-v="${esc(e)}|${esc(t)}"><span class="moode">${e}</span><span class="moodt">${esc(t)}</span></button>`).join('')}</div>
           <label class="lbl" style="margin-top:4px">${T('mood.custom')}<input class="inp sm" data-f="moodText" value="${esc(form.moodText)}" placeholder="${esc(T('mood.ph'))}"></label>
-          <button class="btn sm" data-a="saveCustomMood">${T('mood.set')}</button>
-        </div>
-      `;
+          <button class="btn sm" data-a="saveCustomMood">${T('mood.set')}</button></div>`;
     } else if (modal.type === 'note') {
-      body = `
-        <div class="between"><h2>${esc(T('note.title', { name: pName(other(cfg.who)) }))}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="sec">
-          <textarea class="inp sm" data-f="noteText" placeholder="${esc(T('note.ph'))}">${esc(form.noteText)}</textarea>
-          <button class="btn" data-a="sendNote">${T('note.send')}</button>
-        </div>
-      `;
+      body = `<div class="between"><h2>${esc(T('note.title', { name: pName(other(cfg.who)) }))}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><textarea class="inp sm" data-f="noteText" placeholder="${esc(T('note.ph'))}">${esc(form.noteText)}</textarea><button class="btn" data-a="sendNote">${T('note.send')}</button></div>`;
+    } else if (modal.type === 'qod') {
+      body = `<div class="between"><h2>${T('q.modal')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><div class="qtxt">${esc(todayQuestion())}</div><textarea class="inp sm" data-f="qText" placeholder="${esc(T('q.ph'))}">${esc(form.qText)}</textarea><button class="btn" data-a="saveQod">${T('save')}</button></div>`;
+    } else if (modal.type === 'bonus7') {
+      const b7 = nextLoginDay(cfg.who);
+      body = `<div class="between"><h2>${T('b7.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sub" style="margin:4px 0 10px">${T('b7.sub')}</div>
+        <div class="days7">${BONUS7.map((x) => {
+          const got = b7.claimed ? x.d <= b7.day : x.d < b7.day;
+          const now = !b7.claimed && x.d === b7.day;
+          const lbl = x.type === 'x2' ? T('b7.x2') : x.type === 'box' ? T('b7.box') : `+${x.v} ${cur().g}`;
+          return `<div class="d7 ${x.d === 7 ? 'last' : ''} ${got ? 'got' : ''} ${now ? 'now' : ''}"><b>${T('b7.day', { n: x.d })}</b><span>${got ? '✓ ' : ''}${lbl}</span></div>`;
+        }).join('')}</div>
+        <button class="btn" style="width:100%;margin-top:14px" data-a="claimBonus7" ${b7.claimed ? 'disabled' : ''}>${b7.claimed ? T('b7.claimed') : esc(T('b7.claim', { n: b7.day }))}</button>`;
+    } else if (modal.type === 'games') {
+      body = gamesModalBody();
     } else if (modal.type === 'wheel') {
       const items = getWheelItems(wheelState.mode);
-      body = `
-        <div class="between"><h2>${T('wheel.title')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="chips" style="margin-top:10px">
-          ${['punish', 'food', 'movie', 'custom'].map((m) =>
-            `<button class="chip ${wheelState.mode === m ? 'on' : ''}" data-a="wheelMode" data-v="${m}">${T('wheel.' + m)}</button>`).join('')}
-        </div>
-        ${wheelState.editing ? `
-          <div class="sec">
-            <label class="lbl">${T('wheel.lines')}
-              <textarea class="inp sm" style="height:140px" data-f="wheelLines">${esc(form.wheelLines)}</textarea>
-            </label>
-            <div class="row">
-              <button class="btn secb" style="flex:1" data-a="wheelEditToggle">${T('cancel')}</button>
-              <button class="btn" style="flex:1" data-a="saveWheel">${T('save')}</button>
-            </div>
-          </div>
-        ` : `
-          <div class="wheel-wrap">
-            <div class="wheel-ptr"></div>
-            ${wheelSvg(items)}
-            <div class="wheel-hub">✨</div>
-          </div>
+      body = `<div class="between"><h2>${T('wheel.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="chips" style="margin-top:10px">${['punish', 'food', 'movie', 'custom'].map((m) => `<button class="chip ${wheelState.mode === m ? 'on' : ''}" data-a="wheelMode" data-v="${m}">${T('wheel.' + m)}</button>`).join('')}</div>
+        ${wheelState.editing ? `<div class="sec"><label class="lbl">${T('wheel.lines')}<textarea class="inp sm" style="height:150px" data-f="wheelLines">${esc(form.wheelLines)}</textarea></label>
+          <div class="row"><button class="btn secb" style="flex:1" data-a="wheelEditToggle">${T('cancel')}</button><button class="btn" style="flex:1" data-a="saveWheel">${T('save')}</button></div></div>`
+        : `<div class="wheel-wrap"><div class="wheel-ptr"></div>${wheelSvg(items)}<div class="wheel-hub">✨</div></div>
           <div id="wres" style="text-align:center;min-height:28px;font-weight:900;font-size:18px;margin-bottom:10px">${wheelState.winner ? '🎉 ' + esc(wheelState.winner) : ''}</div>
           <div class="col" style="gap:8px">
             <button class="btn ${wheelState.mode === 'punish' ? 'd' : ''}" data-a="spinWheel" ${wheelState.spinning ? 'disabled' : ''}>${T(wheelState.spinning ? 'wheel.spinning' : 'wheel.spin')}</button>
-            ${wheelState.winner && wheelState.mode === 'punish' ? `
-              <div class="row">
-                <button class="btn sm d" style="flex:1" data-a="assignWheel" data-v="${cfg.who}">${T('wheel.me')}</button>
-                <button class="btn sm" style="flex:1" data-a="assignWheel" data-v="${other(cfg.who)}">${esc(pName(other(cfg.who)))}</button>
-              </div>` : ''}
-            ${wheelState.mode !== 'punish' ? `<button class="btn sm secb" data-a="wheelEditToggle">${T('wheel.edit')}</button>` : ''}
-          </div>
-        `}
-      `;
+            ${wheelState.winner && wheelState.mode === 'punish' ? `<div class="row"><button class="btn sm d" style="flex:1" data-a="assignWheel" data-v="${cfg.who}">${T('wheel.me')}</button><button class="btn sm" style="flex:1" data-a="assignWheel" data-v="${other(cfg.who)}">${esc(pName(other(cfg.who)))}</button></div>` : ''}
+            <button class="btn sm secb" data-a="wheelEditToggle">${T('wheel.edit')}</button>
+          </div>`}`;
+    } else if (modal.type === 'jar') {
+      body = `<div class="between"><h2>${T('jar.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="jar-box"><div id="jarIc" class="jar-ic">🫙</div>
+          <div style="font-weight:900;font-size:18px;min-height:26px;margin:8px 0">${jarPick ? '✨ ' + esc(jarPick) : ''}</div>
+          <button class="btn" data-a="pullJar" ${S.jar.length ? '' : 'disabled'}>${T('jar.pull')}</button></div>
+        <div class="row" style="margin-bottom:10px"><input class="inp sm" data-d="jar" value="${esc(draft.jar)}" placeholder="${esc(T('jar.ph'))}"><button class="plus" style="width:40px;height:40px;font-size:22px" data-a="addJar">+</button></div>
+        <div class="col" style="gap:6px">${S.jar.map((j) => `<div class="histrow"><span>${esc(j.text)}</span><button class="ibtn" data-a="delJar" data-id="${j.id}">×</button></div>`).join('')}${S.jar.length ? '' : `<div class="sub" style="text-align:center">${T('jar.empty')}</div>`}</div>`;
+    } else if (modal.type === 'bets') {
+      body = `<div class="between"><h2>${T('bets.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec">
+          <input class="inp sm" data-f="betTitle" value="${esc(form.betTitle)}" placeholder="${esc(T('bets.ph'))}">
+          <div class="row"><input class="inp sm" type="number" min="1" data-f="betStake" value="${esc(form.betStake)}" placeholder="${esc(T('bets.stake'))}"><button class="btn sm" style="flex:none" data-a="addBet">${T('add')}</button></div>
+        </div>
+        <div class="col" style="gap:8px">${S.bets.map((b) => `<div class="card" style="padding:12px">
+          <div class="between"><div class="tt">${esc(b.title)}</div><b style="color:${cur().c}">${b.stake} ${cur().g}</b></div>
+          ${b.winner ? `<div class="sub" style="margin-top:6px;font-weight:800">${b.winner === 'draw' ? T('bets.drawRes') : esc(T('bets.winner', { name: pName(b.winner) }))}</div>`
+            : `<div class="row" style="margin-top:8px;flex-wrap:wrap">
+                <button class="btn sm" style="flex:1" data-a="winBet" data-id="${b.id}" data-v="a">${esc(pName('a'))}</button>
+                <button class="btn sm" style="flex:1" data-a="winBet" data-id="${b.id}" data-v="b">${esc(pName('b'))}</button>
+                <button class="btn sm secb" data-a="winBet" data-id="${b.id}" data-v="draw">${T('bets.draw')}</button>
+               </div>`}
+        </div>`).join('')}${S.bets.length ? '' : `<div class="sub" style="text-align:center">${T('bets.empty')}</div>`}</div>`;
+    } else if (modal.type === 'moments') {
+      body = `<div class="between"><h2>${T('mom.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec">
+          <textarea class="inp sm" data-f="momText" placeholder="${esc(T('mom.ph'))}">${esc(form.momText)}</textarea>
+          ${form.momImg ? `<img src="${form.momImg}" class="mom-img" style="max-height:140px;margin:0">` : ''}
+          <div class="row"><button class="btn sm secb" data-a="pickMomPhoto">📷 ${T('mom.photo')}</button><button class="btn sm" style="flex:1" data-a="addMoment">${T('add')}</button></div>
+        </div>
+        <div class="col" style="gap:10px">${S.moments.map((m) => `<div class="card" style="padding:13px">
+          <div class="between"><span class="sub" style="font-size:12px;font-weight:800">${esc(pName(m.by))} · ${fmtTsDay(m.at)}</span><button class="ibtn" data-a="delMoment" data-id="${m.id}">×</button></div>
+          <div style="margin-top:4px;font-weight:700;white-space:pre-wrap">${esc(m.text)}</div>
+          ${isImgData(m.img) ? `<img src="${m.img}" class="mom-img" loading="lazy">` : ''}
+        </div>`).join('')}${S.moments.length ? '' : `<div class="sub" style="text-align:center">${T('mom.empty')}</div>`}</div>`;
+    } else if (modal.type === 'capsules') {
+      const td = localDay();
+      body = `<div class="between"><h2>${T('cap.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec">
+          <label class="lbl">${T('cap.unlock')}<input class="inp sm" type="date" data-f="capDate" value="${esc(form.capDate)}"></label>
+          <textarea class="inp sm" data-f="capText" placeholder="${esc(T('cap.ph'))}">${esc(form.capText)}</textarea>
+          <button class="btn sm" data-a="addCapsule">${T('add')}</button>
+        </div>
+        <div class="col" style="gap:9px">${S.capsules.map((c) => {
+          const ready = td >= c.unlockDate;
+          return `<div class="notecard">
+            <div class="between"><span class="sub" style="font-size:12px;font-weight:800">${esc(pName(c.by))}</span><button class="ibtn" data-a="delCapsule" data-id="${c.id}">×</button></div>
+            ${c.opened ? `<div class="notetxt">${esc(c.text)}</div>`
+              : ready ? `<button class="btn sm" data-a="openCapsule" data-id="${c.id}">${T('cap.open')}</button>`
+              : `<div class="sub" style="font-weight:800">${esc(T('cap.locked', { d: fmtDateShort(c.unlockDate) }))}</div>`}
+          </div>`;
+        }).join('')}${S.capsules.length ? '' : `<div class="sub" style="text-align:center">${T('cap.empty')}</div>`}</div>`;
     } else if (modal.type === 'settings') {
       const sp = sample();
-      const installBlock = isStandalone
-        ? `<div class="sub" style="color:var(--ok);font-weight:700">${T('set.installed')}</div>`
-        : inTg
-          ? `<div class="row" style="flex-wrap:wrap">
-              ${tg && tg.addToHomeScreen ? `<button class="btn sm" data-a="install">${T('set.shortcut')}</button>` : ''}
-              ${tg && tg.requestFullscreen ? `<button class="btn sm secb" data-a="fullscreen">${T('set.fullscreen')}</button>` : ''}
-             </div>
-             <div class="sub" style="font-size:12px">${T('set.tgHint')}</div>`
-          : installEvt
-            ? `<button class="btn sm" data-a="install">${T('set.installApp')}</button>`
-            : isIOS
-              ? `<div class="sub" style="font-size:13px">${T('set.iosHint')}</div>`
-              : `<div class="sub" style="font-size:13px">${T('set.otherHint')}</div>`;
-
+      const installBlock = isStandalone ? `<div class="sub" style="color:var(--ok);font-weight:700">${T('set.installed')}</div>`
+        : inTg ? `<div class="row" style="flex-wrap:wrap">${tg && tg.addToHomeScreen ? `<button class="btn sm" data-a="install">${T('set.shortcut')}</button>` : ''}${tg && tg.requestFullscreen ? `<button class="btn sm secb" data-a="fullscreen">${T('set.fullscreen')}</button>` : ''}</div><div class="sub" style="font-size:12px">${T('set.tgHint')}</div>`
+        : installEvt ? `<button class="btn sm" data-a="install">${T('set.installApp')}</button>`
+        : `<div class="sub" style="font-size:13px">${T(isIOS ? 'set.iosHint' : 'set.otherHint')}</div>`;
       const avPicker = (w) => {
-        const key = w === 'b' ? 'avB' : 'avA';
-        const val = form[key];
-        return `<div class="col" style="gap:6px">
-          <div class="row">
-            <div class="av sm" style="background:${avBg(w)}">${avHtml(w, val)}</div>
-            <input class="inp sm" data-f="name${w.toUpperCase()}" value="${esc(form['name' + w.toUpperCase()])}" placeholder="${esc(sp.names[w === 'b' ? 1 : 0])}">
-            <button class="btn sm secb" style="flex:none" data-a="pickPhoto" data-v="${w}">${T('set.photo')}</button>
-          </div>
-          <div class="chips" style="gap:5px">${AV_EMOJIS.map((em) => `<button class="embtn ${val === em ? 'on' : ''}" data-a="fAv" data-v="${w}|${esc(em)}">${em || T('letter')}</button>`).join('')}</div>
-        </div>`;
+        const val = form[w === 'b' ? 'avB' : 'avA'];
+        return `<div class="col" style="gap:6px"><div class="row"><div class="av sm" style="background:${avBg(w)}">${avHtml(w, val)}</div>
+          <input class="inp sm" data-f="name${w.toUpperCase()}" value="${esc(form['name' + w.toUpperCase()])}" placeholder="${esc(sp.names[w === 'b' ? 1 : 0])}">
+          <button class="btn sm secb" style="flex:none" data-a="pickPhoto" data-v="${w}">${T('set.photo')}</button></div>
+          <div class="chips" style="gap:5px">${AV_EMOJIS.map((em) => `<button class="embtn ${val === em ? 'on' : ''}" data-a="fAv" data-v="${w}|${esc(em)}">${em || T('letter')}</button>`).join('')}</div></div>`;
       };
-
       body = `
-        <div class="between"><h2>${T('set.title')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-
-        <div class="sec">
-          <div class="sec-t">${T('set.lang')}</div>
-          <div class="seg s3">${PACK.LANGS.map(([k, n]) => `<button class="${lang === k ? 'on' : ''}" data-a="setLang" data-v="${k}" lang="${k}" aria-pressed="${lang === k}">${n}</button>`).join('')}</div>
+        <div class="between"><h2>${T('set.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><div class="sec-t">${T('set.lang')}</div>
+          <div class="seg s3">${PACK.LANGS.map(([k, n]) => `<button class="${lang === k ? 'on' : ''}" data-a="setLang" data-v="${k}">${n}</button>`).join('')}</div></div>
+        <div class="sec"><div class="sec-t">${T('set.theme')}</div>
+          <div class="grid5">${Object.entries(THEMES).map(([k, t]) => `<button class="thbtn ${form.theme === k ? 'on' : ''}" data-a="fTheme" data-v="${k}"><span class="thdot" style="background:${t.dot}"></span>${T('th.' + k)}</button>`).join('')}</div>
+          <label class="chkrow" style="margin-top:4px"><span>${T('set.sound')}</span><input type="checkbox" data-fc="sound" ${form.sound ? 'checked' : ''}></label>
         </div>
-
-        <div class="sec">
-          <div class="sec-t">${T('set.theme')}</div>
-          <div class="grid5">${Object.entries(THEMES).map(([k, t]) =>
-            `<button class="thbtn ${form.theme === k ? 'on' : ''}" data-a="fTheme" data-v="${k}"><span class="thdot" style="background:${t.dot}"></span>${T('th.' + k)}</button>`).join('')}</div>
+        <div class="sec"><div class="sec-t">${T('set.pin')}</div>
+          ${cfg.pinHash ? `<div class="between"><span class="sub" style="font-weight:800">${T('set.pinOn')}</span><button class="btn sm secb" style="color:var(--danger)" data-a="removePin">${T('set.pinOff')}</button></div>`
+            : `<button class="btn sm secb" data-a="startSetPin">${T('set.pinSet')}</button>`}
         </div>
-
-        <div class="sec">
-          <div class="sec-t">${T('set.couple')}</div>
-          ${avPicker('a')}
-          ${avPicker('b')}
+        <div class="sec"><div class="sec-t">${T('set.couple')}</div>${avPicker('a')}${avPicker('b')}
           <label class="lbl">${T('set.since')}<input class="inp sm" type="date" data-f="startDate" value="${esc(form.startDate)}"></label>
-          <div class="lbl">${T('set.iam')}
-            <div class="seg" style="margin-top:4px">
-              <button class="${form.who === 'a' ? 'on' : ''}" data-a="fWho" data-v="a">${esc(form.nameA || T('set.name1'))}</button>
-              <button class="${form.who === 'b' ? 'on' : ''}" data-a="fWho" data-v="b">${esc(form.nameB || T('set.name2'))}</button>
-            </div>
-          </div>
+          <div class="lbl">${T('set.iam')}<div class="seg" style="margin-top:4px"><button class="${form.who === 'a' ? 'on' : ''}" data-a="fWho" data-v="a">${esc(form.nameA || T('set.name1'))}</button><button class="${form.who === 'b' ? 'on' : ''}" data-a="fWho" data-v="b">${esc(form.nameB || T('set.name2'))}</button></div></div>
           <label class="chkrow"><span>${T('set.confirm')}</span><input type="checkbox" data-fc="confirmTasks" ${form.confirmTasks ? 'checked' : ''}></label>
         </div>
-
-        <div class="sec">
-          <div class="between"><div class="sec-t">${T('set.sync')}</div><span class="pillst"><span class="dot ${sync.state}"></span>${esc(T('sync.' + sync.msg))}</span></div>
-          <label class="lbl">${T('set.url')}
-            <input class="inp sm" data-f="url" value="${esc(form.url)}" placeholder="https://...-default-rtdb.europe-west1.firebasedatabase.app" inputmode="url">
-          </label>
-          <label class="lbl">${T('set.room')}
-            <div class="row">
-              <input class="inp sm" data-f="room" value="${esc(form.room)}" placeholder="duozy-7k3m9x">
-              <button class="btn sm secb" data-a="genRoom" style="flex:none">${T('set.newRoom')}</button>
-            </div>
-          </label>
-          <div class="row" style="flex-wrap:wrap">
-            ${hasSync() ? `<button class="btn sm secb" data-a="copyInvite">${T('set.invite')}</button><button class="btn sm secb" data-a="syncNow">${T('set.refresh')}</button><button class="btn sm secb" data-a="copyConfig">${T('set.config')}</button><button class="btn sm secb" style="color:var(--danger)" data-a="dropSync">${T('set.disconnect')}</button>` : ''}
-          </div>
+        <div class="sec"><div class="sec-t">${T('set.econ')}</div>
+          <label class="lbl">${T('set.sboxPrice')}<input class="inp sm" type="number" min="10" max="5000" data-f="sboxPrice" value="${esc(form.sboxPrice)}"></label>
+          <div class="sub" style="font-size:11px">${T('set.rebalSub')}</div>
+          <button class="btn sm secb" data-a="rebalance">${T('set.rebal')}</button>
         </div>
-
-        <div class="sec">
-          <div class="sec-t">${T('set.notify')}</div>
-          <div class="sub" style="font-size:11px">${T('set.notifySub')}</div>
+        <div class="sec"><div class="between"><div class="sec-t">${T('set.sync')}</div><span class="pillst"><span class="dot ${sync.state}"></span>${esc(T('sync.' + sync.msg))}</span></div>
+          <label class="lbl">${T('set.url')}<input class="inp sm" data-f="url" value="${esc(form.url)}" placeholder="https://...-default-rtdb.europe-west1.firebasedatabase.app" inputmode="url"></label>
+          <label class="lbl">${T('set.room')}<div class="row"><input class="inp sm" data-f="room" value="${esc(form.room)}" placeholder="duozy-7k3m9x"><button class="btn sm secb" data-a="genRoom" style="flex:none">${T('set.newRoom')}</button></div></label>
+          <div class="row" style="flex-wrap:wrap">${hasSync() ? `<button class="btn sm secb" data-a="copyInvite">${T('set.invite')}</button><button class="btn sm secb" data-a="syncNow">${T('set.refresh')}</button><button class="btn sm secb" data-a="copyConfig">${T('set.config')}</button><button class="btn sm secb" style="color:var(--danger)" data-a="dropSync">${T('set.disconnect')}</button>` : ''}</div>
+        </div>
+        <div class="sec"><div class="sec-t">${T('set.notify')}</div><div class="sub" style="font-size:11px">${T('set.notifySub')}</div>
           <label class="lbl">${T('set.workerUrl')}<input class="inp sm" data-f="notifyUrl" value="${esc(form.notifyUrl)}" placeholder="https://duozy-notify....workers.dev" inputmode="url"></label>
           <label class="lbl">${T('set.secret')}<input class="inp sm" data-f="notifySecret" value="${esc(form.notifySecret)}" placeholder="${esc(T('set.secretPh'))}"></label>
-          <div class="grid2">
-            <label class="lbl">Chat ID (${esc(form.nameA || '1')})<input class="inp sm" data-f="chatA" value="${esc(form.chatA)}" placeholder="${esc(T('set.chatAuto'))}" inputmode="numeric"></label>
-            <label class="lbl">Chat ID (${esc(form.nameB || '2')})<input class="inp sm" data-f="chatB" value="${esc(form.chatB)}" placeholder="${esc(T('set.chatAuto'))}" inputmode="numeric"></label>
-          </div>
-          ${form.notifyUrl ? `<button class="btn sm secb" data-a="testNotify">${T('set.test')}</button>` : ''}
+          <div class="grid2"><label class="lbl">Chat ID (${esc(form.nameA || '1')})<input class="inp sm" data-f="chatA" value="${esc(form.chatA)}" placeholder="${esc(T('set.chatAuto'))}" inputmode="numeric"></label><label class="lbl">Chat ID (${esc(form.nameB || '2')})<input class="inp sm" data-f="chatB" value="${esc(form.chatB)}" placeholder="${esc(T('set.chatAuto'))}" inputmode="numeric"></label></div>
+          <div class="row" style="flex-wrap:wrap">${form.notifyUrl ? `<button class="btn sm secb" data-a="testNotify">${T('set.test')}</button>` : ''}${'Notification' in window ? `<button class="btn sm secb" data-a="reqNotif">${T('set.browserNotif')}</button>` : ''}</div>
         </div>
-
-        <div class="sec">
-          <div class="sec-t">${T('set.install')}</div>
-          ${installBlock}
-        </div>
-
-        <div class="sec">
-          <div class="sec-t">${T('set.backup')}</div>
-          <div class="row">
-            <button class="btn sm secb" style="flex:1" data-a="exportData">${T('set.export')}</button>
-            <button class="btn sm secb" style="flex:1" data-a="importData">${T('set.import')}</button>
-          </div>
-        </div>
-
-        <button class="btn" style="width:100%" data-a="saveSettings">${T('save')}</button>
-      `;
+        <div class="sec"><div class="sec-t">${T('set.install')}</div>${installBlock}</div>
+        <div class="sec"><div class="sec-t">${T('set.backup')}</div><div class="row"><button class="btn sm secb" style="flex:1" data-a="exportData">${T('set.export')}</button><button class="btn sm secb" style="flex:1" data-a="importData">${T('set.import')}</button></div></div>
+        <button class="btn" style="width:100%" data-a="saveSettings">${T('save')}</button>`;
     } else if (modal.type === 'addTask') {
       const pen = form.kind === 'penalty';
-      body = `
-        <div class="between"><h2>${modal.editId ? T('editTitle') : T(pen ? 'addTask.newPen' : 'addTask.new')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="sec">
-          <div class="seg">
-            <button class="${!pen ? 'on' : ''}" data-a="fTaskKind" data-v="task">${T('addTask.kTask')}</button>
-            <button class="${pen ? 'on d' : ''}" data-a="fTaskKind" data-v="penalty">${T('addTask.kPen')}</button>
-          </div>
+      body = `<div class="between"><h2>${modal.editId ? T('editTitle') : T(pen ? 'addTask.newPen' : 'addTask.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><div class="seg"><button class="${!pen ? 'on' : ''}" data-a="fTaskKind" data-v="task">${T('addTask.kTask')}</button><button class="${pen ? 'on d' : ''}" data-a="fTaskKind" data-v="penalty">${T('addTask.kPen')}</button></div>
           <label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T(pen ? 'addTask.phPen' : 'addTask.ph'))}"></label>
-          ${pen ? '' : `
-            <div class="grid2">
-              <label class="lbl">${T('f.cat')}<select class="inp sm" data-f="cat">${['Дом', 'Кухня', 'Забота'].map((c) => `<option value="${c}" ${form.cat === c ? 'selected' : ''}>${esc(tx('cat.', c))}</option>`).join('')}</select></label>
-              <label class="lbl">${T('addTask.repeat')}<select class="inp sm" data-f="repeat">
-                <option value="none" ${form.repeat === 'none' ? 'selected' : ''}>${T('addTask.rNone')}</option>
-                <option value="daily" ${form.repeat === 'daily' ? 'selected' : ''}>${T('addTask.rDaily')}</option>
-                <option value="weekly" ${form.repeat === 'weekly' ? 'selected' : ''}>${T('addTask.rWeekly')}</option>
-              </select></label>
-            </div>
-            <label class="lbl">${T('addTask.for')}<select class="inp sm" data-f="assignedTo">
-              <option value="" ${!form.assignedTo ? 'selected' : ''}>${T('addTask.any')}</option>
-              <option value="a" ${form.assignedTo === 'a' ? 'selected' : ''}>${esc(pName('a'))}</option>
-              <option value="b" ${form.assignedTo === 'b' ? 'selected' : ''}>${esc(pName('b'))}</option>
-            </select></label>
-          `}
+          ${pen ? '' : `<div class="grid2"><label class="lbl">${T('f.cat')}<select class="inp sm" data-f="cat">${['Дом', 'Кухня', 'Забота'].map((c) => `<option value="${c}" ${form.cat === c ? 'selected' : ''}>${esc(tx('cat.', c))}</option>`).join('')}</select></label>
+            <label class="lbl">${T('addTask.repeat')}<select class="inp sm" data-f="repeat"><option value="none" ${form.repeat === 'none' ? 'selected' : ''}>${T('addTask.rNone')}</option><option value="daily" ${form.repeat === 'daily' ? 'selected' : ''}>${T('addTask.rDaily')}</option><option value="weekly" ${form.repeat === 'weekly' ? 'selected' : ''}>${T('addTask.rWeekly')}</option></select></label></div>
+            <label class="lbl">${T('addTask.for')}<select class="inp sm" data-f="assignedTo"><option value="" ${!form.assignedTo ? 'selected' : ''}>${T('addTask.any')}</option><option value="a" ${form.assignedTo === 'a' ? 'selected' : ''}>${esc(pName('a'))}</option><option value="b" ${form.assignedTo === 'b' ? 'selected' : ''}>${esc(pName('b'))}</option></select></label>`}
           <label class="lbl">${T('f.pts')}<input class="inp sm" type="number" min="1" max="5000" inputmode="numeric" data-f="reward" value="${esc(form.reward)}"></label>
-        </div>
-        <button class="btn ${pen ? 'd' : ''}" style="width:100%" data-a="saveTask">${T(modal.editId ? 'save' : 'add')}</button>
-      `;
+        </div><button class="btn ${pen ? 'd' : ''}" style="width:100%" data-a="saveTask">${T(modal.editId ? 'save' : 'add')}</button>`;
     } else if (modal.type === 'addReward') {
       const pun = form.kind === 'punish';
-      body = `
-        <div class="between"><h2>${modal.editId ? T('editTitle') : T(pun ? 'addRew.newPun' : 'addRew.new')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="sec">
-          <div class="seg">
-            <button class="${!pun ? 'on' : ''}" data-a="fRewKind" data-v="reward">${T('addRew.kRew')}</button>
-            <button class="${pun ? 'on d' : ''}" data-a="fRewKind" data-v="punish">${T('addRew.kPun')}</button>
-          </div>
+      body = `<div class="between"><h2>${modal.editId ? T('editTitle') : T(pun ? 'addRew.newPun' : 'addRew.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><div class="seg"><button class="${!pun ? 'on' : ''}" data-a="fRewKind" data-v="reward">${T('addRew.kRew')}</button><button class="${pun ? 'on d' : ''}" data-a="fRewKind" data-v="punish">${T('addRew.kPun')}</button></div>
           <label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T(pun ? 'addRew.phPun' : 'addRew.ph'))}"></label>
           <label class="lbl">${T('addRew.price')} ${pun ? T('addRew.free') : ''}<input class="inp sm" type="number" min="0" max="10000" inputmode="numeric" data-f="price" value="${esc(form.price)}"></label>
-          <div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}" aria-label="${esc(T('color'))}"></button>`).join('')}</div></div>
-        </div>
-        <button class="btn ${pun ? 'd' : ''}" style="width:100%" data-a="saveReward">${T(modal.editId ? 'save' : 'add')}</button>
-      `;
+          <div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}"></button>`).join('')}</div></div>
+        </div><button class="btn ${pun ? 'd' : ''}" style="width:100%" data-a="saveReward">${T(modal.editId ? 'save' : 'add')}</button>`;
     } else if (modal.type === 'addGoal') {
-      body = `
-        <div class="between"><h2>${T(modal.editId ? 'goal.edit' : 'goal.new')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="sec">
-          <label class="lbl">${T('goal.what')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('goal.ph'))}"></label>
+      body = `<div class="between"><h2>${T(modal.editId ? 'goal.edit' : 'goal.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><label class="lbl">${T('goal.what')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('goal.ph'))}"></label>
           <label class="lbl">${T('goal.target')}<input class="inp sm" type="number" min="10" max="100000" inputmode="numeric" data-f="target" value="${esc(form.target)}"></label>
-          <div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}" aria-label="${esc(T('color'))}"></button>`).join('')}</div></div>
-        </div>
-        <button class="btn" style="width:100%" data-a="saveGoal">${T(modal.editId ? 'save' : 'create')}</button>
-      `;
+          <div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}"></button>`).join('')}</div></div>
+        </div><button class="btn" style="width:100%" data-a="saveGoal">${T(modal.editId ? 'save' : 'create')}</button>`;
     } else if (modal.type === 'fundGoal') {
-      body = `
-        <div class="between"><h2>${T('goal.fund')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="sec">
-          <div class="sub">${T('goal.avail')} <b>${S.pts[cfg.who]} ${pt()}</b></div>
-          <label class="lbl">${T('goal.howMuch')}<input class="inp sm" type="number" min="1" max="${S.pts[cfg.who]}" inputmode="numeric" data-f="amount" value="${esc(form.amount)}"></label>
-        </div>
-        <button class="btn" style="width:100%" data-a="saveFund">${T('goal.put')}</button>
-      `;
+      body = `<div class="between"><h2>${T('goal.fund')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><div class="sub">${T('goal.avail')} <b>${S.pts[cfg.who]} ${pt()}</b></div>
+          <label class="lbl">${T('goal.howMuch')}<input class="inp sm" type="number" min="1" max="${S.pts[cfg.who]}" inputmode="numeric" data-f="amount" value="${esc(form.amount)}"></label></div>
+        <button class="btn" style="width:100%" data-a="saveFund">${T('goal.put')}</button>`;
     } else if (modal.type === 'addWish') {
-      body = `
-        <div class="between"><h2>${T(modal.editId ? 'wish.edit' : 'wish.new')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="sec">
-          <label class="lbl">${T('wish.whose')}<select class="inp sm" data-f="owner">
-            <option value="a" ${form.owner === 'a' ? 'selected' : ''}>${esc(pName('a'))}</option>
-            <option value="b" ${form.owner === 'b' ? 'selected' : ''}>${esc(pName('b'))}</option>
-          </select></label>
+      body = `<div class="between"><h2>${T(modal.editId ? 'wish.edit' : 'wish.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><label class="lbl">${T('wish.whose')}<select class="inp sm" data-f="owner"><option value="a" ${form.owner === 'a' ? 'selected' : ''}>${esc(pName('a'))}</option><option value="b" ${form.owner === 'b' ? 'selected' : ''}>${esc(pName('b'))}</option></select></label>
           <label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('wish.ph'))}"></label>
           <label class="lbl">${T('wish.price')}<input class="inp sm" data-f="price" value="${esc(form.price)}" placeholder="${esc(T('wish.pricePh'))}"></label>
-          <label class="lbl">${T('wish.url')}<input class="inp sm" data-f="url" value="${esc(form.url)}" placeholder="https://..." inputmode="url"></label>
-        </div>
-        <button class="btn" style="width:100%" data-a="saveWish">${T(modal.editId ? 'save' : 'add')}</button>
-      `;
+          <label class="lbl">${T('wish.url')}<input class="inp sm" data-f="url" value="${esc(form.url)}" placeholder="https://..." inputmode="url"></label></div>
+        <button class="btn" style="width:100%" data-a="saveWish">${T(modal.editId ? 'save' : 'add')}</button>`;
     } else if (modal.type === 'addDate') {
-      body = `
-        <div class="between"><h2>${T(modal.editId ? 'dates.edit' : 'dates.new')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="sec">
-          <div class="chips" style="gap:6px">${DATE_ICONS.map((ic) => `<button class="embtn ${form.icon === ic ? 'on' : ''}" data-a="fIcon" data-v="${ic}">${ic}</button>`).join('')}</div>
+      body = `<div class="between"><h2>${T(modal.editId ? 'dates.edit' : 'dates.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><div class="chips" style="gap:6px">${DATE_ICONS.map((ic) => `<button class="embtn ${form.icon === ic ? 'on' : ''}" data-a="fIcon" data-v="${ic}">${ic}</button>`).join('')}</div>
           <label class="lbl">${T('dates.event')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('dates.ph'))}"></label>
           <label class="lbl">${T('dates.date')}<input class="inp sm" type="date" data-f="date" value="${esc(form.date)}"></label>
-          <label class="chkrow"><span>${T('dates.repeat')}</span><input type="checkbox" data-fc="repeat" ${form.repeat ? 'checked' : ''}></label>
-        </div>
-        <button class="btn" style="width:100%" data-a="saveDate">${T(modal.editId ? 'save' : 'add')}</button>
-      `;
+          <label class="chkrow"><span>${T('dates.repeat')}</span><input type="checkbox" data-fc="repeat" ${form.repeat ? 'checked' : ''}></label></div>
+        <button class="btn" style="width:100%" data-a="saveDate">${T(modal.editId ? 'save' : 'add')}</button>`;
+    } else if (modal.type === 'addMovie') {
+      body = `<div class="between"><h2>${T('mov.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('mov.ph'))}"></div>
+        <button class="btn" style="width:100%" data-a="saveMovie">${T('add')}</button>`;
+    } else if (modal.type === 'addExp') {
+      body = `<div class="between"><h2>${T('exp.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('exp.ph'))}"></label>
+          <label class="lbl">${T('exp.sum')}<input class="inp sm" type="number" min="1" inputmode="decimal" data-f="amount" value="${esc(form.amount)}"></label>
+          <div class="grid2"><label class="lbl">${T('f.cat')}<select class="inp sm" data-f="cat">${EXP_CATS.map((c) => `<option value="${c}" ${form.cat === c ? 'selected' : ''}>${T('exp.' + c)}</option>`).join('')}</select></label>
+            <label class="lbl">${T('exp.who')}<select class="inp sm" data-f="by"><option value="a" ${form.by === 'a' ? 'selected' : ''}>${esc(pName('a'))}</option><option value="b" ${form.by === 'b' ? 'selected' : ''}>${esc(pName('b'))}</option></select></label></div>
+        </div><button class="btn" style="width:100%" data-a="saveExp">${T('add')}</button>`;
     } else if (modal.type === 'editItem') {
-      body = `
-        <div class="between"><h2>${T('shop.edit')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
+      body = `<div class="between"><h2>${T('shop.edit')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
         <div class="sec"><input class="inp sm" data-f="text" value="${esc(form.text)}"></div>
-        <button class="btn" style="width:100%" data-a="saveEditItem">${T('save')}</button>
-      `;
+        <button class="btn" style="width:100%" data-a="saveEditItem">${T('save')}</button>`;
     } else if (modal.type === 'editDream') {
-      body = `
-        <div class="between"><h2>${T('dreams.edit')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('close'))}">×</button></div>
-        <div class="sec">
-          <input class="inp sm" data-f="title" value="${esc(form.title)}">
-          <label class="lbl">${T('dreams.type')}<select class="inp sm" data-f="type">${['Желание', 'Цель', 'Мечта'].map((t) => `<option value="${t}" ${form.type === t ? 'selected' : ''}>${esc(tx('dt.', t))}</option>`).join('')}</select></label>
-        </div>
-        <button class="btn" style="width:100%" data-a="saveEditDream">${T('save')}</button>
-      `;
+      body = `<div class="between"><h2>${T('dreams.edit')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec"><input class="inp sm" data-f="title" value="${esc(form.title)}">
+          <label class="lbl">${T('dreams.type')}<select class="inp sm" data-f="type">${['Желание', 'Цель', 'Мечта'].map((t) => `<option value="${t}" ${form.type === t ? 'selected' : ''}>${esc(tx('dt.', t))}</option>`).join('')}</select></label></div>
+        <button class="btn" style="width:100%" data-a="saveEditDream">${T('save')}</button>`;
     }
 
     host.innerHTML = `<div class="ov" data-a="closeModalOv"><div class="sheet">${body}</div></div>`;
@@ -1366,24 +1431,21 @@
 
   const SCREENS = { home, shop, tasks, store, plans };
   function render() {
-    const chipsEl = document.querySelector('.chips');
-    const chipsX = chipsEl ? chipsEl.scrollLeft : 0;
+    const c = document.querySelector('.chips'), cx = c ? c.scrollLeft : 0;
     document.getElementById('app').innerHTML =
       `<div class="scroll">${header()}${SCREENS[ui.tab]()}</div>
-       <nav>${TAB_KEYS.map((k) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${esc(T('tab.' + k))}">${svg(ICON[k])}<span>${T('tab.' + k)}</span></button>`).join('')}</nav>`;
-    const newChips = document.querySelector('.chips');
-    if (newChips) newChips.scrollLeft = chipsX;
+       <nav>${TAB_KEYS.map((k) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${svg(ICON[k])}<span>${T('tab.' + k)}</span></button>`).join('')}</nav>`;
+    const nc = document.querySelector('.chips'); if (nc) nc.scrollLeft = cx;
     renderModal();
+    renderPin();
     try { if (inTg) (ui.tab === 'home' && !modal) ? tg.BackButton.hide() : tg.BackButton.show(); } catch (e) {}
   }
 
   // ---------- действия ----------
   const byId = (arr, id) => arr.find((x) => x.id === id);
-  const copyText = (txt, okMsg) => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => toast(okMsg)).catch(() => prompt(T('toast.copy'), txt));
-    } else prompt(T('toast.copy'), txt);
-  };
+  const copyText = (txt, okMsg) => (navigator.clipboard && navigator.clipboard.writeText)
+    ? navigator.clipboard.writeText(txt).then(() => toast(okMsg)).catch(() => prompt(T('toast.copy'), txt))
+    : prompt(T('toast.copy'), txt);
 
   function contributeGoal(id, amount) {
     const g = byId(S.goals, id); if (!g) return [];
@@ -1393,20 +1455,28 @@
     if (w === 'b') g.byB = (Number(g.byB) || 0) + amt; else g.byA = (Number(g.byA) || 0) + amt;
     const saved = (Number(g.byA) || 0) + (Number(g.byB) || 0);
     addLog('fund', { w, n: amt, title: g.title }, w);
-    hap('ok');
+    hap('ok'); sfx(saved >= g.target ? 'win' : 'ok'); if (saved >= g.target) FX.confetti();
     toast(saved >= g.target ? T('toast.goalDone', { title: g.title }) : T('toast.goalAdd', { n: amt, g: cur().g }));
     notify(other(w), `🐷 ${T('log.fund', { name: pName(w), n: amt, g: cur().g, title: g.title })} (${saved}/${g.target})`);
     return ['goals', 'pts/' + w, 'log'];
+  }
+
+  function resolveRps(a, b) {
+    const beats = { r: 's', p: 'r', s: 'p' };
+    if (a === b) return 'draw';
+    return beats[a] === b ? 'a' : 'b';
+  }
+  function checkTtt(b) {
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (const [x, y, z] of lines) if (b[x] && b[x] === b[y] && b[y] === b[z]) return b[x] === 'X' ? 'a' : 'b';
+    return b.every(Boolean) ? 'draw' : null;
   }
 
   const A = {
     tab(v) { if (ui.tab !== v) { ui.tab = v; hap(); window.scrollTo(0, 0); } return []; },
     goDates() { ui.tab = 'plans'; ui.planTab = 'dates'; hap(); window.scrollTo(0, 0); return []; },
     setLang(v) { applyLang(v, true); hap(); return []; },
-    who(v) {
-      if (cfg.who !== v) { cfg.who = v; saveCfg(); hap(); toast(T('toast.who', { name: pName(v) })); autoCaptureTgId(); }
-      return [];
-    },
+    who(v) { if (cfg.who !== v) { cfg.who = v; saveCfg(); hap(); toast(T('toast.who', { name: pName(v) })); autoCaptureTgId(); } return []; },
     style(v) { if (!P[v]) return []; S.meta.style = v; hap(); return ['meta']; },
     taskCat(v) { ui.taskCat = v; hap(); return []; },
     storeTab(v) { ui.storeTab = v; hap(); return []; },
@@ -1414,131 +1484,187 @@
     dreamCat(v) { ui.dreamCat = v; hap(); return []; },
     dreamType(v) { ui.dreamType = v; hap(); return []; },
     wishFilter(v) { ui.wishFilter = v; hap(); return []; },
+    toggleShopHist() { ui.showShopHist = !ui.showShopHist; return []; },
+    toggleUsed() { ui.showUsed = !ui.showUsed; return []; },
     hideInstall() { cfg.hideInstall = true; saveCfg(); return []; },
-    closeModal() { if (!wheelState.spinning) modal = null; return []; },
+    closeModal() { if (!isBusyAnim()) modal = null; return []; },
     doConfirm() { const fn = confirmCb; confirmCb = null; modal = null; return fn ? (fn() || []) : []; },
+
+    // PIN
+    startSetPin() { pinState = { mode: 'new', buf: '', first: '', err: '' }; return []; },
+    removePin() { cfg.pinHash = ''; saveCfg(); toast(T('pin.removed')); return []; },
+    pinCancel() { if (pinState.mode !== 'unlock') pinState = { mode: '', buf: '', first: '', err: '' }; return []; },
+    pinBack() { pinState.buf = pinState.buf.slice(0, -1); pinState.err = ''; renderPin(); return '__skip__'; },
+    pinKey(d) {
+      if (!pinState.mode || pinState.buf.length >= 4) return '__skip__';
+      pinState.buf += d; pinState.err = ''; hap();
+      if (pinState.buf.length === 4) {
+        const h = FX.hashPin(pinState.buf);
+        if (pinState.mode === 'unlock') {
+          if (h === cfg.pinHash) { pinState = { mode: '', buf: '', first: '', err: '' }; sfx('ok'); }
+          else { pinState.buf = ''; pinState.err = T('pin.wrong'); sfx('err'); hap('err'); }
+        } else if (pinState.mode === 'new') {
+          pinState.first = pinState.buf; pinState.buf = ''; pinState.mode = 'confirm';
+        } else if (pinState.mode === 'confirm') {
+          if (pinState.buf === pinState.first) { cfg.pinHash = h; saveCfg(); pinState = { mode: '', buf: '', first: '', err: '' }; sfx('ok'); toast(T('pin.saved')); }
+          else { pinState = { mode: 'new', buf: '', first: '', err: T('pin.mismatch') }; sfx('err'); }
+        }
+        render(); return '__skip__';
+      }
+      renderPin(); return '__skip__';
+    },
+
+    // Обнимашка, сундук, бонусы, вопрос дня
+    sendHug() {
+      const w = cfg.who;
+      S.hug = { id: uid(), by: w, at: Date.now() };
+      addLog('hug', { w }, w);
+      FX.hearts(16); sfx('hug'); hap('ok'); toast(T('toast.hugSent'));
+      notify(other(w), T('toast.hugFrom', { name: pName(w) }));
+      return ['hug', 'log'];
+    },
+    openChest() {
+      const w = cfg.who, td = localDay();
+      if (S.daily[w].lastChest === td) return [];
+      const amt = 5 + Math.floor(Math.random() * 11); // 5..15
+      S.daily[w].lastChest = td; S.pts[w] += amt;
+      addLog('chest', { w, n: amt }, w);
+      FX.confetti(28); sfx('buy'); hap('ok'); toast(T('toast.chest', { n: amt, g: cur().g }));
+      return ['daily/' + w, 'pts/' + w, 'log'];
+    },
+    openBonus7() { modal = { type: 'bonus7' }; hap(); return []; },
+    claimBonus7() {
+      const w = cfg.who, b7 = nextLoginDay(w);
+      if (b7.claimed) return [];
+      const item = BONUS7[b7.day - 1];
+      S.daily[w].loginStreak = b7.day; S.daily[w].lastClaim = localDay();
+      const dirty = ['daily/' + w, 'log'];
+      addLog('b7', { w, d: b7.day }, w);
+      FX.confetti(40); sfx('win'); hap('ok');
+      if (item.type === 'pts') { S.pts[w] += item.v; dirty.push('pts/' + w); toast(T('toast.b7pts', { d: b7.day, n: item.v, g: cur().g })); }
+      else if (item.type === 'x2') { S.daily[w].boostUntil = Date.now() + 86400000; toast(T('toast.b7x2')); }
+      else {
+        S.pts[w] += item.v; dirty.push('pts/' + w);
+        const rews = S.rewards.filter((r) => (r.kind || 'reward') === 'reward');
+        const pick = rews.length ? rTitle(rews[Math.floor(Math.random() * rews.length)]) : T('store.sboxTitle');
+        S.owned.unshift({ id: uid(), title: pick, by: T('b7.title'), forWho: pName(w), kind: 'reward', at: Date.now() });
+        dirty.push('owned');
+        toast(T('toast.b7box', { g: cur().g, title: pick }));
+      }
+      return dirty;
+    },
+    openQod() { form = { qText: S.qod[cfg.who] || '' }; modal = { type: 'qod' }; hap(); return []; },
+    saveQod() {
+      const txt = (form.qText || '').trim(); if (!txt) { hap('err'); return []; }
+      const w = cfg.who; S.qod[w] = txt; modal = null;
+      const dirty = ['qod'];
+      if (S.qod.a && S.qod.b && !S.qod.rewarded) {
+        S.qod.rewarded = true; S.pts.a += QOD_PTS; S.pts.b += QOD_PTS;
+        addLog('q', { n: QOD_PTS }, w);
+        dirty.push('pts/a', 'pts/b', 'log');
+        FX.confetti(28); sfx('win'); toast(T('toast.qBoth', { n: QOD_PTS, g: cur().g }));
+        notify(other(w), T('log.q', { n: QOD_PTS, g: cur().g }));
+      } else { sfx('ok'); toast(T('toast.qSaved')); }
+      hap('ok'); return dirty;
+    },
 
     // Настроение и записка
     openMood() { form = { moodText: '' }; modal = { type: 'mood' }; hap(); return []; },
-    pickMood(v) {
-      const [e, t] = v.split('|');
-      const w = cfg.who;
-      S.mood[w] = { e, t, at: Date.now() };
-      modal = null; hap('ok'); toast(`${e} ${t}`);
-      notify(other(w), `${e} ${pName(w)}: ${t}`);
-      return ['mood/' + w];
-    },
-    saveCustomMood() {
-      const t = (form.moodText || '').trim(); if (!t) { hap('err'); return []; }
-      const w = cfg.who;
-      S.mood[w] = { e: '💬', t, at: Date.now() };
-      modal = null; hap('ok'); toast(t);
-      notify(other(w), `💬 ${pName(w)}: ${t}`);
-      return ['mood/' + w];
-    },
+    pickMood(v) { const [e, t] = v.split('|'), w = cfg.who; S.mood[w] = { e, t, at: Date.now() }; modal = null; hap('ok'); sfx('ok'); toast(`${e} ${t}`); notify(other(w), `${e} ${pName(w)}: ${t}`); return ['mood/' + w]; },
+    saveCustomMood() { const t = (form.moodText || '').trim(); if (!t) return []; const w = cfg.who; S.mood[w] = { e: '💬', t, at: Date.now() }; modal = null; hap('ok'); sfx('ok'); toast(t); notify(other(w), `💬 ${pName(w)}: ${t}`); return ['mood/' + w]; },
     openNote() { form = { noteText: '' }; modal = { type: 'note' }; hap(); return []; },
-    sendNote() {
-      const text = (form.noteText || '').trim(); if (!text) { hap('err'); return []; }
-      const w = cfg.who;
-      S.note[w] = { text, at: Date.now(), read: false };
-      modal = null; hap('ok'); toast(T('toast.noteSent'));
-      notify(other(w), `${T('home.noteFrom', { name: pName(w) })}\n${text}`);
-      return ['note/' + w];
-    },
-    readNote() {
-      const ow = other(cfg.who);
-      if (S.note[ow]) S.note[ow].read = true;
-      hap('ok'); return ['note/' + ow];
-    },
+    sendNote() { const text = (form.noteText || '').trim(); if (!text) return []; const w = cfg.who; S.note[w] = { text, at: Date.now(), read: false }; modal = null; hap('ok'); sfx('hug'); toast(T('toast.noteSent')); notify(other(w), `${T('home.noteFrom', { name: pName(w) })}\n${text}`); return ['note/' + w]; },
+    readNote() { const ow = other(cfg.who); if (S.note[ow]) S.note[ow].read = true; hap('ok'); return ['note/' + ow]; },
 
     // Покупки
     addItem() { const t = draft.item.trim(); if (!t) { hap('err'); return []; } S.items.push({ id: uid(), text: t, done: false }); draft.item = ''; hap('ok'); return ['items']; },
     toggleItem(_, id) { const it = byId(S.items, id); if (!it) return []; it.done = !it.done; hap(); return ['items']; },
     delItem(_, id) { S.items = S.items.filter((x) => x.id !== id); hap(); return ['items']; },
-    clearDone() { S.items = S.items.filter((x) => !x.done); hap(); toast(T('toast.cleared')); return ['items']; },
+    clearDone() {
+      const done = S.items.filter((i) => i.done);
+      done.forEach((i) => S.shopHist.unshift({ id: uid(), text: i.text, at: Date.now(), by: cfg.who }));
+      if (S.shopHist.length > 30) S.shopHist.length = 30;
+      S.items = S.items.filter((i) => !i.done); hap(); toast(T('toast.cleared'));
+      return ['items', 'shopHist'];
+    },
+    clearShopHist() { S.shopHist = []; ui.showShopHist = false; return ['shopHist']; },
+    readdItem(v) { if (!v) return []; S.items.push({ id: uid(), text: v, done: false }); hap('ok'); toast(T('toast.readded')); return ['items']; },
     editItem(_, id) { const it = byId(S.items, id); if (!it) return []; form = { text: it.text }; modal = { type: 'editItem', editId: id }; return []; },
-    saveEditItem() { const it = byId(S.items, modal.editId); const t = (form.text || '').trim(); if (it && t) it.text = t; modal = null; hap('ok'); return ['items']; },
+    saveEditItem() { const it = byId(S.items, modal.editId), t = (form.text || '').trim(); if (it && t) it.text = t; modal = null; hap('ok'); return ['items']; },
 
     // Задания
     task(_, id) {
       const t = byId(S.tasks, id); if (!t) return [];
       const pen = t.kind === 'penalty', w = cfg.who;
       if (t.by) {
-        const bw = t.by;
-        S.pts[bw] = Math.max(0, S.pts[bw] + (pen ? t.reward : -t.reward));
-        t.by = null; t.pendingBy = null; hap();
-        return ['tasks', 'pts/' + bw];
+        const bw = t.by, pts = t.awardedPts || t.reward;
+        S.pts[bw] = Math.max(0, S.pts[bw] + (pen ? pts : -pts));
+        if (!pen) recordWeeklyStat(bw, t.cat, -1);
+        t.by = null; t.pendingBy = null; t.doneAt = null; t.awardedPts = null; hap();
+        return ['tasks', 'pts/' + bw, 'wstats'];
       }
-      if (t.pendingBy) {
-        t.pendingBy = null; hap(); toast(T('toast.pendOff'));
-        return ['tasks'];
-      }
+      if (t.pendingBy) { t.pendingBy = null; hap(); toast(T('toast.pendOff')); return ['tasks']; }
       if (!pen && S.meta.confirmTasks) {
         t.pendingBy = w; hap('ok'); toast(T('toast.pendOn'));
         notify(other(w), `⏳ ${pName(w)}: «${t.title}» (+${t.reward} ${cur().g})`);
         return ['tasks'];
       }
-      t.by = w;
-      S.pts[w] = Math.max(0, S.pts[w] + (pen ? -t.reward : t.reward));
-      addLog(pen ? 'pen' : 'task', { w, title: t.title, n: t.reward }, w);
+      const amt = (!pen && isBoosted(w)) ? t.reward * 2 : t.reward;
+      t.by = w; t.doneAt = Date.now(); t.awardedPts = amt;
+      S.pts[w] = Math.max(0, S.pts[w] + (pen ? -amt : amt));
+      if (!pen) recordWeeklyStat(w, t.cat, 1);
+      addLog(pen ? 'pen' : 'task', { w, title: t.title, n: amt }, w);
       const sd = pen ? [] : recordStreak(w);
-      hap(pen ? 'err' : 'ok');
-      toast(`${pen ? '−' : '+'}${t.reward} ${cur().g} · ${pName(w)}`);
-      notify(other(w), `${pen ? '⚠️' : '✅'} ${T(pen ? 'log.pen' : 'log.task', { name: pName(w), title: t.title, n: t.reward, g: cur().g })}`);
-      return ['tasks', 'pts/' + w, 'log', ...sd];
+      hap(pen ? 'err' : 'ok'); sfx(pen ? 'err' : 'ok');
+      toast(`${pen ? '−' : '+'}${amt} ${cur().g} · ${pName(w)}`);
+      notify(other(w), `${pen ? '⚠️' : '✅'} ${T(pen ? 'log.pen' : 'log.task', { name: pName(w), title: t.title, n: amt, g: cur().g })}`);
+      return ['tasks', 'pts/' + w, 'wstats', 'log', ...sd];
     },
     approveTask(_, id) {
       const t = byId(S.tasks, id); if (!t || !t.pendingBy) return [];
-      const bw = t.pendingBy;
-      t.by = bw; t.pendingBy = null;
-      S.pts[bw] += t.reward;
-      addLog('approve', { by: cfg.who, w: bw, title: t.title, n: t.reward }, bw);
+      const bw = t.pendingBy, amt = isBoosted(bw) ? t.reward * 2 : t.reward;
+      t.by = bw; t.pendingBy = null; t.doneAt = Date.now(); t.awardedPts = amt;
+      S.pts[bw] += amt; recordWeeklyStat(bw, t.cat, 1);
+      addLog('approve', { by: cfg.who, w: bw, title: t.title, n: amt }, bw);
       const sd = recordStreak(bw);
-      hap('ok'); toast(T('toast.approved', { n: t.reward, g: cur().g, name: pName(bw) }));
-      notify(bw, `✅ ${T('log.approve', { by: pName(cfg.who), name: pName(bw), title: t.title, n: t.reward, g: cur().g })}`);
-      return ['tasks', 'pts/' + bw, 'log', ...sd];
+      hap('ok'); sfx('ok'); toast(T('toast.approved', { n: amt, g: cur().g, name: pName(bw) }));
+      notify(bw, `✅ ${T('log.approve', { by: pName(cfg.who), name: pName(bw), title: t.title, n: amt, g: cur().g })}`);
+      return ['tasks', 'pts/' + bw, 'wstats', 'log', ...sd];
     },
-    openAddTask() {
-      const pen = ui.taskCat === 'Штрафы';
-      form = { kind: pen ? 'penalty' : 'task', title: '', cat: pen ? 'Штрафы' : (ui.taskCat !== 'Все' ? ui.taskCat : 'Дом'), reward: 15, repeat: 'none', assignedTo: '' };
-      modal = { type: 'addTask' }; hap(); return [];
-    },
-    editTask(_, id) {
-      const t = byId(S.tasks, id); if (!t) return [];
-      form = { kind: t.kind || 'task', title: t.title, cat: t.cat || 'Дом', reward: t.reward, repeat: t.repeat || 'none', assignedTo: t.assignedTo || '' };
-      modal = { type: 'addTask', editId: id }; hap(); return [];
-    },
+    openAddTask() { const pen = ui.taskCat === 'Штрафы'; form = { kind: pen ? 'penalty' : 'task', title: '', cat: pen ? 'Штрафы' : (ui.taskCat !== 'Все' ? ui.taskCat : 'Дом'), reward: 10, repeat: 'none', assignedTo: '' }; modal = { type: 'addTask' }; hap(); return []; },
+    editTask(_, id) { const t = byId(S.tasks, id); if (!t) return []; form = { kind: t.kind || 'task', title: t.title, cat: t.cat || 'Дом', reward: t.reward, repeat: t.repeat || 'none', assignedTo: t.assignedTo || '' }; modal = { type: 'addTask', editId: id }; hap(); return []; },
     fTaskKind(v) { form.kind = v; form.cat = v === 'penalty' ? 'Штрафы' : 'Дом'; hap(); return []; },
     saveTask() {
-      const title = (form.title || '').trim();
-      const reward = Math.max(1, parseInt(form.reward, 10) || 10);
+      const title = (form.title || '').trim(), reward = Math.max(1, parseInt(form.reward, 10) || 10);
       if (!title) { hap('err'); toast(T('toast.enterTitle')); return []; }
       const pen = form.kind === 'penalty';
       const patch = { title, cat: pen ? 'Штрафы' : (form.cat || 'Дом'), reward, kind: pen ? 'penalty' : 'task', repeat: pen ? 'none' : (form.repeat || 'none'), assignedTo: pen ? '' : (form.assignedTo || '') };
-      if (modal.editId) {
-        const t = byId(S.tasks, modal.editId); if (t) Object.assign(t, patch);
-      } else {
-        S.tasks.unshift({ id: uid(), ...patch, by: null, pendingBy: null });
-        if (patch.assignedTo && patch.assignedTo !== cfg.who) {
-          notify(patch.assignedTo, `📌 ${pName(cfg.who)} → «${title}» (+${reward} ${cur().g})`);
-        }
+      if (modal.editId) { const t = byId(S.tasks, modal.editId); if (t) Object.assign(t, patch); }
+      else {
+        S.tasks.unshift({ id: uid(), ...patch, by: null, pendingBy: null, doneAt: null });
+        if (patch.assignedTo && patch.assignedTo !== cfg.who) notify(patch.assignedTo, `📌 ${pName(cfg.who)} → «${title}» (+${reward} ${cur().g})`);
       }
       modal = null; hap('ok'); return ['tasks'];
     },
-    delTask(_, id) {
-      const t = byId(S.tasks, id); if (!t) return [];
-      openConfirm(T('cfm.del'), T('cfm.delBody', { title: t.title }), T('del'), () => { S.tasks = S.tasks.filter((x) => x.id !== id); return ['tasks']; });
-      return [];
-    },
-    resetTasks() {
-      openConfirm(T('cfm.reset'), T('cfm.resetBody'), T('cfm.resetBtn'), () => {
-        S.tasks.forEach((t) => { t.by = null; t.pendingBy = null; });
-        toast(T('toast.reset')); return ['tasks'];
-      });
-      return [];
-    },
+    delTask(_, id) { const t = byId(S.tasks, id); if (!t) return []; openConfirm(T('cfm.del'), T('cfm.delBody', { title: t.title }), T('del'), () => { S.tasks = S.tasks.filter((x) => x.id !== id); return ['tasks']; }); return []; },
+    resetTasks() { openConfirm(T('cfm.reset'), T('cfm.resetBody'), T('cfm.resetBtn'), () => { S.tasks.forEach((t) => { t.by = null; t.pendingBy = null; t.doneAt = null; }); toast(T('toast.reset')); return ['tasks']; }); return []; },
 
-    // Магазин и копилка
+    // Магазин, коробка-сюрприз, копилка
+    openSbox() {
+      const w = cfg.who, price = S.meta.sboxPrice || BAL_SBOX;
+      const rews = S.rewards.filter((r) => (r.kind || 'reward') === 'reward');
+      if (!rews.length) { toast(T('store.sboxNeed')); return []; }
+      if (S.pts[w] < price) { hap('err'); return []; }
+      S.pts[w] -= price;
+      const pick = rTitle(rews[Math.floor(Math.random() * rews.length)]);
+      S.owned.unshift({ id: uid(), title: pick, by: pName(w), forWho: pName(w), kind: 'reward', at: Date.now() });
+      S.storeHist.unshift({ id: uid(), title: `🎁 ${pick}`, by: pName(w), price, at: Date.now() });
+      if (S.storeHist.length > 30) S.storeHist.length = 30;
+      addLog('sbox', { w, title: pick }, w);
+      FX.confetti(40); sfx('win'); hap('ok'); toast(T('toast.sbox', { title: pick }));
+      notify(other(w), T('log.sbox', { name: pName(w), title: pick }));
+      return ['pts/' + w, 'owned', 'storeHist', 'log'];
+    },
     buy(_, id) {
       const r = byId(S.rewards, id); if (!r) return [];
       const w = cfg.who; if (S.pts[w] < r.price) { hap('err'); return []; }
@@ -1546,60 +1672,48 @@
       if (r.price > 0) S.pts[w] -= r.price;
       const forWho = pun ? pName(other(w)) : pName(w);
       S.owned.unshift({ id: uid(), title, by: pName(w), forWho, kind: pun ? 'punish' : 'reward', at: Date.now() });
+      S.storeHist.unshift({ id: uid(), title, by: pName(w), price: r.price, at: Date.now() });
+      if (S.storeHist.length > 30) S.storeHist.length = 30;
       addLog(pun ? 'give' : 'buy', { w, title }, w);
-      hap('ok'); toast(pun ? T('toast.dareFor', { name: forWho }) : T('toast.bought', { title }));
+      FX.confetti(26); sfx('buy'); hap('ok');
+      toast(pun ? T('toast.dareFor', { name: forWho }) : T('toast.bought', { title }));
       notify(other(w), `${pun ? '⚡' : '🎁'} ${T(pun ? 'log.give' : 'log.buy', { name: pName(w), title })}`);
-      return r.price > 0 ? ['owned', 'pts/' + w, 'log'] : ['owned', 'log'];
+      return r.price > 0 ? ['owned', 'storeHist', 'pts/' + w, 'log'] : ['owned', 'storeHist', 'log'];
     },
     use(_, id) {
       const o = byId(S.owned, id); if (!o) return [];
-      S.owned = S.owned.filter((x) => x.id !== id);
+      o.used = true; o.usedAt = Date.now();
+      const act = S.owned.filter((x) => !x.used), used = S.owned.filter((x) => x.used).slice(0, 20);
+      S.owned = [...act, ...used];
       addLog(o.kind === 'punish' ? 'dareDone' : 'used', { title: o.title }, cfg.who);
-      hap('ok'); toast(T(o.kind === 'punish' ? 'toast.good' : 'toast.enjoy'));
+      hap('ok'); sfx('ok'); toast(T(o.kind === 'punish' ? 'toast.good' : 'toast.enjoy'));
       notify(other(cfg.who), `${o.kind === 'punish' ? '✅' : '✨'} ${T(o.kind === 'punish' ? 'log.dareDone' : 'log.used', { title: o.title })}`);
       return ['owned', 'log'];
     },
-    openAddReward() {
-      const pun = ui.storeTab === 'punish';
-      form = { kind: pun ? 'punish' : 'reward', title: '', price: pun ? 0 : 100, bg: COLORS[Math.floor(Math.random() * COLORS.length)] };
-      modal = { type: 'addReward' }; hap(); return [];
-    },
-    editReward(_, id) {
-      const r = byId(S.rewards, id); if (!r) return [];
-      form = { kind: r.kind || 'reward', title: r.title, price: r.price, bg: r.bg || COLORS[0] };
-      modal = { type: 'addReward', editId: id }; hap(); return [];
-    },
-    fRewKind(v) { form.kind = v; const p = Number(form.price); if (v === 'punish' && p === 100) form.price = 0; if (v === 'reward' && p === 0) form.price = 100; hap(); return []; },
+    clearUsed() { S.owned = S.owned.filter((x) => !x.used); ui.showUsed = false; return ['owned']; },
+    openAddReward() { const pun = ui.storeTab === 'punish'; form = { kind: pun ? 'punish' : 'reward', title: '', price: pun ? 0 : 150, bg: COLORS[Math.floor(Math.random() * COLORS.length)] }; modal = { type: 'addReward' }; hap(); return []; },
+    editReward(_, id) { const r = byId(S.rewards, id); if (!r) return []; form = { kind: r.kind || 'reward', title: r.title, price: r.price, bg: r.bg || COLORS[0] }; modal = { type: 'addReward', editId: id }; hap(); return []; },
+    fRewKind(v) { form.kind = v; const p = Number(form.price); if (v === 'punish' && p === 150) form.price = 0; if (v === 'reward' && p === 0) form.price = 150; hap(); return []; },
     fBg(v) { form.bg = v; hap(); return []; },
     saveReward() {
-      const title = (form.title || '').trim();
-      const price = Math.max(0, parseInt(form.price, 10) || 0);
+      const title = (form.title || '').trim(), price = Math.max(0, parseInt(form.price, 10) || 0);
       if (!title) { hap('err'); toast(T('toast.enterTitle')); return []; }
-      const pun = form.kind === 'punish';
-      const patch = { title, price, bg: form.bg || COLORS[0], kind: pun ? 'punish' : 'reward' };
+      const pun = form.kind === 'punish', patch = { title, price, bg: form.bg || COLORS[0], kind: pun ? 'punish' : 'reward' };
       if (modal.editId) { const r = byId(S.rewards, modal.editId); if (r) Object.assign(r, patch); }
       else { S.rewards.unshift({ id: uid(), ...patch }); ui.storeTab = patch.kind; }
       modal = null; hap('ok'); return ['rewards'];
     },
-    delReward(_, id) {
-      const r = byId(S.rewards, id); if (!r) return [];
-      openConfirm(T('cfm.del'), T('cfm.delBody', { title: r.title }), T('del'), () => { S.rewards = S.rewards.filter((x) => x.id !== id); return ['rewards']; });
-      return [];
-    },
-    openAddGoal() { form = { title: '', target: 300, bg: COLORS[Math.floor(Math.random() * COLORS.length)] }; modal = { type: 'addGoal' }; hap(); return []; },
+    delReward(_, id) { const r = byId(S.rewards, id); if (!r) return []; openConfirm(T('cfm.del'), T('cfm.delBody', { title: r.title }), T('del'), () => { S.rewards = S.rewards.filter((x) => x.id !== id); return ['rewards']; }); return []; },
+    openAddGoal() { form = { title: '', target: 500, bg: COLORS[Math.floor(Math.random() * COLORS.length)] }; modal = { type: 'addGoal' }; hap(); return []; },
     editGoal(_, id) { const g = byId(S.goals, id); if (!g) return []; form = { title: g.title, target: g.target, bg: g.bg || COLORS[2] }; modal = { type: 'addGoal', editId: id }; hap(); return []; },
     saveGoal() {
-      const title = (form.title || '').trim(), target = Math.max(10, parseInt(form.target, 10) || 300);
-      if (!title) { hap('err'); toast(T('toast.enterTitle')); return []; }
+      const title = (form.title || '').trim(), target = Math.max(10, parseInt(form.target, 10) || 500);
+      if (!title) { toast(T('toast.enterTitle')); return []; }
       if (modal.editId) { const g = byId(S.goals, modal.editId); if (g) { g.title = title; g.target = target; g.bg = form.bg; } }
       else S.goals.unshift({ id: uid(), title, target, byA: 0, byB: 0, bg: form.bg || COLORS[2] });
       modal = null; hap('ok'); return ['goals'];
     },
-    delGoal(_, id) {
-      const g = byId(S.goals, id); if (!g) return [];
-      openConfirm(T('cfm.del'), T('cfm.delBody', { title: g.title }), T('del'), () => { S.goals = S.goals.filter((x) => x.id !== id); return ['goals']; });
-      return [];
-    },
+    delGoal(_, id) { const g = byId(S.goals, id); if (!g) return []; openConfirm(T('cfm.del'), T('cfm.delBody', { title: g.title }), T('del'), () => { S.goals = S.goals.filter((x) => x.id !== id); return ['goals']; }); return []; },
     fundQuick(v, id) { return contributeGoal(id, Number(v)); },
     openFund(_, id) { form = { amount: Math.min(50, S.pts[cfg.who]) }; modal = { type: 'fundGoal', goalId: id }; hap(); return []; },
     saveFund() { const id = modal.goalId, amt = Number(form.amount); modal = null; return contributeGoal(id, amt); },
@@ -1608,19 +1722,30 @@
       S.goals = S.goals.filter((x) => x.id !== id);
       S.owned.unshift({ id: uid(), title: g.title, by: `${pName('a')} & ${pName('b')}`, forWho: '__both__', kind: 'reward', at: Date.now() });
       addLog('goal', { title: g.title }, cfg.who);
-      hap('ok'); toast(T('toast.goalClaimed'));
+      FX.confetti(36); sfx('win'); hap('ok'); toast(T('toast.goalClaimed'));
       return ['goals', 'owned', 'log'];
     },
 
-    // Колесо фортуны
+    // Колесо фортуны (теперь с редактированием фантов!)
     openWheel() { wheelState = { mode: wheelState.mode || 'punish', rot: wheelState.rot % 360, spinning: false, winner: null, editing: false }; modal = { type: 'wheel' }; hap(); return []; },
     wheelMode(m) { if (wheelState.spinning) return []; wheelState.mode = m; wheelState.winner = null; wheelState.editing = false; hap(); return []; },
     wheelEditToggle() { wheelState.editing = !wheelState.editing; if (wheelState.editing) form = { wheelLines: getWheelItems(wheelState.mode).join('\n') }; return []; },
     saveWheel() {
       const lines = (form.wheelLines || '').split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 14);
       if (lines.length < 2) { toast(T('wheel.min2')); return []; }
-      S.wheel[wheelState.mode] = lines;
       wheelState.editing = false; wheelState.winner = null; hap('ok');
+      if (wheelState.mode === 'punish') {
+        const keep = S.rewards.filter((r) => (r.kind || 'reward') !== 'punish');
+        const old = S.rewards.filter((r) => r.kind === 'punish');
+        const next = lines.map((title, i) => {
+          const prev = old.find((o) => o.title === title);
+          return prev || { id: uid() + i, title, price: 0, bg: COLORS[i % COLORS.length], kind: 'punish' };
+        });
+        S.rewards = [...keep, ...next];
+        toast(T('toast.daresUpdated'));
+        return ['rewards'];
+      }
+      S.wheel[wheelState.mode] = lines;
       return ['wheel'];
     },
     spinWheel() {
@@ -1628,21 +1753,17 @@
       const items = getWheelItems(wheelState.mode);
       wheelState.spinning = true; wheelState.winner = null;
       wheelState.rot += 1440 + Math.random() * 1440;
-      const svgEl = document.getElementById('wsvg');
-      const resEl = document.getElementById('wres');
+      const svgEl = document.getElementById('wsvg'), resEl = document.getElementById('wres'), btn = document.querySelector('[data-a="spinWheel"]');
       if (resEl) resEl.textContent = T('wheel.spinning');
       if (svgEl) svgEl.style.transform = `rotate(${wheelState.rot}deg)`;
-      const btn = document.querySelector('[data-a="spinWheel"]');
       if (btn) btn.disabled = true;
+      for (let i = 0; i < 12; i++) setTimeout(() => sfx('tick'), i * (120 + i * 16));
       hap();
       setTimeout(() => {
-        const step = 360 / items.length;
-        const orig = (360 - (wheelState.rot % 360)) % 360;
+        const step = 360 / items.length, orig = (360 - (wheelState.rot % 360)) % 360;
         wheelState.winner = items[Math.floor(orig / step) % items.length];
-        wheelState.spinning = false;
-        hap('ok');
-        renderModal();
-        if (renderPending) safeRender();
+        wheelState.spinning = false; hap('ok'); sfx('win'); FX.confetti(24);
+        renderModal(); if (renderPending) safeRender();
       }, 3900);
       return '__skip__';
     },
@@ -1656,72 +1777,183 @@
       return ['owned', 'log'];
     },
 
-    // Мечты, вишлист, даты
-    addDream() { const t = draft.dream.trim(); if (!t) { hap('err'); return []; } S.dreams.push({ id: uid(), title: t, type: ui.dreamType, p: 0 }); draft.dream = ''; hap('ok'); return ['dreams']; },
+    // Мини-игры
+    openGames() { modal = { type: 'games' }; hap(); return []; },
+    gameTab(t) { if (!gameState.spinning) { gameState.tab = t; gameState.bEditing = false; hap(); } return []; },
+    bEditToggle() { gameState.bEditing = !gameState.bEditing; if (gameState.bEditing) form = { bottleLines: (S.bottle.length ? S.bottle : defBottle()).join('\n') }; return []; },
+    saveBottle() {
+      const lines = (form.bottleLines || '').split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 12);
+      if (lines.length < 2) { toast(T('wheel.min2')); return []; }
+      S.bottle = lines; gameState.bEditing = false; gameState.bWinner = null; hap('ok'); return ['bottle'];
+    },
+    spinBottle() {
+      if (gameState.spinning) return '__skip__';
+      const items = S.bottle.length ? S.bottle : defBottle();
+      gameState.spinning = true; gameState.bWinner = null;
+      gameState.bRot += 1080 + Math.random() * 1440;
+      const el = document.getElementById('bsvg'), res = document.getElementById('bres'), btn = document.querySelector('[data-a="spinBottle"]');
+      if (el) el.style.transform = `rotate(${gameState.bRot}deg)`;
+      if (res) res.textContent = T('wheel.spinning');
+      if (btn) btn.disabled = true;
+      for (let i = 0; i < 10; i++) setTimeout(() => sfx('tick'), i * (130 + i * 16));
+      setTimeout(() => {
+        const step = 360 / items.length, ang = ((gameState.bRot % 360) + 360 + step / 2) % 360;
+        gameState.bWinner = items[Math.floor(ang / step) % items.length];
+        gameState.bTurn = other(gameState.bTurn);
+        gameState.spinning = false; sfx('win'); hap('ok');
+        renderModal(); if (renderPending) safeRender();
+      }, 3500);
+      return '__skip__';
+    },
+    togglePass() { gameState.passMode = !gameState.passMode; gameState.passStep = 'a'; gameState.passA = null; return []; },
+    rpsPick(m) {
+      const r = S.game.rps;
+      if (gameState.passMode) {
+        if (gameState.passStep === 'a') { gameState.passA = m; gameState.passStep = 'b'; hap(); return []; }
+        r.a = gameState.passA; r.b = m; gameState.passStep = 'done';
+      } else {
+        r[cfg.who] = m;
+      }
+      if (r.a && r.b) {
+        const res = resolveRps(r.a, r.b);
+        if (res === 'draw') { r.last = T('bets.drawRes'); sfx('ok'); return ['game']; }
+        r.last = T('bets.winner', { name: pName(res) });
+        const d = awardGamePts(res, T('games.rps'));
+        return ['game', ...d];
+      }
+      hap(); return ['game'];
+    },
+    rpsReset() { S.game.rps = { a: null, b: null, round: (S.game.rps.round || 1) + 1, last: S.game.rps.last }; gameState.passStep = 'a'; gameState.passA = null; return ['game']; },
+    tttMove(_, i) {
+      const t = S.game.ttt; if (t.win || t.b[i]) return [];
+      t.b[i] = t.turn === 'a' ? 'X' : 'O';
+      const w = checkTtt(t.b);
+      if (w) {
+        t.win = w;
+        if (w === 'draw') { sfx('ok'); return ['game']; }
+        return ['game', ...awardGamePts(w, T('games.ttt'))];
+      }
+      t.turn = other(t.turn); hap(); return ['game'];
+    },
+    tttReset() { S.game.ttt = { b: Array(9).fill(''), turn: 'a', win: null }; return ['game']; },
+
+    // Банка, споры, моменты, капсулы
+    openJar() { jarPick = ''; modal = { type: 'jar' }; hap(); return []; },
+    pullJar() {
+      if (!S.jar.length) return [];
+      jarPick = S.jar[Math.floor(Math.random() * S.jar.length)].text;
+      sfx('win'); hap('ok'); renderModal();
+      const ic = document.getElementById('jarIc'); if (ic) { ic.classList.remove('shake'); void ic.offsetWidth; ic.classList.add('shake'); }
+      return '__skip__';
+    },
+    addJar() { const t = draft.jar.trim(); if (!t) return []; S.jar.push({ id: uid(), text: t }); draft.jar = ''; hap('ok'); return ['jar']; },
+    delJar(_, id) { S.jar = S.jar.filter((x) => x.id !== id); return ['jar']; },
+
+    openBets() { form = { betTitle: '', betStake: 25 }; modal = { type: 'bets' }; hap(); return []; },
+    addBet() { const title = (form.betTitle || '').trim(), stake = Math.max(1, parseInt(form.betStake, 10) || 20); if (!title) return []; S.bets.unshift({ id: uid(), title, stake, winner: null, at: Date.now() }); form.betTitle = ''; hap('ok'); return ['bets']; },
+    winBet(v, id) {
+      const b = byId(S.bets, id); if (!b || b.winner) return [];
+      b.winner = v; toast(T('toast.betDone'));
+      if (v === 'draw') return ['bets'];
+      const l = other(v), amt = Math.min(b.stake, S.pts[l]);
+      S.pts[l] -= amt; S.pts[v] += amt;
+      addLog('bet', { title: b.title, w: v, n: amt }, v);
+      FX.confetti(30); sfx('win');
+      return ['bets', 'pts/a', 'pts/b', 'log'];
+    },
+
+    openMoments() { form = { momText: '', momImg: '' }; modal = { type: 'moments' }; hap(); return []; },
+    pickMomPhoto() { const el = document.getElementById('momFile'); if (el) el.click(); return '__skip__'; },
+    addMoment() {
+      const text = (form.momText || '').trim(); if (!text && !form.momImg) return [];
+      S.moments.unshift({ id: uid(), by: cfg.who, text, img: form.momImg || '', at: Date.now() });
+      form = { momText: '', momImg: '' }; hap('ok'); sfx('ok'); return ['moments'];
+    },
+    delMoment(_, id) { openConfirm(T('cfm.del'), T('cfm.delBody', { title: '📸' }), T('del'), () => { S.moments = S.moments.filter((x) => x.id !== id); return ['moments']; }); return []; },
+
+    openCapsules() { const d = new Date(); d.setMonth(d.getMonth() + 1); form = { capDate: localDay(d), capText: '' }; modal = { type: 'capsules' }; hap(); return []; },
+    addCapsule() {
+      const text = (form.capText || '').trim(); if (!text || !form.capDate) return [];
+      S.capsules.unshift({ id: uid(), by: cfg.who, text, unlockDate: form.capDate, opened: false, at: Date.now() });
+      form.capText = ''; hap('ok'); sfx('hug'); return ['capsules'];
+    },
+    openCapsule(_, id) { const c = byId(S.capsules, id); if (!c || localDay() < c.unlockDate) return []; c.opened = true; FX.hearts(14); sfx('win'); return ['capsules']; },
+    delCapsule(_, id) { openConfirm(T('cfm.del'), T('cfm.delBody', { title: '⏳' }), T('del'), () => { S.capsules = S.capsules.filter((x) => x.id !== id); return ['capsules']; }); return []; },
+
+    // Мечты, вишлист, даты, фильмы, расходы
+    addDream() { const t = draft.dream.trim(); if (!t) return []; S.dreams.push({ id: uid(), title: t, type: ui.dreamType, p: 0 }); draft.dream = ''; hap('ok'); return ['dreams']; },
     editDream(_, id) { const d = byId(S.dreams, id); if (!d) return []; form = { title: d.title, type: d.type }; modal = { type: 'editDream', editId: id }; return []; },
-    saveEditDream() { const d = byId(S.dreams, modal.editId); const t = (form.title || '').trim(); if (d && t) { d.title = t; d.type = form.type; } modal = null; hap('ok'); return ['dreams']; },
+    saveEditDream() { const d = byId(S.dreams, modal.editId), t = (form.title || '').trim(); if (d && t) { d.title = t; d.type = form.type; } modal = null; hap('ok'); return ['dreams']; },
     step(_, id) {
       const d = byId(S.dreams, id); if (!d || d.p >= 100) return [];
       d.p = Math.min(100, d.p + 10);
-      if (d.p === 100) { addLog('dream', { title: d.title }, cfg.who); hap('ok'); toast(T('toast.dreamTrue')); return ['dreams', 'log']; }
+      if (d.p === 100) { addLog('dream', { title: d.title }, cfg.who); FX.confetti(36); sfx('win'); toast(T('toast.dreamTrue')); return ['dreams', 'log']; }
       hap(); return ['dreams'];
     },
     stepM(_, id) { const d = byId(S.dreams, id); if (!d || d.p <= 0) return []; d.p = Math.max(0, d.p - 10); hap(); return ['dreams']; },
-    delDream(_, id) {
-      const d = byId(S.dreams, id); if (!d) return [];
-      openConfirm(T('cfm.del'), T('cfm.delBody', { title: d.title }), T('del'), () => { S.dreams = S.dreams.filter((x) => x.id !== id); return ['dreams']; });
-      return [];
-    },
+    delDream(_, id) { const d = byId(S.dreams, id); if (!d) return []; openConfirm(T('cfm.del'), T('cfm.delBody', { title: d.title }), T('del'), () => { S.dreams = S.dreams.filter((x) => x.id !== id); return ['dreams']; }); return []; },
 
     openAddWish() { form = { owner: cfg.who, title: '', price: '', url: '' }; modal = { type: 'addWish' }; hap(); return []; },
     editWish(_, id) { const w = byId(S.wish, id); if (!w) return []; form = { owner: w.owner, title: w.title, price: w.price || '', url: w.url || '' }; modal = { type: 'addWish', editId: id }; hap(); return []; },
     saveWish() {
-      const title = (form.title || '').trim(); if (!title) { hap('err'); toast(T('toast.enterTitle')); return []; }
+      const title = (form.title || '').trim(); if (!title) { toast(T('toast.enterTitle')); return []; }
       const patch = { owner: form.owner === 'b' ? 'b' : 'a', title, price: (form.price || '').trim(), url: (form.url || '').trim() };
       if (modal.editId) { const w = byId(S.wish, modal.editId); if (w) Object.assign(w, patch); }
-      else {
-        S.wish.unshift({ id: uid(), ...patch, bookedBy: null, done: false });
-        if (patch.owner === cfg.who) notify(other(cfg.who), `🎁 ${pName(cfg.who)} → «${title}»`);
-      }
+      else { S.wish.unshift({ id: uid(), ...patch, bookedBy: null, done: false }); if (patch.owner === cfg.who) notify(other(cfg.who), `🎁 ${pName(cfg.who)} → «${title}»`); }
       modal = null; hap('ok'); return ['wish'];
     },
-    bookWish(_, id) {
-      const w = byId(S.wish, id); if (!w || w.owner === cfg.who) return [];
-      w.bookedBy = w.bookedBy === cfg.who ? null : cfg.who;
-      hap('ok'); toast(T(w.bookedBy ? 'toast.booked' : 'toast.unbooked'));
-      return ['wish'];
-    },
+    bookWish(_, id) { const w = byId(S.wish, id); if (!w || w.owner === cfg.who) return []; w.bookedBy = w.bookedBy === cfg.who ? null : cfg.who; hap('ok'); toast(T(w.bookedBy ? 'toast.booked' : 'toast.unbooked')); return ['wish']; },
     doneWish(_, id) { const w = byId(S.wish, id); if (!w) return []; w.done = !w.done; hap('ok'); return ['wish']; },
-    delWish(_, id) {
-      const w = byId(S.wish, id); if (!w) return [];
-      openConfirm(T('cfm.del'), T('cfm.delBody', { title: w.title }), T('del'), () => { S.wish = S.wish.filter((x) => x.id !== id); return ['wish']; });
-      return [];
-    },
+    delWish(_, id) { const w = byId(S.wish, id); if (!w) return []; openConfirm(T('cfm.del'), T('cfm.delBody', { title: w.title }), T('del'), () => { S.wish = S.wish.filter((x) => x.id !== id); return ['wish']; }); return []; },
 
     openAddDate() { form = { icon: '❤️', title: '', date: '', repeat: true }; modal = { type: 'addDate' }; hap(); return []; },
     editDate(_, id) { const d = byId(S.dates, id); if (!d) return []; form = { icon: d.icon || '❤️', title: d.title, date: d.date, repeat: !!d.repeat }; modal = { type: 'addDate', editId: id }; hap(); return []; },
     fIcon(v) { form.icon = v; hap(); return []; },
     saveDate() {
-      const title = (form.title || '').trim(); if (!title || !form.date) { hap('err'); toast(T('toast.needDate')); return []; }
+      const title = (form.title || '').trim(); if (!title || !form.date) { toast(T('toast.needDate')); return []; }
       const patch = { icon: form.icon || '❤️', title, date: form.date, repeat: !!form.repeat };
       if (modal.editId) { const d = byId(S.dates, modal.editId); if (d) Object.assign(d, patch); }
       else S.dates.push({ id: uid(), ...patch });
       modal = null; hap('ok'); return ['dates'];
     },
-    delDate(_, id) {
-      const d = byId(S.dates, id); if (!d) return [];
-      openConfirm(T('cfm.del'), T('cfm.delBody', { title: d.title }), T('del'), () => { S.dates = S.dates.filter((x) => x.id !== id); return ['dates']; });
-      return [];
+    delDate(_, id) { const d = byId(S.dates, id); if (!d) return []; openConfirm(T('cfm.del'), T('cfm.delBody', { title: d.title }), T('del'), () => { S.dates = S.dates.filter((x) => x.id !== id); return ['dates']; }); return []; },
+
+    openAddMovie() { form = { title: '' }; modal = { type: 'addMovie' }; hap(); return []; },
+    saveMovie() { const title = (form.title || '').trim(); if (!title) return []; S.movies.unshift({ id: uid(), title, vA: cfg.who === 'a' ? 1 : 0, vB: cfg.who === 'b' ? 1 : 0, matched: false, watched: false }); modal = null; hap('ok'); return ['movies']; },
+    voteMovie(v, id) {
+      const m = byId(S.movies, id); if (!m) return [];
+      const k = cfg.who === 'b' ? 'vB' : 'vA', nv = Number(v);
+      m[k] = m[k] === nv ? 0 : nv;
+      const dirty = ['movies'];
+      if (m.vA === 1 && m.vB === 1 && !m.matched) {
+        m.matched = true; S.pts.a += MOVIE_MATCH_PTS; S.pts.b += MOVIE_MATCH_PTS;
+        addLog('match', { title: m.title, n: MOVIE_MATCH_PTS }, cfg.who);
+        dirty.push('pts/a', 'pts/b', 'log');
+        FX.confetti(30); sfx('win'); toast(T('toast.match', { n: MOVIE_MATCH_PTS, g: cur().g }));
+        notify(other(cfg.who), T('log.match', { title: m.title, n: MOVIE_MATCH_PTS, g: cur().g }));
+      } else hap();
+      return dirty;
     },
+    watchMovie(_, id) { const m = byId(S.movies, id); if (!m) return []; m.watched = !m.watched; hap(); return ['movies']; },
+    delMovie(_, id) { S.movies = S.movies.filter((x) => x.id !== id); return ['movies']; },
+
+    openAddExp() { form = { title: '', amount: '', cat: 'c1', by: cfg.who }; modal = { type: 'addExp' }; hap(); return []; },
+    saveExp() {
+      const title = (form.title || '').trim(), amount = Math.round(Number(form.amount) || 0);
+      if (!title || amount < 1) { toast(T('toast.enterTitle')); return []; }
+      S.expenses.unshift({ id: uid(), title, amount, cat: form.cat || 'c5', by: form.by === 'b' ? 'b' : 'a', month: ui.expMonth, at: Date.now() });
+      modal = null; hap('ok'); return ['expenses'];
+    },
+    delExp(_, id) { S.expenses = S.expenses.filter((x) => x.id !== id); return ['expenses']; },
 
     // Настройки
     openSettings() {
       form = {
         nameA: S.meta.nameA, nameB: S.meta.nameB, avA: S.meta.avA || '', avB: S.meta.avB || '',
-        startDate: S.meta.startDate || '', confirmTasks: !!S.meta.confirmTasks,
+        startDate: S.meta.startDate || '', confirmTasks: !!S.meta.confirmTasks, sboxPrice: S.meta.sboxPrice || BAL_SBOX,
         chatA: S.meta.chatA || '', chatB: S.meta.chatB || '',
-        who: cfg.who, theme: cfg.theme, url: cfg.url, room: cfg.room,
-        notifyUrl: cfg.notifyUrl, notifySecret: cfg.notifySecret
+        who: cfg.who, theme: cfg.theme, sound: cfg.sound !== false,
+        url: cfg.url, room: cfg.room, notifyUrl: cfg.notifyUrl, notifySecret: cfg.notifySecret
       };
       modal = { type: 'settings' }; hap(); return [];
     },
@@ -1729,30 +1961,24 @@
     fTheme(v) { if (!THEMES[v]) return []; form.theme = v; cfg.theme = v; applyTheme(); saveCfg(); hap(); return []; },
     fAv(v) { const [w, em] = v.split('|'); form[w === 'b' ? 'avB' : 'avA'] = em; hap(); return []; },
     pickPhoto(w) { const el = document.getElementById(w === 'b' ? 'avFileB' : 'avFileA'); if (el) el.click(); return '__skip__'; },
-    genRoom() {
-      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
-      let s = 'duozy-'; for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
-      form.room = s; hap(); return [];
+    genRoom() { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = 'duozy-'; for (let i = 0; i < 8; i++) s += c[Math.floor(Math.random() * c.length)]; form.room = s; hap(); return []; },
+    rebalance() {
+      S.tasks.forEach((t) => { if (BAL_TASKS[t.id] != null) t.reward = BAL_TASKS[t.id]; });
+      S.rewards.forEach((r) => { if (BAL_REWARDS[r.id] != null) r.price = BAL_REWARDS[r.id]; });
+      S.meta.sboxPrice = BAL_SBOX; form.sboxPrice = BAL_SBOX;
+      toast(T('toast.rebal')); sfx('ok');
+      return ['tasks', 'rewards', 'meta'];
     },
     saveSettings() {
-      const sp = sample();
-      const nA = (form.nameA || '').trim() || sp.names[0];
-      const nB = (form.nameB || '').trim() || sp.names[1];
-      const cA = cleanId(form.chatA), cB = cleanId(form.chatB);
+      const sp = sample(), nA = (form.nameA || '').trim() || sp.names[0], nB = (form.nameB || '').trim() || sp.names[1];
+      const cA = cleanId(form.chatA), cB = cleanId(form.chatB), sbp = Math.max(10, parseInt(form.sboxPrice, 10) || BAL_SBOX);
       const metaChanged = nA !== S.meta.nameA || nB !== S.meta.nameB ||
         (form.avA || '') !== (S.meta.avA || '') || (form.avB || '') !== (S.meta.avB || '') ||
         (form.startDate || '') !== (S.meta.startDate || '') || !!form.confirmTasks !== !!S.meta.confirmTasks ||
-        cA !== (S.meta.chatA || '') || cB !== (S.meta.chatB || '');
-      Object.assign(S.meta, { nameA: nA, nameB: nB, avA: form.avA || '', avB: form.avB || '', startDate: form.startDate || '', confirmTasks: !!form.confirmTasks, chatA: cA, chatB: cB });
-      const newUrl = cleanUrl(form.url), newRoom = cleanRoom(form.room);
-      const syncChanged = newUrl !== cfg.url || newRoom !== cfg.room;
-      Object.assign(cfg, {
-        who: form.who === 'b' ? 'b' : 'a',
-        theme: THEMES[form.theme] ? form.theme : 'lavender',
-        url: newUrl, room: newRoom,
-        notifyUrl: cleanUrl(form.notifyUrl),
-        notifySecret: String(form.notifySecret || '').trim()
-      });
+        sbp !== (S.meta.sboxPrice || BAL_SBOX) || cA !== (S.meta.chatA || '') || cB !== (S.meta.chatB || '');
+      Object.assign(S.meta, { nameA: nA, nameB: nB, avA: form.avA || '', avB: form.avB || '', startDate: form.startDate || '', confirmTasks: !!form.confirmTasks, sboxPrice: sbp, chatA: cA, chatB: cB });
+      const newUrl = cleanUrl(form.url), newRoom = cleanRoom(form.room), syncChanged = newUrl !== cfg.url || newRoom !== cfg.room;
+      Object.assign(cfg, { who: form.who === 'b' ? 'b' : 'a', theme: THEMES[form.theme] ? form.theme : 'lavender', sound: !!form.sound, url: newUrl, room: newRoom, notifyUrl: cleanUrl(form.notifyUrl), notifySecret: String(form.notifySecret || '').trim() });
       saveCfg(); applyTheme(); modal = null; hap('ok'); toast(T('toast.saved'));
       if (syncChanged) startSync();
       return metaChanged ? ['meta'] : [];
@@ -1764,26 +1990,23 @@
       const payload = { u: cfg.url, r: cfg.room };
       if (cfg.notifyUrl) payload.nu = cfg.notifyUrl;
       if (cfg.notifySecret) payload.ns = cfg.notifySecret;
-      const bytes = new TextEncoder().encode(JSON.stringify(payload));
-      let bin = ''; bytes.forEach((b) => { bin += String.fromCharCode(b); });
-      const token = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      copyText(location.origin + location.pathname + '#pair=' + token, T('toast.linkCopied'));
+      let bin = ''; new TextEncoder().encode(JSON.stringify(payload)).forEach((b) => { bin += String.fromCharCode(b); });
+      copyText(location.origin + location.pathname + '#pair=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), T('toast.linkCopied'));
       return [];
     },
     copyConfig() {
-      const code = `window.DUOZY_DEFAULTS = ${JSON.stringify({ firebaseUrl: form.url || cfg.url, room: form.room || cfg.room, notifyUrl: form.notifyUrl || cfg.notifyUrl, notifySecret: form.notifySecret || cfg.notifySecret }, null, 2)};`;
-      copyText(code, T('toast.cfgCopied'));
+      copyText(`window.DUOZY_DEFAULTS = ${JSON.stringify({ firebaseUrl: form.url || cfg.url, room: form.room || cfg.room, notifyUrl: form.notifyUrl || cfg.notifyUrl, notifySecret: form.notifySecret || cfg.notifySecret }, null, 2)};`, T('toast.cfgCopied'));
       return [];
     },
     testNotify() {
-      const url = cleanUrl(form.notifyUrl || cfg.notifyUrl);
-      const ids = [cleanId(form.chatA), cleanId(form.chatB)].filter(Boolean);
+      const url = cleanUrl(form.notifyUrl || cfg.notifyUrl), ids = [cleanId(form.chatA), cleanId(form.chatB)].filter(Boolean);
       if (!url || !ids.length) { toast(T('toast.needNotify')); return []; }
-      fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatIds: ids, text: T('tg.test'), secret: form.notifySecret || '' })
-      }).then((r) => toast(r.ok ? T('toast.testOk') : T('toast.testErr', { code: r.status }))).catch(() => toast(T('toast.testFail')));
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatIds: ids, text: T('tg.test'), secret: form.notifySecret || '' }) })
+        .then((r) => toast(r.ok ? T('toast.testOk') : T('toast.testErr', { code: r.status }))).catch(() => toast(T('toast.testFail')));
+      return [];
+    },
+    reqNotif() {
+      if ('Notification' in window) Notification.requestPermission().then((p) => toast(T(p === 'granted' ? 'toast.notifOk' : 'toast.notifNo')));
       return [];
     },
     install() {
@@ -1793,60 +2016,54 @@
     },
     fullscreen() { try { if (inTg && tg.requestFullscreen) tg.requestFullscreen(); } catch (e) {} return []; },
     exportData() {
-      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-vdvoem-backup.json'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'my-vdvoem-backup.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast(T('toast.backupSaved')); return [];
     },
     importData() { document.getElementById('impFile').click(); return '__skip__'; }
   };
 
-  function bindAvatarInput(id, w) {
+  function bindImageInput(id, maxSide, quality, onDone) {
     document.getElementById(id).addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
-      const img = new Image();
-      const url = URL.createObjectURL(f);
+      const img = new Image(), url = URL.createObjectURL(f);
       img.onload = () => {
-        const size = 128, c = document.createElement('canvas'); c.width = size; c.height = size;
-        const ctx = c.getContext('2d');
-        const side = Math.min(img.width, img.height);
-        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
-        URL.revokeObjectURL(url);
-        form[w === 'b' ? 'avB' : 'avA'] = c.toDataURL('image/jpeg', 0.78);
-        renderModal();
+        const c = document.createElement('canvas'), ctx = c.getContext('2d');
+        if (maxSide === 128) {
+          c.width = 128; c.height = 128;
+          const side = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 128, 128);
+        } else {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+        }
+        URL.revokeObjectURL(url); onDone(c.toDataURL('image/jpeg', quality)); renderModal();
       };
       img.onerror = () => { URL.revokeObjectURL(url); toast(T('toast.badPhoto')); };
-      img.src = url;
-      e.target.value = '';
+      img.src = url; e.target.value = '';
     });
   }
-  bindAvatarInput('avFileA', 'a');
-  bindAvatarInput('avFileB', 'b');
+  bindImageInput('avFileA', 128, 0.78, (d) => { form.avA = d; });
+  bindImageInput('avFileB', 128, 0.78, (d) => { form.avB = d; });
+  bindImageInput('momFile', 640, 0.72, (d) => { form.momImg = d; });
 
   document.getElementById('impFile').addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = () => {
-      try {
-        S = normalizeState(JSON.parse(r.result));
-        markDirty(ALL_KEYS);
-        modal = null; render(); toast(T('toast.backupLoaded'));
-      } catch (err) { toast(T('toast.badFile')); }
-    };
-    r.readAsText(f);
-    e.target.value = '';
+    r.onload = () => { try { S = normalizeState(JSON.parse(r.result)); markDirty(ALL_KEYS); modal = null; render(); toast(T('toast.backupLoaded')); } catch (err) { toast(T('toast.badFile')); } };
+    r.readAsText(f); e.target.value = '';
   });
 
   document.addEventListener('click', (e) => {
-    if (e.target.dataset && e.target.dataset.a === 'closeModalOv') { if (!wheelState.spinning) { modal = null; render(); } return; }
+    if (e.target.dataset && e.target.dataset.a === 'closeModalOv') { if (!isBusyAnim()) { modal = null; render(); } return; }
     const b = e.target.closest('[data-a]');
     if (!b || b.disabled || b.dataset.a === 'closeModalOv') return;
     const fn = A[b.dataset.a]; if (!fn) return;
-    const res = fn(b.dataset.v, b.dataset.id ? Number(b.dataset.id) : undefined);
+    const res = fn(b.dataset.v, b.dataset.id != null ? Number(b.dataset.id) : undefined);
     if (res === '__skip__') return;
     render();
     if (Array.isArray(res) && res.length) markDirty(res);
   });
-
   document.addEventListener('input', (e) => {
     if (e.target.dataset.d) draft[e.target.dataset.d] = e.target.value;
     if (e.target.dataset.f) form[e.target.dataset.f] = e.target.value;
@@ -1854,36 +2071,28 @@
   document.addEventListener('change', (e) => {
     if (e.target.dataset.f) form[e.target.dataset.f] = e.target.value;
     if (e.target.dataset.fc) form[e.target.dataset.fc] = e.target.checked;
+    if (e.target.dataset.ui) { ui[e.target.dataset.ui] = e.target.value; render(); }
   });
-  document.addEventListener('focusout', () => {
-    setTimeout(() => { if (renderPending && !isTyping()) safeRender(); }, 80);
-  });
+  document.addEventListener('focusout', () => setTimeout(() => { if (renderPending && !isTyping() && !isBusyAnim()) safeRender(); }, 80));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal && !wheelState.spinning) { modal = null; render(); return; }
+    if (e.key === 'Escape' && modal && !isBusyAnim()) { modal = null; render(); return; }
     const k = e.target.dataset && e.target.dataset.d;
     if (!k || e.key !== 'Enter') return;
-    const dirty = A[k === 'item' ? 'addItem' : 'addDream']() || [];
-    render();
+    const act = k === 'item' ? 'addItem' : k === 'dream' ? 'addDream' : 'addJar';
+    const dirty = A[act]() || []; render();
     if (Array.isArray(dirty) && dirty.length) markDirty(dirty);
-    const el = document.getElementById(k === 'item' ? 'ni' : 'nd');
+    const el = document.getElementById(k === 'item' ? 'ni' : k === 'dream' ? 'nd' : '');
     if (el) el.focus();
   });
 
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; render(); });
-
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-  }
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 
   if (inTg) {
     try {
       tg.ready(); tg.expand();
       if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-      tg.BackButton.onClick(() => {
-        if (modal && !wheelState.spinning) modal = null;
-        else if (!modal) ui.tab = 'home';
-        hap(); render();
-      });
+      tg.BackButton.onClick(() => { if (modal && !isBusyAnim()) modal = null; else if (!modal) ui.tab = 'home'; hap(); render(); });
     } catch (e) {}
   }
 

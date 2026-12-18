@@ -1,9 +1,10 @@
-const CACHE = 'duozy-v5';
+const CACHE = 'duozy-v6';
 const ASSETS = [
   './',
   './index.html',
   './app.css',
   './i18n.js',
+  './fx.js',
   './app.js',
   './manifest.json',
   './icon.svg',
