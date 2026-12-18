@@ -1,4 +1,4 @@
-const CACHE = 'duozy-v6';
+const CACHE = 'duozy-v7';
 const ASSETS = [
   './',
   './index.html',

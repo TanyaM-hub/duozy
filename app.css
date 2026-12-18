@@ -315,3 +315,83 @@ nav span{font-size:10px;font-weight:800}
 .pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
 .pin-pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--border);background:var(--surface-hi);font-size:24px;font-weight:900;box-shadow:0 6px 16px var(--shadow)}
 .pin-pad button:active{transform:scale(.94)}
+
+/* ===== v7: компактный и уютный дизайн + стеклянные банки-мечты ===== */
+.scroll{padding:calc(var(--top) + 10px) 14px calc(var(--bot) + 92px)}
+.col{gap:10px}
+h1{font-size:22px;letter-spacing:-.2px}
+.sub{font-size:12px}
+.t17{font-size:15px}
+.card{border-radius:20px;padding:12px 13px;box-shadow:0 6px 20px var(--shadow);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pastel-card{border-radius:20px;padding:12px 13px}
+.head{margin-bottom:10px;gap:6px}
+.head-l{gap:8px}
+.head-r{gap:6px}
+.av{width:38px;height:38px;font-size:15px;border-width:2.5px}
+.bal{padding:6px 11px;font-size:14px}
+.gear{width:36px;height:36px}
+.sbtn{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.chips{gap:6px;padding-bottom:1px}
+.chip{padding:6px 11px;font-size:12.5px}
+.mchip{padding:5px 10px;font-size:11.5px}
+.addpill{height:32px;padding:0 12px;font-size:12.5px}
+.inp{height:40px;border-radius:20px;padding:0 14px;font-size:14px}
+.plus{width:40px;height:40px;font-size:22px}
+
+.banner{border-radius:16px;padding:8px 10px 8px 12px}
+.banner .bt{font-size:12px}
+.notecard{border-radius:18px;padding:11px 13px;gap:6px}
+.notetxt{font-size:14px}
+.datepill{margin-top:4px;padding:4px 10px;font-size:11.5px}
+.bonusbtn{height:38px;border-radius:15px;font-size:12px}
+.qcard{border-radius:18px;padding:11px 13px;gap:6px}
+.qtxt{font-size:14px}
+.qans{padding:7px 10px;font-size:12.5px}
+.mooditem{border-radius:14px;padding:7px 9px;gap:7px}
+.moode{font-size:19px}
+.moodt{font-size:12.5px}
+.tile{border-radius:18px;padding:10px 6px}
+.tile b{font-size:20px}
+.tile span{font-size:11px}
+.hubgrid{gap:6px}
+.hubbtn{border-radius:14px;padding:9px 4px;font-size:10.5px;gap:3px}
+.hubbtn i{font-size:18px}
+
+/* Задания: компактнее и без разрыва слов по букве */
+.task{border-radius:17px;padding:8px 9px;gap:8px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cat{width:34px;height:34px;border-radius:11px;font-size:16px}
+.tt{font-size:14.5px;line-height:1.22;word-break:normal;overflow-wrap:break-word;hyphens:auto}
+.badges{gap:4px;margin-top:2px}
+.bdg{font-size:10px;padding:1px 6px}
+.rew{font-size:13.5px}
+.chk{width:36px;height:36px}
+.apbtn{height:30px;padding:0 10px;font-size:11.5px}
+
+/* Магазин и стикеры */
+.grid2{gap:9px}
+.prize{border-radius:19px;padding:12px 11px 11px;min-height:124px;gap:6px}
+.prize .tt{font-size:14px;padding-right:22px}
+.price{font-size:16px}
+.buy{height:33px;font-size:12.5px}
+.sbox{border-radius:19px;padding:11px 12px;gap:10px}
+.sbox-ic{font-size:28px}
+.sticker .txt{min-height:76px;padding:16px 28px 12px 12px;font-size:14px}
+
+/* Нижняя навигация */
+nav{height:58px;border-radius:29px;bottom:calc(var(--bot) + 8px);width:calc(100% - 20px);padding:5px}
+nav button{border-radius:24px;gap:1px}
+nav span{font-size:9.5px}
+.toast{bottom:calc(var(--bot) + 78px);font-size:13px;padding:9px 16px}
+
+/* Стеклянные банки-копилки для мечт */
+.djar{display:flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.85);border-radius:20px;padding:11px 12px;box-shadow:0 6px 18px var(--shadow)}
+:root[data-theme="dark"] .djar{color:#2A1F33}
+:root[data-theme="dark"] .djar .ibtn{color:#5A4B6B}
+.djar-svg{width:54px;height:66px;flex:none;filter:drop-shadow(0 4px 8px rgba(80,40,120,.14))}
+.djar-fill{transition:y .45s ease,height .45s ease}
+.djar-amt{font-size:15px;font-weight:900;margin-top:3px;line-height:1.2}
+.djar-sub{font-size:11px;font-weight:700;opacity:.72;margin-top:1px}
+.djar-btn{border:0;border-radius:999px;height:30px;padding:0 12px;font-size:12px;font-weight:800;background:#fff;color:#6E28B5;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.djar-btn.ok{background:#D9F1E6;color:#1E7A4C}
+.btn.delb{background:transparent;color:var(--danger);border:1px solid rgba(201,54,94,.35);margin-top:8px}

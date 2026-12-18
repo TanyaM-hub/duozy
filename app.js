@@ -107,7 +107,8 @@
   const P = { hearts: { g: '♥︎', c: '#D93A72' }, coins: { g: '◉', c: '#C27A00' }, stars: { g: '★', c: '#8B35D6' }, flowers: { g: '✿', c: '#D9542A' } };
   const COLORS = ['#FFE3D3', '#E6DAFF', '#FFDCE6', '#D9F1E6', '#FFF1C9', '#DCEBFF'];
   const WHEEL_COLORS = ['#FFB8D0', '#D4B8FF', '#FFE2A8', '#B8EAD2', '#FFCBB0', '#BFDFFF', '#F5C2E7', '#D9F2B4'];
-  const CAT = { 'Кухня': ['#FFE3D3', '#B04A12'], 'Дом': ['#E6DAFF', '#5B32C2'], 'Забота': ['#FFDCE6', '#B0315E'], 'Штрафы': ['#FFD1DC', '#B8254B'] };
+  const CAT = { 'Кухня': ['#FFE3D3', '#B04A12', '🍳'], 'Дом': ['#E6DAFF', '#5B32C2', '🏠'], 'Забота': ['#FFDCE6', '#B0315E', '💖'], 'Штрафы': ['#FFD1DC', '#B8254B', '⚡'] };
+  const CURRENCIES = ['₽', '₴', '€', '$', 'zł'];
   const EXP_CATS = ['c1', 'c2', 'c3', 'c4', 'c5'];
   const AV_EMOJIS = ['', '👩', '👨', '🐱', '🦊', '🐻', '🐰', '🌸', '⚡', '👑', '💖', '🐼'];
   const DATE_ICONS = ['💍', '🎂', '☕', '❤️', '✈️', '🏠', '🎉', '🌹'];
@@ -140,8 +141,8 @@
     return {
       meta: {
         nameA: sp.names[0], nameB: sp.names[1], avA: '', avB: '', startDate: '',
-        style: 'hearts', confirmTasks: false, sboxPrice: BAL_SBOX,
-        lastDaily: localDay(), lastWeekly: weekKey(), chatA: '', chatB: '', v: 6
+        style: 'hearts', currency: '', confirmTasks: false, sboxPrice: BAL_SBOX,
+        lastDaily: localDay(), lastWeekly: weekKey(), chatA: '', chatB: '', v: 7
       },
       pts: { a: 30, b: 30 },
       streak: { count: 0, best: 0, lastBoth: '', daysA: '', daysB: '' },
@@ -180,11 +181,10 @@
       storeHist: [],
       goals: [{ id: 1, title: sp.goal, target: 900, byA: 0, byB: 0, bg: '#FFDCE6' }],
       dreams: [
-        { id: 1, title: sp.dreams[0], type: 'Мечта', p: 35 },
-        { id: 2, title: sp.dreams[1], type: 'Цель', p: 60 },
-        { id: 3, title: sp.dreams[2], type: 'Мечта', p: 10 },
-        { id: 4, title: sp.dreams[3], type: 'Желание', p: 0 },
-        { id: 5, title: sp.dreams[4], type: 'Цель', p: 80 }
+        { id: 1, title: sp.dreams[0], type: 'Мечта', target: 150000, saved: 52500, byA: 25000, byB: 27500, done: false, hist: [] },
+        { id: 2, title: sp.dreams[1], type: 'Цель', target: 50000, saved: 30000, byA: 15000, byB: 15000, done: false, hist: [] },
+        { id: 3, title: sp.dreams[2], type: 'Мечта', target: 0, saved: 0, byA: 0, byB: 0, done: false, hist: [] },
+        { id: 4, title: sp.dreams[3], type: 'Желание', target: 0, saved: 0, byA: 0, byB: 0, done: false, hist: [] }
       ],
       wish: [
         { id: 1, owner: 'a', title: sp.wish[0][0], price: sp.wish[0][1], url: '', bookedBy: null, done: false },
@@ -249,6 +249,7 @@
   const other = (w) => (w === 'a' ? 'b' : 'a');
   const cur = () => P[S.meta.style] || P.hearts;
   const pt = () => `<span style="color:${cur().c}">${cur().g}</span>`;
+  const moneyCur = () => S.meta.currency || T('cur.def');
   const hasSync = () => !!(cfg.url && cfg.room);
   const roomUrl = () => `${cleanUrl(cfg.url)}/rooms/${encodeURIComponent(cleanRoom(cfg.room))}`;
   const isBoosted = (w) => ((S.daily[w] && S.daily[w].boostUntil) || 0) > Date.now();
@@ -334,6 +335,16 @@
     d.tasks = d.tasks.map((t) => ({ kind: 'task', repeat: 'none', assignedTo: '', pendingBy: null, doneAt: null, ...t }));
     d.rewards = d.rewards.map((r) => ({ kind: 'reward', bg: COLORS[0], ...r }));
     d.goals = d.goals.map((g) => ({ byA: 0, byB: 0, bg: COLORS[2], ...g }));
+    d.dreams = d.dreams.map((x) => {
+      const target = Math.max(0, Number(x.target) || 0);
+      const saved = Math.max(0, Number(x.saved) || 0);
+      return {
+        type: 'Желание', ...x, target, saved,
+        byA: Math.max(0, Number(x.byA) || 0), byB: Math.max(0, Number(x.byB) || 0),
+        done: !!x.done || (!target && Number(x.p) >= 100),
+        hist: toArr(x.hist)
+      };
+    });
     d.wish = d.wish.map((w) => ({ owner: 'a', bookedBy: null, done: false, ...w }));
     d.dates = d.dates.map((x) => ({ repeat: true, icon: '❤️', ...x }));
     if (raw.wheel && typeof raw.wheel === 'object') {
@@ -698,12 +709,12 @@
         </div>
         <div style="min-width:0">
           <div style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nA)} &amp; ${esc(nB)}</div>
-          <button class="sbtn" data-a="openSettings"><span class="dot ${sync.state}"></span>${esc(T('head.you', { name: pName(cfg.who) }))} · ${esc(T('sync.' + sync.msg))}</button>
+          <button class="sbtn" data-a="openSettings"><span class="dot ${sync.state}" style="flex:none"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(pName(cfg.who))} · ${esc(T('sync.' + sync.msg))}</span></button>
         </div>
       </div>
       <div class="head-r">
         <div class="bal">${pt()} ${S.pts[cfg.who]}${isBoosted(cfg.who) ? ` <span class="boost">x2</span>` : ''}</div>
-        <button class="gear" data-a="openSettings" aria-label="${esc(T('set.title'))}">${svg(ICON.gear, 19)}</button>
+        <button class="gear" data-a="openSettings" aria-label="${esc(T('set.title'))}">${svg(ICON.gear, 18)}</button>
       </div>
     </div>`;
   }
@@ -725,7 +736,7 @@
 
   function home() {
     const w = cfg.who, ow = other(w), td = localDay();
-    const max = Math.max(S.pts.a, S.pts.b, 1), bar = (v) => Math.round(46 + 86 * v / max);
+    const max = Math.max(S.pts.a, S.pts.b, 1), bar = (v) => Math.round(38 + 64 * v / max);
     const done = S.tasks.filter((t) => t.by && t.kind !== 'penalty').length;
     const openTasks = S.tasks.filter((t) => !t.by && t.kind !== 'penalty').length;
     const st = activeStreak();
@@ -739,12 +750,12 @@
     const myAns = S.qod[w], pAns = S.qod[ow];
     const daysEl = S.meta.startDate && !isNaN(new Date(S.meta.startDate + 'T00:00:00'))
       ? `<div class="sub">${esc(T('home.together', { n: Math.max(0, Math.floor((Date.now() - new Date(S.meta.startDate + 'T00:00:00')) / 86400000)) }))}</div>`
-      : `<button class="sbtn" data-a="openSettings" style="font-size:13px;justify-content:center;width:100%">${T('home.setDate')}</button>`;
+      : `<button class="sbtn" data-a="openSettings" style="font-size:12px;justify-content:center;width:100%">${T('home.setDate')}</button>`;
 
     return `<div class="col">
       ${installBanner()}
       ${n && n.text && !n.read ? `<div class="notecard">
-        <div class="between"><div class="t17" style="font-size:14px">${esc(T('home.noteFrom', { name: pName(ow) }))}</div><span class="logd">${relTime(n.at)}</span></div>
+        <div class="between"><div class="t17" style="font-size:13.5px">${esc(T('home.noteFrom', { name: pName(ow) }))}</div><span class="logd">${relTime(n.at)}</span></div>
         <div class="notetxt">${esc(n.text)}</div>
         <div class="row" style="justify-content:flex-end"><button class="btn sm secb" data-a="openNote">${T('home.reply')}</button><button class="btn sm" data-a="readNote">${T('home.read')}</button></div>
       </div>` : ''}
@@ -758,15 +769,14 @@
       ${assCount ? `<button class="banner" style="text-align:left" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.assigned', { n: assCount }))}</div><b>→</b></button>` : ''}
       ${eveningRem ? `<div class="banner" style="background:var(--warn-bg)"><div class="bt">${T('home.remStreak')}</div></div>` : ''}
 
-      <div style="text-align:center">
-        <div style="display:inline-block;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 15px;font-size:13px;color:var(--muted);font-weight:700">${esc(T('home.hi', { a: pName('a'), b: pName('b') }))}</div>
-        <h1 style="margin:8px 0 3px;font-size:27px">${T('home.title')}</h1>
+      <div style="text-align:center;padding:2px 0">
+        <h1 style="margin:0 0 2px;font-size:22px">${T('home.title')}</h1>
         ${daysEl}
         ${nearestDateHtml()}
       </div>
 
       <div class="card">
-        <div class="between" style="margin-bottom:8px">
+        <div class="between" style="margin-bottom:6px">
           <div class="t17">${T('home.mood')}</div>
           <div class="row" style="gap:10px">
             <button class="sbtn" style="color:var(--danger);font-weight:900" data-a="sendHug">${T('home.hugBtn')}</button>
@@ -786,7 +796,7 @@
       </div>
 
       <div class="qcard">
-        <div class="between"><div class="t17" style="font-size:14px">${T('home.qTitle')}</div><span class="sub" style="font-size:11px;font-weight:800">${T('home.qBonus', { g: cur().g })}</span></div>
+        <div class="between"><div class="t17" style="font-size:13.5px">${T('home.qTitle')}</div><span class="sub" style="font-size:11px;font-weight:800">${T('home.qBonus', { g: cur().g })}</span></div>
         <div class="qtxt">${esc(todayQuestion())}</div>
         ${myAns ? `<div class="qans"><b>${esc(pName(w))}:</b> ${esc(myAns)}</div>` : ''}
         ${myAns && pAns ? `<div class="qans"><b>${esc(pName(ow))}:</b> ${esc(pAns)}</div>`
@@ -796,26 +806,26 @@
       </div>
 
       <div class="card">
-        <div class="between" style="margin-bottom:10px">
+        <div class="between" style="margin-bottom:8px">
           <div class="t17">${T('home.balance')}</div>
           <span class="streak">🔥 ${esc(T('days', { n: st }))}${S.streak.best > st ? esc(T('home.max', { n: S.streak.best })) : ''}</span>
         </div>
-        <div style="display:flex;align-items:flex-end;justify-content:center;gap:28px;min-height:142px">
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:28px;min-height:112px">
           ${['a', 'b'].map((k) => {
             const tk = getTitleKey(k);
-            return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
-              <div style="width:64px;height:${bar(S.pts[k])}px;border-radius:32px;background:${k === 'a' ? 'linear-gradient(180deg,#FFC2D4,#FBE3EB)' : 'linear-gradient(180deg,#D3C2FF,#EEE6FF)'};display:flex;justify-content:center;padding-top:9px;transition:height .3s"><span style="font-weight:900;font-size:15px;color:${k === 'a' ? '#B0315E' : '#5B32C2'}">${S.pts[k]}</span></div>
-              <div style="font-size:13px;font-weight:800">${esc(pName(k))}</div>
+            return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <div style="width:58px;height:${bar(S.pts[k])}px;border-radius:29px;background:${k === 'a' ? 'linear-gradient(180deg,#FFC2D4,#FBE3EB)' : 'linear-gradient(180deg,#D3C2FF,#EEE6FF)'};display:flex;justify-content:center;padding-top:7px;transition:height .3s"><span style="font-weight:900;font-size:14px;color:${k === 'a' ? '#B0315E' : '#5B32C2'}">${S.pts[k]}</span></div>
+              <div style="font-size:12.5px;font-weight:800">${esc(pName(k))}</div>
               ${tk ? `<span class="title-bdg">${T(tk)}</span>` : ''}
             </div>`;
           }).join('')}
         </div>
-        <div class="between" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border-soft)">
+        <div class="between" style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border-soft)">
           <div class="row" style="gap:10px">
             <span class="sdot ${S.streak.daysA === td ? 'ok' : ''}"><i>${S.streak.daysA === td ? '✓' : ''}</i>${esc(pName('a'))}</span>
             <span class="sdot ${S.streak.daysB === td ? 'ok' : ''}"><i>${S.streak.daysB === td ? '✓' : ''}</i>${esc(pName('b'))}</span>
           </div>
-          <div class="sub" style="font-size:12px">${esc(T('home.done', { n: done }))}</div>
+          <div class="sub" style="font-size:11.5px">${esc(T('home.done', { n: done }))}</div>
         </div>
       </div>
 
@@ -826,7 +836,7 @@
       </div>
 
       <div class="card">
-        <div class="t17" style="margin-bottom:9px">${T('home.hub')}</div>
+        <div class="t17" style="margin-bottom:7px">${T('home.hub')}</div>
         <div class="hubgrid">
           <button class="hubbtn" data-a="openGames"><i>🎮</i>${T('hub.games')}</button>
           <button class="hubbtn" data-a="openWheel"><i>🎡</i>${T('hub.wheel')}</button>
@@ -837,13 +847,9 @@
         </div>
       </div>
 
-      ${S.log.length ? `<div class="card"><div class="t17" style="margin-bottom:9px">${T('home.recent')}</div><div class="col" style="gap:7px">
+      ${S.log.length ? `<div class="card"><div class="t17" style="margin-bottom:7px">${T('home.recent')}</div><div class="col" style="gap:6px">
         ${S.log.slice(0, 5).map((l) => `<div class="logrow"><span class="logdot" style="background:${l.who === 'a' ? '#F08AB0' : '#9C7BF0'}"></span><span class="logt">${esc(logText(l))}</span><span class="logd">${relTime(l.at)}</span></div>`).join('')}
       </div></div>` : ''}
-
-      <div class="card">
-        <div class="grid4">${Object.keys(P).map((k) => `<button class="sty ${S.meta.style === k ? 'on' : ''}" data-a="style" data-v="${k}"><i style="color:${P[k].c}">${P[k].g}</i><span>${T('sty.' + k)}</span></button>`).join('')}</div>
-      </div>
     </div>`;
   }
 
@@ -894,14 +900,14 @@
         <button class="addpill" data-a="openAddTask">${T('new')}</button>
       </div>
       ${chips(['Все', 'Дом', 'Кухня', 'Забота', 'Штрафы'], ui.taskCat, 'taskCat', 'cat.', 'Штрафы')}
-      <div class="col" style="gap:9px">${list.map((t) => {
+      <div class="col" style="gap:7px">${list.map((t) => {
         const pen = t.kind === 'penalty', pend = !!t.pendingBy && !t.by, canApprove = pend && t.pendingBy !== w;
         const cc = CAT[t.cat] || CAT['Дом'];
         const shownRew = (!pen && !t.by && boosted) ? t.reward * 2 : t.reward;
         const hrsLeft = (t.by && (t.repeat === 'none' || !t.repeat) && t.doneAt) ? Math.max(1, Math.ceil((86400000 - (Date.now() - t.doneAt)) / 3600000)) : 0;
         return `<div class="task ${t.by ? 'done' : ''} ${pen ? 'pen' : ''} ${pend ? 'pend' : ''}">
-          <div class="cat" style="background:${pen ? '#FFD1DC' : cc[0]};color:${pen ? '#B8254B' : cc[1]}">${pen ? '−' : esc(tx('cat.', t.cat || 'Дом').slice(0, 2))}</div>
-          <div style="flex:1;min-width:0">
+          <div class="cat" style="background:${pen ? '#FFD1DC' : cc[0]};color:${pen ? '#B8254B' : cc[1]}">${pen ? '⚡' : (cc[2] || '✨')}</div>
+          <div style="flex:1;min-width:0" data-a="editTask" data-id="${t.id}">
             <div class="tt">${esc(t.title)}</div>
             <div class="badges">
               ${t.by ? `<span class="bdg">${pen ? T('tasks.penalty') : T('tasks.done')} · ${esc(pName(t.by))}</span>` : ''}
@@ -913,11 +919,7 @@
           </div>
           <div class="rew" style="color:${pen ? 'var(--danger)' : cur().c}">${pen ? '−' : '+'}${shownRew} ${cur().g}</div>
           ${canApprove ? `<button class="apbtn" data-a="approveTask" data-id="${t.id}">${T('tasks.okBtn')}</button>`
-            : `<button class="chk" data-a="task" data-id="${t.id}">${pend ? '⏳' : svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18)}</button>`}
-          <div style="display:flex;flex-direction:column">
-            <button class="ibtn" style="height:20px;font-size:13px" data-a="editTask" data-id="${t.id}">✎</button>
-            <button class="ibtn" style="height:20px" data-a="delTask" data-id="${t.id}">×</button>
-          </div>
+            : `<button class="chk" data-a="task" data-id="${t.id}">${pend ? '⏳' : svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 17)}</button>`}
         </div>`;
       }).join('')}</div>
       ${list.length ? '' : `<div class="sub" style="text-align:center">${T('tasks.empty')}</div>`}
@@ -1009,35 +1011,62 @@
     </div>`;
   }
 
-  const DT = { 'Мечта': ['#8B35D6', 'rgba(230,218,255,.9)'], 'Цель': ['#B04A12', 'rgba(255,227,211,.9)'], 'Желание': ['#B0315E', 'rgba(255,220,230,.9)'] };
+  const DT = {
+    'Мечта': ['#8B35D6', 'rgba(230,218,255,.9)', '#B678F0'],
+    'Цель': ['#B04A12', 'rgba(255,227,211,.9)', '#F29A63'],
+    'Желание': ['#B0315E', 'rgba(255,220,230,.9)', '#F07EA3']
+  };
+  function dreamJarSvg(pct, color, id, isDone) {
+    const p = isDone ? 100 : Math.max(0, Math.min(100, pct));
+    const h = Math.round(46 * p / 100);
+    const y = 62 - h;
+    const cid = 'jc' + String(id).replace(/\W/g, '');
+    const fill = isDone ? '#4CC988' : color;
+    return `<svg class="djar-svg" viewBox="0 0 60 72" aria-hidden="true">
+      <defs><clipPath id="${cid}"><rect x="10" y="16" width="40" height="47" rx="11"/></clipPath></defs>
+      <rect x="17" y="4" width="26" height="8" rx="3.5" fill="#D9A76A" stroke="#fff" stroke-width="1.5"/>
+      <rect x="19" y="11" width="22" height="5" rx="2" fill="rgba(255,255,255,.75)"/>
+      <rect x="9" y="15" width="42" height="49" rx="12" fill="rgba(255,255,255,.68)" stroke="#fff" stroke-width="2"/>
+      <g clip-path="url(#${cid})">
+        <rect class="djar-fill" x="9" y="${y}" width="42" height="${h + 2}" fill="${fill}" opacity=".88"/>
+        ${h > 4 ? `<ellipse cx="30" cy="${y}" rx="20" ry="3" fill="#fff" opacity=".32"/>` : ''}
+      </g>
+      <rect x="14" y="21" width="4" height="22" rx="2" fill="#fff" opacity=".6"/>
+      ${isDone ? '<text x="30" y="44" text-anchor="middle" font-size="16" fill="#fff" font-weight="900">✓</text>' : ''}
+    </svg>`;
+  }
 
   function plans() {
-    const tab = ui.planTab, w = cfg.who;
+    const tab = ui.planTab, w = cfg.who, mc = moneyCur();
     let body = '';
     if (tab === 'dreams') {
       const map = { 'Цели': 'Цель', 'Мечты': 'Мечта', 'Желания': 'Желание' };
       const list = S.dreams.filter((d) => ui.dreamCat === 'Все' || map[ui.dreamCat] === d.type);
       body = `
         ${chips(['Все', 'Цели', 'Мечты', 'Желания'], ui.dreamCat, 'dreamCat', 'dc.')}
-        <div class="col" style="gap:8px">
-          <div class="row"><input class="inp" id="nd" data-d="dream" value="${esc(draft.dream)}" placeholder="${esc(T('dreams.ph'))}" enterkeyhint="done"><button class="plus" data-a="addDream">+</button></div>
-          <div class="row" style="gap:6px">${['Желание', 'Цель', 'Мечта'].map((t) => `<button class="mchip ${ui.dreamType === t ? 'on' : ''}" data-a="dreamType" data-v="${t}">${esc(tx('dt.', t))}</button>`).join('')}</div>
-        </div>
-        ${list.map((d) => {
+        <div class="col" style="gap:8px">${list.map((d) => {
           const dt = DT[d.type] || DT['Желание'];
-          return `<div class="pastel-card" style="background:${dt[1]}">
-            <div class="between" style="align-items:flex-start">
-              <div style="flex:1;min-width:0"><div class="tag" style="color:${dt[0]}">${esc(tx('dt.', d.type))}</div><div style="font-weight:900;font-size:17px;margin-top:2px">${esc(d.title)}</div></div>
-              <div class="row" style="gap:3px">
-                ${d.p > 0 ? `<button class="step m" data-a="stepM" data-id="${d.id}">−</button>` : ''}
-                <button class="step ${d.p >= 100 ? 'ok' : ''}" data-a="step" data-id="${d.id}">${d.p >= 100 ? T('dreams.came') : '+10%'}</button>
-                <button class="ibtn" style="font-size:13px" data-a="editDream" data-id="${d.id}">✎</button>
-                <button class="ibtn" data-a="delDream" data-id="${d.id}">×</button>
+          const hasT = d.target > 0;
+          const pct = hasT ? Math.min(100, Math.round(100 * d.saved / d.target)) : (d.done ? 100 : (d.saved > 0 ? 50 : 0));
+          const isDone = d.done || (hasT && d.saved >= d.target);
+          const contrib = (d.byA || d.byB) ? `${esc(pName('a'))}: ${(d.byA || 0).toLocaleString()} · ${esc(pName('b'))}: ${(d.byB || 0).toLocaleString()} ${esc(mc)}` : '';
+          return `<div class="djar" style="background:${dt[1]}">
+            ${dreamJarSvg(pct, dt[2], d.id, isDone)}
+            <div style="flex:1;min-width:0">
+              <div class="between" style="align-items:flex-start">
+                <div style="min-width:0"><div class="tag" style="color:${dt[0]}">${esc(tx('dt.', d.type))}</div>
+                  <div class="tt" style="margin-top:1px">${esc(d.title)}</div></div>
+                <button class="ibtn" style="width:24px;height:24px;font-size:13px;flex:none" data-a="editDream" data-id="${d.id}" aria-label="${esc(T('edit'))}">✎</button>
+              </div>
+              <div class="djar-amt">${hasT ? `${d.saved.toLocaleString()} / ${d.target.toLocaleString()} ${esc(mc)}` : (d.saved > 0 ? `${d.saved.toLocaleString()} ${esc(mc)}` : T('dreams.noTarget'))}</div>
+              ${contrib ? `<div class="djar-sub">${contrib}</div>` : ''}
+              <div class="row" style="margin-top:7px;gap:6px">
+                <button class="djar-btn" data-a="openDreamJar" data-id="${d.id}">${T('dreams.put')}</button>
+                ${!hasT ? `<button class="djar-btn ${isDone ? 'ok' : ''}" data-a="toggleDreamDone" data-id="${d.id}">${isDone ? '✓ ' + T('dreams.came') : '✓'}</button>` : (isDone ? `<span class="djar-btn ok" style="display:inline-flex;align-items:center">${T('dreams.came')}</span>` : '')}
               </div>
             </div>
-            <div class="row" style="margin-top:10px;gap:10px"><div class="track"><div class="fill ${d.p >= 100 ? 'ok' : ''}" style="width:${d.p}%"></div></div><div style="font-weight:900;font-size:14px;width:40px;text-align:right">${d.p}%</div></div>
           </div>`;
-        }).join('')}`;
+        }).join('')}</div>`;
     } else if (tab === 'wish') {
       const list = S.wish.filter((x) => ui.wishFilter === 'all' || x.owner === ui.wishFilter);
       body = `
@@ -1104,20 +1133,20 @@
       const tot = sumA + sumB;
       body = `
         <div class="card">
-          <div class="between" style="margin-bottom:8px">
-            <div><div class="sub" style="font-size:12px">${T('exp.total')}</div><div style="font-size:24px;font-weight:900">${tot.toLocaleString()}</div></div>
+          <div class="between" style="margin-bottom:6px">
+            <div><div class="sub">${T('exp.total')}</div><div style="font-size:21px;font-weight:900">${tot.toLocaleString()} ${esc(mc)}</div></div>
             <input class="inp sm" type="month" style="width:auto" data-ui="expMonth" value="${esc(ui.expMonth)}">
           </div>
-          <div class="sub" style="font-size:13px;font-weight:700">${esc(pName('a'))}: ${sumA.toLocaleString()} · ${esc(pName('b'))}: ${sumB.toLocaleString()}</div>
+          <div class="sub" style="font-weight:700">${esc(pName('a'))}: ${sumA.toLocaleString()} ${esc(mc)} · ${esc(pName('b'))}: ${sumB.toLocaleString()} ${esc(mc)}</div>
         </div>
-        <div class="col" style="gap:8px">${list.map((e) => `<div class="card" style="padding:12px"><div class="between">
-          <div style="min-width:0;flex:1"><div class="tt">${esc(e.title)}</div><div class="sub" style="font-size:12px">${esc(pName(e.by))} · ${T('exp.' + (e.cat || 'c5'))} · ${fmtTsDay(e.at)}</div></div>
-          <div class="row"><b>${Number(e.amount).toLocaleString()}</b><button class="ibtn" data-a="delExp" data-id="${e.id}">×</button></div>
+        <div class="col" style="gap:7px">${list.map((e) => `<div class="card" style="padding:10px 12px"><div class="between">
+          <div style="min-width:0;flex:1"><div class="tt">${esc(e.title)}</div><div class="sub">${esc(pName(e.by))} · ${T('exp.' + (e.cat || 'c5'))} · ${fmtTsDay(e.at)}</div></div>
+          <div class="row"><b>${Number(e.amount).toLocaleString()} ${esc(mc)}</b><button class="ibtn" data-a="delExp" data-id="${e.id}">×</button></div>
         </div></div>`).join('')}</div>
         ${list.length ? '' : `<div class="sub" style="text-align:center">${T('exp.empty')}</div>`}`;
     }
 
-    const addAct = tab === 'wish' ? 'openAddWish' : tab === 'dates' ? 'openAddDate' : tab === 'movies' ? 'openAddMovie' : tab === 'expenses' ? 'openAddExp' : '';
+    const addAct = tab === 'dreams' ? 'openAddDream' : tab === 'wish' ? 'openAddWish' : tab === 'dates' ? 'openAddDate' : tab === 'movies' ? 'openAddMovie' : 'openAddExp';
     return `<div class="col">
       <div class="between">
         <div><h1>${T('plans.title')}</h1><div class="sub">${T('plans.sub')}</div></div>
@@ -1331,6 +1360,9 @@
           <div class="seg s3">${PACK.LANGS.map(([k, n]) => `<button class="${lang === k ? 'on' : ''}" data-a="setLang" data-v="${k}">${n}</button>`).join('')}</div></div>
         <div class="sec"><div class="sec-t">${T('set.theme')}</div>
           <div class="grid5">${Object.entries(THEMES).map(([k, t]) => `<button class="thbtn ${form.theme === k ? 'on' : ''}" data-a="fTheme" data-v="${k}"><span class="thdot" style="background:${t.dot}"></span>${T('th.' + k)}</button>`).join('')}</div>
+          <div class="lbl" style="margin-top:4px">${T('set.style')}
+            <div class="grid4" style="margin-top:4px">${Object.keys(P).map((k) => `<button class="sty ${form.style === k ? 'on' : ''}" data-a="fStyle" data-v="${k}"><i style="color:${P[k].c}">${P[k].g}</i><span>${T('sty.' + k)}</span></button>`).join('')}</div>
+          </div>
           <label class="chkrow" style="margin-top:4px"><span>${T('set.sound')}</span><input type="checkbox" data-fc="sound" ${form.sound ? 'checked' : ''}></label>
         </div>
         <div class="sec"><div class="sec-t">${T('set.pin')}</div>
@@ -1343,6 +1375,11 @@
           <label class="chkrow"><span>${T('set.confirm')}</span><input type="checkbox" data-fc="confirmTasks" ${form.confirmTasks ? 'checked' : ''}></label>
         </div>
         <div class="sec"><div class="sec-t">${T('set.econ')}</div>
+          <div class="lbl">${T('set.currency')}
+            <div class="row" style="margin-top:4px">${CURRENCIES.map((c) => `<button class="embtn ${((form.currency || T('cur.def')) === c) ? 'on' : ''}" style="font-size:14px;font-weight:900" data-a="fCur" data-v="${c}">${c}</button>`).join('')}
+              <input class="inp sm" style="width:62px;flex:none;text-align:center" data-f="currency" value="${esc(form.currency)}" placeholder="${esc(T('cur.def'))}" maxlength="5">
+            </div>
+          </div>
           <label class="lbl">${T('set.sboxPrice')}<input class="inp sm" type="number" min="10" max="5000" data-f="sboxPrice" value="${esc(form.sboxPrice)}"></label>
           <div class="sub" style="font-size:11px">${T('set.rebalSub')}</div>
           <button class="btn sm secb" data-a="rebalance">${T('set.rebal')}</button>
@@ -1370,7 +1407,8 @@
             <label class="lbl">${T('addTask.repeat')}<select class="inp sm" data-f="repeat"><option value="none" ${form.repeat === 'none' ? 'selected' : ''}>${T('addTask.rNone')}</option><option value="daily" ${form.repeat === 'daily' ? 'selected' : ''}>${T('addTask.rDaily')}</option><option value="weekly" ${form.repeat === 'weekly' ? 'selected' : ''}>${T('addTask.rWeekly')}</option></select></label></div>
             <label class="lbl">${T('addTask.for')}<select class="inp sm" data-f="assignedTo"><option value="" ${!form.assignedTo ? 'selected' : ''}>${T('addTask.any')}</option><option value="a" ${form.assignedTo === 'a' ? 'selected' : ''}>${esc(pName('a'))}</option><option value="b" ${form.assignedTo === 'b' ? 'selected' : ''}>${esc(pName('b'))}</option></select></label>`}
           <label class="lbl">${T('f.pts')}<input class="inp sm" type="number" min="1" max="5000" inputmode="numeric" data-f="reward" value="${esc(form.reward)}"></label>
-        </div><button class="btn ${pen ? 'd' : ''}" style="width:100%" data-a="saveTask">${T(modal.editId ? 'save' : 'add')}</button>`;
+        </div><button class="btn ${pen ? 'd' : ''}" style="width:100%" data-a="saveTask">${T(modal.editId ? 'save' : 'add')}</button>
+        ${modal.editId ? `<button class="btn delb" style="width:100%" data-a="delTask" data-id="${modal.editId}">${T('del')}</button>` : ''}`;
     } else if (modal.type === 'addReward') {
       const pun = form.kind === 'punish';
       body = `<div class="between"><h2>${modal.editId ? T('editTitle') : T(pun ? 'addRew.newPun' : 'addRew.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
@@ -1419,11 +1457,42 @@
       body = `<div class="between"><h2>${T('shop.edit')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
         <div class="sec"><input class="inp sm" data-f="text" value="${esc(form.text)}"></div>
         <button class="btn" style="width:100%" data-a="saveEditItem">${T('save')}</button>`;
-    } else if (modal.type === 'editDream') {
-      body = `<div class="between"><h2>${T('dreams.edit')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
-        <div class="sec"><input class="inp sm" data-f="title" value="${esc(form.title)}">
-          <label class="lbl">${T('dreams.type')}<select class="inp sm" data-f="type">${['Желание', 'Цель', 'Мечта'].map((t) => `<option value="${t}" ${form.type === t ? 'selected' : ''}>${esc(tx('dt.', t))}</option>`).join('')}</select></label></div>
-        <button class="btn" style="width:100%" data-a="saveEditDream">${T('save')}</button>`;
+    } else if (modal.type === 'addDream') {
+      const mc = moneyCur();
+      body = `<div class="between"><h2>${T(modal.editId ? 'dreams.edit' : 'dreams.newModal')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        <div class="sec">
+          <label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('dreams.ph'))}"></label>
+          <label class="lbl">${T('dreams.type')}<select class="inp sm" data-f="type">${['Желание', 'Цель', 'Мечта'].map((t) => `<option value="${t}" ${form.type === t ? 'selected' : ''}>${esc(tx('dt.', t))}</option>`).join('')}</select></label>
+          <label class="lbl">${T('dreams.target')} (${esc(mc)})<input class="inp sm" type="number" min="0" inputmode="decimal" data-f="target" value="${esc(form.target)}" placeholder="${esc(T('dreams.targetPh'))}"></label>
+          <label class="lbl">${T('dreams.saved')} (${esc(mc)})<input class="inp sm" type="number" min="0" inputmode="decimal" data-f="saved" value="${esc(form.saved)}"></label>
+        </div>
+        <button class="btn" style="width:100%" data-a="saveDream">${T(modal.editId ? 'save' : 'add')}</button>
+        ${modal.editId ? `<button class="btn delb" style="width:100%" data-a="delDream" data-id="${modal.editId}">${T('del')}</button>` : ''}`;
+    } else if (modal.type === 'dreamJar') {
+      const d = byId(S.dreams, modal.dreamId), mc = moneyCur();
+      if (d) {
+        const dt = DT[d.type] || DT['Желание'];
+        const pct = d.target > 0 ? Math.min(100, Math.round(100 * d.saved / d.target)) : (d.done ? 100 : (d.saved > 0 ? 50 : 0));
+        const isDone = d.done || (d.target > 0 && d.saved >= d.target);
+        body = `<div class="between"><h2>${esc(T('dreams.putTitle', { title: d.title }))}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+          <div class="sec">
+            <div class="row" style="gap:12px">${dreamJarSvg(pct, dt[2], 'm' + d.id, isDone)}
+              <div>
+                <div class="sub">${T('dreams.inJar')}</div>
+                <div style="font-size:20px;font-weight:900">${d.saved.toLocaleString()}${d.target > 0 ? ' / ' + d.target.toLocaleString() : ''} ${esc(mc)}</div>
+                <div class="sub">${esc(pName('a'))}: ${(d.byA || 0).toLocaleString()} · ${esc(pName('b'))}: ${(d.byB || 0).toLocaleString()} ${esc(mc)}</div>
+              </div>
+            </div>
+            <label class="lbl">${T('dreams.howMuch')} (${esc(mc)})<input class="inp sm" type="number" inputmode="decimal" data-f="jarAmt" value="${esc(form.jarAmt)}" placeholder="1000"></label>
+            <div class="row" style="flex-wrap:wrap">${[500, 1000, 2000, 5000].map((v) => `<button class="btn sm secb" data-a="putDreamQuick" data-id="${d.id}" data-v="${v}">+${v}</button>`).join('')}</div>
+            <button class="btn" data-a="saveDreamJar" data-id="${d.id}">${T('dreams.addBtn')}</button>
+          </div>
+          <div class="sec">
+            <div class="sec-t">${T('dreams.hist')}</div>
+            ${d.hist && d.hist.length ? d.hist.slice(0, 10).map((h) => `<div class="histrow"><span><b>${esc(pName(h.by))}</b> <span class="sub">· ${fmtTsDay(h.at)}</span></span><b style="color:${h.amt >= 0 ? 'var(--ok)' : 'var(--danger)'}">${h.amt >= 0 ? '+' : ''}${Number(h.amt).toLocaleString()} ${esc(mc)}</b></div>`).join('')
+              : `<div class="sub">${T('dreams.histEmpty')}</div>`}
+          </div>`;
+      }
     }
 
     host.innerHTML = `<div class="ov" data-a="closeModalOv"><div class="sheet">${body}</div></div>`;
@@ -1880,17 +1949,53 @@
     openCapsule(_, id) { const c = byId(S.capsules, id); if (!c || localDay() < c.unlockDate) return []; c.opened = true; FX.hearts(14); sfx('win'); return ['capsules']; },
     delCapsule(_, id) { openConfirm(T('cfm.del'), T('cfm.delBody', { title: '⏳' }), T('del'), () => { S.capsules = S.capsules.filter((x) => x.id !== id); return ['capsules']; }); return []; },
 
-    // Мечты, вишлист, даты, фильмы, расходы
-    addDream() { const t = draft.dream.trim(); if (!t) return []; S.dreams.push({ id: uid(), title: t, type: ui.dreamType, p: 0 }); draft.dream = ''; hap('ok'); return ['dreams']; },
-    editDream(_, id) { const d = byId(S.dreams, id); if (!d) return []; form = { title: d.title, type: d.type }; modal = { type: 'editDream', editId: id }; return []; },
-    saveEditDream() { const d = byId(S.dreams, modal.editId), t = (form.title || '').trim(); if (d && t) { d.title = t; d.type = form.type; } modal = null; hap('ok'); return ['dreams']; },
-    step(_, id) {
-      const d = byId(S.dreams, id); if (!d || d.p >= 100) return [];
-      d.p = Math.min(100, d.p + 10);
-      if (d.p === 100) { addLog('dream', { title: d.title }, cfg.who); FX.confetti(36); sfx('win'); toast(T('toast.dreamTrue')); return ['dreams', 'log']; }
+    // Мечты (банки-копилки), вишлист, даты, фильмы, расходы
+    openAddDream() { form = { title: '', type: 'Мечта', target: '', saved: 0 }; modal = { type: 'addDream' }; hap(); return []; },
+    editDream(_, id) { const d = byId(S.dreams, id); if (!d) return []; form = { title: d.title, type: d.type, target: d.target || '', saved: d.saved || 0 }; modal = { type: 'addDream', editId: id }; hap(); return []; },
+    saveDream() {
+      const title = (form.title || '').trim(); if (!title) { toast(T('toast.enterTitle')); return []; }
+      const target = Math.max(0, Math.round(Number(form.target) || 0));
+      const saved = Math.max(0, Math.round(Number(form.saved) || 0));
+      if (modal.editId) {
+        const d = byId(S.dreams, modal.editId);
+        if (d) { d.title = title; d.type = form.type || 'Желание'; d.target = target; d.saved = saved; }
+      } else {
+        S.dreams.unshift({ id: uid(), title, type: form.type || 'Мечта', target, saved, byA: cfg.who === 'a' ? saved : 0, byB: cfg.who === 'b' ? saved : 0, done: false, hist: saved ? [{ by: cfg.who, amt: saved, at: Date.now() }] : [] });
+      }
+      modal = null; hap('ok'); return ['dreams'];
+    },
+    openDreamJar(_, id) { form = { jarAmt: '' }; modal = { type: 'dreamJar', dreamId: id }; hap(); return []; },
+    putDreamQuick(v, id) { form.jarAmt = String(Number(v) || 0); return A.saveDreamJar(null, id); },
+    saveDreamJar(_, id) {
+      const d = byId(S.dreams, id || (modal && modal.dreamId)); if (!d) return [];
+      const amt = Math.round(Number(form.jarAmt) || 0);
+      if (!amt) { hap('err'); return []; }
+      const w = cfg.who, prev = d.saved || 0, next = Math.max(0, prev + amt), diff = next - prev;
+      if (!diff) return [];
+      d.saved = next;
+      if (w === 'b') d.byB = Math.max(0, (d.byB || 0) + diff); else d.byA = Math.max(0, (d.byA || 0) + diff);
+      d.hist = [{ by: w, amt: diff, at: Date.now() }, ...(d.hist || [])].slice(0, 20);
+      form.jarAmt = '';
+      const mc = moneyCur();
+      const dirty = ['dreams'];
+      if (diff > 0) {
+        addLog('dreamPut', { w, n: diff.toLocaleString(), c: mc, title: d.title }, w);
+        dirty.push('log');
+        const reached = d.target > 0 && prev < d.target && next >= d.target;
+        sfx(reached ? 'win' : 'buy'); if (reached) FX.confetti(36);
+        toast(reached ? T('toast.dreamTrue') : T('toast.jarPut', { n: diff.toLocaleString(), c: mc }));
+        notify(other(w), T('log.dreamPut', { name: pName(w), n: diff.toLocaleString(), c: mc, title: d.title }));
+      } else {
+        sfx('ok'); toast(T('toast.jarTake', { n: Math.abs(diff).toLocaleString(), c: mc }));
+      }
+      hap('ok'); return dirty;
+    },
+    toggleDreamDone(_, id) {
+      const d = byId(S.dreams, id); if (!d) return [];
+      d.done = !d.done;
+      if (d.done) { addLog('dream', { title: d.title }, cfg.who); FX.confetti(32); sfx('win'); toast(T('toast.dreamTrue')); return ['dreams', 'log']; }
       hap(); return ['dreams'];
     },
-    stepM(_, id) { const d = byId(S.dreams, id); if (!d || d.p <= 0) return []; d.p = Math.max(0, d.p - 10); hap(); return ['dreams']; },
     delDream(_, id) { const d = byId(S.dreams, id); if (!d) return []; openConfirm(T('cfm.del'), T('cfm.delBody', { title: d.title }), T('del'), () => { S.dreams = S.dreams.filter((x) => x.id !== id); return ['dreams']; }); return []; },
 
     openAddWish() { form = { owner: cfg.who, title: '', price: '', url: '' }; modal = { type: 'addWish' }; hap(); return []; },
@@ -1950,7 +2055,8 @@
     openSettings() {
       form = {
         nameA: S.meta.nameA, nameB: S.meta.nameB, avA: S.meta.avA || '', avB: S.meta.avB || '',
-        startDate: S.meta.startDate || '', confirmTasks: !!S.meta.confirmTasks, sboxPrice: S.meta.sboxPrice || BAL_SBOX,
+        startDate: S.meta.startDate || '', style: S.meta.style || 'hearts', currency: S.meta.currency || '',
+        confirmTasks: !!S.meta.confirmTasks, sboxPrice: S.meta.sboxPrice || BAL_SBOX,
         chatA: S.meta.chatA || '', chatB: S.meta.chatB || '',
         who: cfg.who, theme: cfg.theme, sound: cfg.sound !== false,
         url: cfg.url, room: cfg.room, notifyUrl: cfg.notifyUrl, notifySecret: cfg.notifySecret
@@ -1959,6 +2065,8 @@
     },
     fWho(v) { form.who = v; hap(); return []; },
     fTheme(v) { if (!THEMES[v]) return []; form.theme = v; cfg.theme = v; applyTheme(); saveCfg(); hap(); return []; },
+    fStyle(v) { if (!P[v]) return []; form.style = v; S.meta.style = v; hap(); return ['meta']; },
+    fCur(v) { form.currency = String(v || '').slice(0, 5); hap(); return []; },
     fAv(v) { const [w, em] = v.split('|'); form[w === 'b' ? 'avB' : 'avA'] = em; hap(); return []; },
     pickPhoto(w) { const el = document.getElementById(w === 'b' ? 'avFileB' : 'avFileA'); if (el) el.click(); return '__skip__'; },
     genRoom() { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = 'duozy-'; for (let i = 0; i < 8; i++) s += c[Math.floor(Math.random() * c.length)]; form.room = s; hap(); return []; },
@@ -1972,11 +2080,12 @@
     saveSettings() {
       const sp = sample(), nA = (form.nameA || '').trim() || sp.names[0], nB = (form.nameB || '').trim() || sp.names[1];
       const cA = cleanId(form.chatA), cB = cleanId(form.chatB), sbp = Math.max(10, parseInt(form.sboxPrice, 10) || BAL_SBOX);
-      const metaChanged = nA !== S.meta.nameA || nB !== S.meta.nameB ||
+      const st = P[form.style] ? form.style : S.meta.style, curr = String(form.currency || '').trim().slice(0, 5);
+      const metaChanged = nA !== S.meta.nameA || nB !== S.meta.nameB || st !== S.meta.style || curr !== (S.meta.currency || '') ||
         (form.avA || '') !== (S.meta.avA || '') || (form.avB || '') !== (S.meta.avB || '') ||
         (form.startDate || '') !== (S.meta.startDate || '') || !!form.confirmTasks !== !!S.meta.confirmTasks ||
         sbp !== (S.meta.sboxPrice || BAL_SBOX) || cA !== (S.meta.chatA || '') || cB !== (S.meta.chatB || '');
-      Object.assign(S.meta, { nameA: nA, nameB: nB, avA: form.avA || '', avB: form.avB || '', startDate: form.startDate || '', confirmTasks: !!form.confirmTasks, sboxPrice: sbp, chatA: cA, chatB: cB });
+      Object.assign(S.meta, { nameA: nA, nameB: nB, style: st, currency: curr, avA: form.avA || '', avB: form.avB || '', startDate: form.startDate || '', confirmTasks: !!form.confirmTasks, sboxPrice: sbp, chatA: cA, chatB: cB });
       const newUrl = cleanUrl(form.url), newRoom = cleanRoom(form.room), syncChanged = newUrl !== cfg.url || newRoom !== cfg.room;
       Object.assign(cfg, { who: form.who === 'b' ? 'b' : 'a', theme: THEMES[form.theme] ? form.theme : 'lavender', sound: !!form.sound, url: newUrl, room: newRoom, notifyUrl: cleanUrl(form.notifyUrl), notifySecret: String(form.notifySecret || '').trim() });
       saveCfg(); applyTheme(); modal = null; hap('ok'); toast(T('toast.saved'));
@@ -2078,10 +2187,11 @@
     if (e.key === 'Escape' && modal && !isBusyAnim()) { modal = null; render(); return; }
     const k = e.target.dataset && e.target.dataset.d;
     if (!k || e.key !== 'Enter') return;
-    const act = k === 'item' ? 'addItem' : k === 'dream' ? 'addDream' : 'addJar';
+    const act = k === 'item' ? 'addItem' : k === 'jar' ? 'addJar' : '';
+    if (!act || !A[act]) return;
     const dirty = A[act]() || []; render();
     if (Array.isArray(dirty) && dirty.length) markDirty(dirty);
-    const el = document.getElementById(k === 'item' ? 'ni' : k === 'dream' ? 'nd' : '');
+    const el = document.getElementById(k === 'item' ? 'ni' : '');
     if (el) el.focus();
   });
 

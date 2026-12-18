@@ -637,3 +637,47 @@ window.DUOZY_I18N = {
   };
   Object.keys(ADD).forEach((k) => Object.assign(P.STR[k], ADD[k]));
 })();
+
+// ===== v7 дополнения (банки-мечты и валюта) =====
+(() => {
+  const P = window.DUOZY_I18N;
+  const ADD7 = {
+    ru: {
+      'cur.def': '₽',
+      'set.style': 'Вид баллов', 'set.currency': 'Валюта накоплений и расходов',
+      'dreams.newBtn': '+ Мечта', 'dreams.newModal': 'Новая мечта / банка',
+      'dreams.target': 'Сколько нужно накопить (0 = без суммы)', 'dreams.targetPh': 'Например: 50000',
+      'dreams.saved': 'Уже лежит в банке', 'dreams.put': '+ Положить', 'dreams.putTitle': '🫙 Банка: {title}',
+      'dreams.inJar': 'Сейчас в банке:', 'dreams.howMuch': 'Сумма (можно с − чтобы взять)', 'dreams.addBtn': 'Положить',
+      'dreams.hist': 'Последние пополнения', 'dreams.histEmpty': 'Пока пополнений не было',
+      'dreams.markDone': 'Отметить сбывшейся', 'dreams.noTarget': 'Без денежной цели',
+      'toast.jarPut': '🫙 +{n} {c} в банку!', 'toast.jarTake': '🫙 −{n} {c} из банки',
+      'log.dreamPut': '🫙 {name} отложил(а) +{n} {c} на «{title}»'
+    },
+    uk: {
+      'cur.def': '₴',
+      'set.style': 'Вигляд балів', 'set.currency': 'Валюта накопичень і витрат',
+      'dreams.newBtn': '+ Мрія', 'dreams.newModal': 'Нова мрія / банка',
+      'dreams.target': 'Скільки потрібно зібрати (0 = без суми)', 'dreams.targetPh': 'Наприклад: 20000',
+      'dreams.saved': 'Уже лежить у банці', 'dreams.put': '+ Покласти', 'dreams.putTitle': '🫙 Банка: {title}',
+      'dreams.inJar': 'Зараз у банці:', 'dreams.howMuch': 'Сума (можна з − щоб взяти)', 'dreams.addBtn': 'Покласти',
+      'dreams.hist': 'Останні поповнення', 'dreams.histEmpty': 'Поки поповнень не було',
+      'dreams.markDone': 'Позначити здійсненою', 'dreams.noTarget': 'Без грошової цілі',
+      'toast.jarPut': '🫙 +{n} {c} у банку!', 'toast.jarTake': '🫙 −{n} {c} із банки',
+      'log.dreamPut': '🫙 {name} відклав(ла) +{n} {c} на «{title}»'
+    },
+    en: {
+      'cur.def': '$',
+      'set.style': 'Points style', 'set.currency': 'Currency for savings & expenses',
+      'dreams.newBtn': '+ Dream', 'dreams.newModal': 'New dream jar',
+      'dreams.target': 'Savings goal (0 = no money goal)', 'dreams.targetPh': 'E.g. 2000',
+      'dreams.saved': 'Already in jar', 'dreams.put': '+ Add', 'dreams.putTitle': '🫙 Jar: {title}',
+      'dreams.inJar': 'Currently in jar:', 'dreams.howMuch': 'Amount (use − to withdraw)', 'dreams.addBtn': 'Save',
+      'dreams.hist': 'Recent deposits', 'dreams.histEmpty': 'No deposits yet',
+      'dreams.markDone': 'Mark as done', 'dreams.noTarget': 'No money target',
+      'toast.jarPut': '🫙 +{n} {c} saved!', 'toast.jarTake': '🫙 −{n} {c} withdrawn',
+      'log.dreamPut': '🫙 {name} saved +{n} {c} for “{title}”'
+    }
+  };
+  Object.keys(ADD7).forEach((k) => Object.assign(P.STR[k], ADD7[k]));
+})();
