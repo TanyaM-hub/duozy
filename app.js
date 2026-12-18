@@ -98,16 +98,16 @@
 
   // ---------- справочники и экономика ----------
   const THEMES = {
-    lavender: { bg: '#E7CCF6', bot: '#FBE6EF', dot: 'linear-gradient(135deg,#A23FE6,#F3B8DC)' },
-    rose:     { bg: '#FFD4E5', bot: '#FFF0F3', dot: 'linear-gradient(135deg,#E84A85,#FFB8D0)' },
-    mint:     { bg: '#C8F0E2', bot: '#EEFAF6', dot: 'linear-gradient(135deg,#22A37B,#8CE0C3)' },
-    peach:    { bg: '#FFDCC4', bot: '#FFF4EA', dot: 'linear-gradient(135deg,#E67235,#FFC094)' },
-    dark:     { bg: '#181224', bot: '#2A1B36', dot: 'linear-gradient(135deg,#2A1B36,#C680FF)' }
+    lavender: { bg: '#F7F1FA', bot: '#F7F1FA', dot: 'linear-gradient(135deg,#7C32B8,#E1CDF0)' },
+    rose:     { bg: '#FCF2F5', bot: '#FCF2F5', dot: 'linear-gradient(135deg,#B82E62,#F9DCE6)' },
+    mint:     { bg: '#F1F8F5', bot: '#F1F8F5', dot: 'linear-gradient(135deg,#187556,#D8EFE5)' },
+    peach:    { bg: '#FCF4EE', bot: '#FCF4EE', dot: 'linear-gradient(135deg,#B34D18,#FAE1CE)' },
+    dark:     { bg: '#17111F', bot: '#17111F', dot: 'linear-gradient(135deg,#281B38,#C88BFF)' }
   };
-  const P = { hearts: { g: '♥︎', c: '#D93A72' }, coins: { g: '◉', c: '#C27A00' }, stars: { g: '★', c: '#8B35D6' }, flowers: { g: '✿', c: '#D9542A' } };
-  const COLORS = ['#FFE3D3', '#E6DAFF', '#FFDCE6', '#D9F1E6', '#FFF1C9', '#DCEBFF'];
-  const WHEEL_COLORS = ['#FFB8D0', '#D4B8FF', '#FFE2A8', '#B8EAD2', '#FFCBB0', '#BFDFFF', '#F5C2E7', '#D9F2B4'];
-  const CAT = { 'Кухня': ['#FFE3D3', '#B04A12', '🍳'], 'Дом': ['#E6DAFF', '#5B32C2', '🏠'], 'Забота': ['#FFDCE6', '#B0315E', '💖'], 'Штрафы': ['#FFD1DC', '#B8254B', '⚡'] };
+  const P = { hearts: { g: '♥︎', c: '#C43B6E' }, coins: { g: '◉', c: '#945900' }, stars: { g: '★', c: '#7C32B8' }, flowers: { g: '✿', c: '#B34D18' } };
+  const COLORS = ['#FBE6D8', '#E9E0FA', '#FCE2EA', '#DCF1E6', '#FAF0CE', '#E0ECFC'];
+  const WHEEL_COLORS = ['#F8BFD2', '#D9C4FA', '#FBE2AE', '#BFEAD4', '#FBD0B8', '#C6E0FA', '#F2C6E6', '#DCF0BC'];
+  const CAT = { 'Кухня': ['#FCE8DA', '#9A4210', 'kitchen'], 'Дом': ['#ECE3FA', '#5E2CA5', 'house'], 'Забота': ['#FCE2EA', '#A32B57', 'care'], 'Штрафы': ['#FCDCE5', '#A32346', 'bolt'] };
   const CURRENCIES = ['₽', '₴', '€', '$', 'zł'];
   const EXP_CATS = ['c1', 'c2', 'c3', 'c4', 'c5'];
   const AV_EMOJIS = ['', '👩', '👨', '🐱', '🦊', '🐻', '🐰', '🌸', '⚡', '👑', '💖', '🐼'];
@@ -669,15 +669,39 @@
   const ICON = {
     home: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     shop: '<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
-    tasks: '<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    tasks: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
     store: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>',
     plans: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.12H21a2 2 0 1 1 0 4h-.09c-.63.1-1.14.52-1.51 1.12z"/>'
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.12H21a2 2 0 1 1 0 4h-.09c-.63.1-1.14.52-1.51 1.12z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>',
+    chevR: '<path d="M9 6l6 6-6 6"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    back: '<path d="M21 6H9l-6 6 6 6h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/><path d="M12 9l6 6M18 9l-6 6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    kitchen: '<path d="M4 3v7a2 2 0 0 0 4 0V3M6 10v11M14 3v18M14 3c3 0 5 2.5 5 6s-2 5-5 5"/>',
+    house: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>',
+    care: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    flame: '<path d="M12 2c2.5 3.2 6 6.2 6 10.5a6 6 0 0 1-12 0c0-2.1.8-4 2.1-5.5.4 1.6 1.5 2.3 2.4 2.3C10.5 6.8 11 4.2 12 2z"/>',
+    note: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    games: '<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M7.5 12h3M9 10.5v3M15.5 11h.01M17.5 13h.01"/>',
+    wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M4.2 7.5l5.6 3.2M14.2 13.3l5.6 3.2M19.8 7.5l-5.6 3.2M9.8 13.3l-5.6 3.2"/>',
+    jar: '<path d="M8 4h8M7 7h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a2 2 0 0 1 2-2z"/><path d="M12 11v6M9.5 13.5h5"/>',
+    bets: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v5M8 20h8"/>',
+    moments: '<path d="M4 8h3l2-2.5h6L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    capsules: '<path d="M6 3h12M6 21h12M7 3v3.5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V3M7 21v-3.5a5 5 0 0 1 5-5 5 5 0 0 1 5 5V21"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'
   };
-  const svg = (p, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const svg = (p, s = 20, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const stripEm = (s) => String(s || '').replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u2600-\u27BF\uFE0F\u200D]+\s*/u, '');
   const TAB_KEYS = ['home', 'shop', 'tasks', 'store', 'plans'];
   const avHtml = (w, v) => { const x = v !== undefined ? v : (w === 'b' ? S.meta.avB : S.meta.avA); return isImgData(x) ? `<img src="${x}" alt="">` : esc(x || pName(w)[0] || '?'); };
-  const avBg = (w) => w === 'b' ? 'linear-gradient(140deg,#C9B6FF,#9C7BF0)' : 'linear-gradient(140deg,#FFC9DA,#F59BB8)';
+  const avBg = (w) => w === 'b' ? 'linear-gradient(140deg,#B9A1FA,#8C69E6)' : 'linear-gradient(140deg,#F5B4CA,#E27EA2)';
 
   // ---------- PIN экран ----------
   function renderPin() {
@@ -685,15 +709,15 @@
     if (!pinState.mode) { el.innerHTML = ''; return; }
     const ttl = pinState.mode === 'new' ? T('pin.new') : pinState.mode === 'confirm' ? T('pin.confirm') : T('pin.enter');
     el.innerHTML = `<div class="pin-ov">
-      <div style="font-size:38px">🔒</div>
-      <h2 style="margin:0">${esc(ttl)}</h2>
+      <div class="pin-ic">${svg(ICON.lock, 26)}</div>
+      <h2>${esc(ttl)}</h2>
       <div class="pin-dots">${[0, 1, 2, 3].map((i) => `<i class="${i < pinState.buf.length ? 'on' : ''}"></i>`).join('')}</div>
-      <div style="min-height:18px;font-size:13px;font-weight:800;color:var(--danger)">${esc(pinState.err)}</div>
+      <div style="min-height:18px;font-size:13px;font-weight:600;color:var(--danger)">${esc(pinState.err)}</div>
       <div class="pin-pad">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button data-a="pinKey" data-v="${d}">${d}</button>`).join('')}
-        <button data-a="pinCancel" style="font-size:13px;font-weight:800;color:var(--muted)">${pinState.mode === 'unlock' ? '' : T('cancel')}</button>
+        <button data-a="pinCancel" style="font-size:13px;color:var(--muted)">${pinState.mode === 'unlock' ? '' : T('cancel')}</button>
         <button data-a="pinKey" data-v="0">0</button>
-        <button data-a="pinBack" style="font-size:20px">⌫</button>
+        <button data-a="pinBack" aria-label="${esc(T('del'))}">${svg(ICON.back, 22)}</button>
       </div>
     </div>`;
   }
@@ -705,25 +729,25 @@
       <div class="head-l">
         <div style="display:flex">
           <button class="av ${cfg.who === 'a' ? 'on' : ''}" data-a="who" data-v="a" aria-label="${esc(T('head.iam', { name: nA }))}" style="background:${avBg('a')}">${avHtml('a')}</button>
-          <button class="av ${cfg.who === 'b' ? 'on' : ''}" data-a="who" data-v="b" aria-label="${esc(T('head.iam', { name: nB }))}" style="background:${avBg('b')};margin-left:-12px">${avHtml('b')}</button>
+          <button class="av ${cfg.who === 'b' ? 'on' : ''}" data-a="who" data-v="b" aria-label="${esc(T('head.iam', { name: nB }))}" style="background:${avBg('b')};margin-left:-10px">${avHtml('b')}</button>
         </div>
         <div style="min-width:0">
-          <div style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nA)} &amp; ${esc(nB)}</div>
-          <button class="sbtn" data-a="openSettings"><span class="dot ${sync.state}" style="flex:none"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(pName(cfg.who))} · ${esc(T('sync.' + sync.msg))}</span></button>
+          <div class="head-name">${esc(nA)} &amp; ${esc(nB)}</div>
+          <button class="sbtn" data-a="openSettings"><span class="dot ${sync.state}"></span><span>${esc(pName(cfg.who))}</span><span class="sep" aria-hidden="true"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(T('sync.' + sync.msg))}</span></button>
         </div>
       </div>
       <div class="head-r">
         <div class="bal">${pt()} ${S.pts[cfg.who]}${isBoosted(cfg.who) ? ` <span class="boost">x2</span>` : ''}</div>
-        <button class="gear" data-a="openSettings" aria-label="${esc(T('set.title'))}">${svg(ICON.gear, 18)}</button>
+        <button class="gear" data-a="openSettings" aria-label="${esc(T('set.title'))}">${svg(ICON.gear, 19)}</button>
       </div>
     </div>`;
   }
 
   function installBanner() {
     if (cfg.hideInstall || isStandalone) return '';
-    if (inTg && tg && tg.addToHomeScreen) return `<div class="banner"><div class="bt">${T('banner.tg')}</div><button class="ba" data-a="install">${T('banner.tgBtn')}</button><button class="bx" data-a="hideInstall">×</button></div>`;
-    if (!inTg && installEvt) return `<div class="banner"><div class="bt">${T('banner.pwa')}</div><button class="ba" data-a="install">${T('banner.pwaBtn')}</button><button class="bx" data-a="hideInstall">×</button></div>`;
-    if (!inTg && isIOS) return `<div class="banner"><div class="bt">${T('banner.ios')}</div><button class="bx" data-a="hideInstall">×</button></div>`;
+    if (inTg && tg && tg.addToHomeScreen) return `<div class="banner"><div class="bt">${T('banner.tg')}</div><button class="ba" data-a="install">${T('banner.tgBtn')}</button><button class="bx" data-a="hideInstall" aria-label="${esc(T('cancel'))}">${svg(ICON.x, 16)}</button></div>`;
+    if (!inTg && installEvt) return `<div class="banner"><div class="bt">${T('banner.pwa')}</div><button class="ba" data-a="install">${T('banner.pwaBtn')}</button><button class="bx" data-a="hideInstall" aria-label="${esc(T('cancel'))}">${svg(ICON.x, 16)}</button></div>`;
+    if (!inTg && isIOS) return `<div class="banner"><div class="bt">${T('banner.ios')}</div><button class="bx" data-a="hideInstall" aria-label="${esc(T('cancel'))}">${svg(ICON.x, 16)}</button></div>`;
     return '';
   }
 
@@ -736,7 +760,6 @@
 
   function home() {
     const w = cfg.who, ow = other(w), td = localDay();
-    const max = Math.max(S.pts.a, S.pts.b, 1), bar = (v) => Math.round(38 + 64 * v / max);
     const done = S.tasks.filter((t) => t.by && t.kind !== 'penalty').length;
     const openTasks = S.tasks.filter((t) => !t.by && t.kind !== 'penalty').length;
     const st = activeStreak();
@@ -748,44 +771,79 @@
     const b7 = nextLoginDay(w);
     const n = S.note[ow];
     const myAns = S.qod[w], pAns = S.qod[ow];
+    const tkA = getTitleKey('a'), tkB = getTitleKey('b');
     const daysEl = S.meta.startDate && !isNaN(new Date(S.meta.startDate + 'T00:00:00'))
       ? `<div class="sub">${esc(T('home.together', { n: Math.max(0, Math.floor((Date.now() - new Date(S.meta.startDate + 'T00:00:00')) / 86400000)) }))}</div>`
-      : `<button class="sbtn" data-a="openSettings" style="font-size:12px;justify-content:center;width:100%">${T('home.setDate')}</button>`;
+      : `<button class="sbtn" data-a="openSettings">${T('home.setDate')}</button>`;
 
     return `<div class="col">
       ${installBanner()}
-      ${n && n.text && !n.read ? `<div class="notecard">
-        <div class="between"><div class="t17" style="font-size:13.5px">${esc(T('home.noteFrom', { name: pName(ow) }))}</div><span class="logd">${relTime(n.at)}</span></div>
-        <div class="notetxt">${esc(n.text)}</div>
-        <div class="row" style="justify-content:flex-end"><button class="btn sm secb" data-a="openNote">${T('home.reply')}</button><button class="btn sm" data-a="readNote">${T('home.read')}</button></div>
-      </div>` : ''}
+      ${pendCount ? `<button class="banner warn" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.pend', { name: pName(ow), n: pendCount }))}</div>${svg(ICON.chevR, 16)}</button>` : ''}
+      ${assCount ? `<button class="banner" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.assigned', { n: assCount }))}</div>${svg(ICON.chevR, 16)}</button>` : ''}
+      ${eveningRem ? `<div class="banner warn"><div class="bt">${T('home.remStreak')}</div></div>` : ''}
 
-      <div class="bonusbar">
-        <button class="bonusbtn ${chestDone ? 'done' : ''}" data-a="openChest" ${chestDone ? 'disabled' : ''}>${T(chestDone ? 'home.chestDone' : 'home.chest')}</button>
-        <button class="bonusbtn alt ${b7.claimed ? 'done' : ''}" data-a="openBonus7">${b7.claimed ? T('home.bonus7Done') : esc(T('home.bonus7', { n: b7.day }))}</button>
-      </div>
-
-      ${pendCount ? `<button class="banner" style="background:var(--warn-bg);text-align:left" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.pend', { name: pName(ow), n: pendCount }))}</div><b>→</b></button>` : ''}
-      ${assCount ? `<button class="banner" style="text-align:left" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.assigned', { n: assCount }))}</div><b>→</b></button>` : ''}
-      ${eveningRem ? `<div class="banner" style="background:var(--warn-bg)"><div class="bt">${T('home.remStreak')}</div></div>` : ''}
-
-      <div style="text-align:center;padding:2px 0">
-        <h1 style="margin:0 0 2px;font-size:22px">${T('home.title')}</h1>
+      <div class="home-intro">
+        <h1>${T('home.title')}</h1>
         ${daysEl}
         ${nearestDateHtml()}
       </div>
 
-      <div class="card">
-        <div class="between" style="margin-bottom:6px">
-          <div class="t17">${T('home.mood')}</div>
+      ${n && n.text && !n.read ? `<div class="notecard">
+        <div class="between"><div class="t17 ic-inline">${svg(ICON.note, 15)}${esc(stripEm(T('home.noteFrom', { name: pName(ow) })))}</div><span class="logd">${relTime(n.at)}</span></div>
+        <div class="notetxt">${esc(n.text)}</div>
+        <div class="row" style="justify-content:flex-end"><button class="btn sm secb" data-a="openNote">${T('home.reply')}</button><button class="btn sm" data-a="readNote">${T('home.read')}</button></div>
+      </div>` : ''}
+
+      <div class="qcard">
+        <div class="between"><div class="t17">${T('home.qTitle')}</div><span class="sub" style="font-size:12px;font-weight:600">${T('home.qBonus', { g: cur().g })}</span></div>
+        <div class="qtxt">${esc(todayQuestion())}</div>
+        ${myAns ? `<div class="qans"><b>${esc(pName(w))}:</b> ${esc(myAns)}</div>` : ''}
+        ${myAns && pAns ? `<div class="qans"><b>${esc(pName(ow))}:</b> ${esc(pAns)}</div>`
+          : myAns ? `<div class="qans locked">${esc(T('home.qWait', { name: pName(ow) }))}</div>`
+          : pAns ? `<div class="qans locked">${esc(T('home.qLocked', { name: pName(ow) }))}</div>` : ''}
+        ${!myAns ? `<button class="btn sm" data-a="openQod">${T('home.qAnswer')}</button>` : ''}
+      </div>
+
+      <div class="bonusbar">
+        <button class="bonusbtn ${chestDone ? 'done' : 'ready'}" data-a="openChest" ${chestDone ? 'disabled' : ''}>${svg(ICON.gift, 16)}<span>${esc(stripEm(T(chestDone ? 'home.chestDone' : 'home.chest')))}</span></button>
+        <button class="bonusbtn alt ${b7.claimed ? 'done' : 'ready'}" data-a="openBonus7">${svg(ICON.cal, 16)}<span>${esc(stripEm(b7.claimed ? T('home.bonus7Done') : T('home.bonus7', { n: b7.day })))}</span></button>
+      </div>
+
+      <div class="bal-card">
+        <div class="bal-strip">
+          <div class="bal-col">
+            <div class="bal-name"><span class="dot" style="background:#E27EA2"></span>${esc(pName('a'))}</div>
+            <div class="bal-val" style="color:var(--danger)">${S.pts.a} ${pt()}</div>
+            ${tkA ? `<span class="title-bdg">${T(tkA)}</span>` : ''}
+          </div>
+          <div class="bal-div" aria-hidden="true"></div>
+          <div class="bal-col r">
+            <div class="bal-name">${esc(pName('b'))}<span class="dot" style="background:#8C69E6"></span></div>
+            <div class="bal-val" style="color:var(--accent)">${S.pts.b} ${pt()}</div>
+            ${tkB ? `<span class="title-bdg">${T(tkB)}</span>` : ''}
+          </div>
+        </div>
+        <div class="bal-foot">
           <div class="row" style="gap:10px">
-            <button class="sbtn" style="color:var(--danger);font-weight:900" data-a="sendHug">${T('home.hugBtn')}</button>
-            <button class="sbtn" style="color:var(--accent);font-weight:800" data-a="openNote">${T('home.leaveNote')}</button>
+            <span class="streak">${svg(ICON.flame, 15)}${esc(T('days', { n: st }))}${S.streak.best > st ? esc(T('home.max', { n: S.streak.best })) : ''}</span>
+            <span class="sdot ${S.streak.daysA === td ? 'ok' : ''}"><i>${S.streak.daysA === td ? '✓' : ''}</i>${esc(pName('a'))}</span>
+            <span class="sdot ${S.streak.daysB === td ? 'ok' : ''}"><i>${S.streak.daysB === td ? '✓' : ''}</i>${esc(pName('b'))}</span>
+          </div>
+          <div class="sub" style="font-size:12px">${esc(T('home.done', { n: done }))}</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <h3>${T('home.mood')}</h3>
+          <div class="row" style="gap:12px">
+            <button class="sbtn" style="color:var(--danger);font-weight:600" data-a="sendHug">${T('home.hugBtn')}</button>
+            <button class="sbtn" style="color:var(--accent);font-weight:600" data-a="openNote">${T('home.leaveNote')}</button>
           </div>
         </div>
         <div class="moodbox">
           <button class="mooditem" data-a="openMood">
-            <span class="moode">${esc(myMood ? myMood.e : '➕')}</span>
+            <span class="moode">${esc(myMood ? myMood.e : '😊')}</span>
             <div style="min-width:0"><div class="moodn">${esc(T('head.you', { name: pName(w) }))}</div><div class="moodt">${esc(myMood ? myMood.t : T('home.pickMood'))}</div></div>
           </button>
           <div class="mooditem">
@@ -795,87 +853,56 @@
         </div>
       </div>
 
-      <div class="qcard">
-        <div class="between"><div class="t17" style="font-size:13.5px">${T('home.qTitle')}</div><span class="sub" style="font-size:11px;font-weight:800">${T('home.qBonus', { g: cur().g })}</span></div>
-        <div class="qtxt">${esc(todayQuestion())}</div>
-        ${myAns ? `<div class="qans"><b>${esc(pName(w))}:</b> ${esc(myAns)}</div>` : ''}
-        ${myAns && pAns ? `<div class="qans"><b>${esc(pName(ow))}:</b> ${esc(pAns)}</div>`
-          : myAns ? `<div class="qans locked">${esc(T('home.qWait', { name: pName(ow) }))}</div>`
-          : pAns ? `<div class="qans locked">${esc(T('home.qLocked', { name: pName(ow) }))}</div>` : ''}
-        ${!myAns ? `<button class="btn sm" data-a="openQod">${T('home.qAnswer')}</button>` : ''}
-      </div>
-
-      <div class="card">
-        <div class="between" style="margin-bottom:8px">
-          <div class="t17">${T('home.balance')}</div>
-          <span class="streak">🔥 ${esc(T('days', { n: st }))}${S.streak.best > st ? esc(T('home.max', { n: S.streak.best })) : ''}</span>
-        </div>
-        <div style="display:flex;align-items:flex-end;justify-content:center;gap:28px;min-height:112px">
-          ${['a', 'b'].map((k) => {
-            const tk = getTitleKey(k);
-            return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
-              <div style="width:58px;height:${bar(S.pts[k])}px;border-radius:29px;background:${k === 'a' ? 'linear-gradient(180deg,#FFC2D4,#FBE3EB)' : 'linear-gradient(180deg,#D3C2FF,#EEE6FF)'};display:flex;justify-content:center;padding-top:7px;transition:height .3s"><span style="font-weight:900;font-size:14px;color:${k === 'a' ? '#B0315E' : '#5B32C2'}">${S.pts[k]}</span></div>
-              <div style="font-size:12.5px;font-weight:800">${esc(pName(k))}</div>
-              ${tk ? `<span class="title-bdg">${T(tk)}</span>` : ''}
-            </div>`;
-          }).join('')}
-        </div>
-        <div class="between" style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border-soft)">
-          <div class="row" style="gap:10px">
-            <span class="sdot ${S.streak.daysA === td ? 'ok' : ''}"><i>${S.streak.daysA === td ? '✓' : ''}</i>${esc(pName('a'))}</span>
-            <span class="sdot ${S.streak.daysB === td ? 'ok' : ''}"><i>${S.streak.daysB === td ? '✓' : ''}</i>${esc(pName('b'))}</span>
-          </div>
-          <div class="sub" style="font-size:11.5px">${esc(T('home.done', { n: done }))}</div>
-        </div>
-      </div>
-
       <div class="grid3">
-        <button class="tile" data-a="tab" data-v="shop" style="background:#FFF1C9"><b>${S.items.filter((i) => !i.done).length}</b><span>${T('home.toBuy')}</span></button>
-        <button class="tile" data-a="tab" data-v="tasks" style="background:#FFDCE6"><b>${openTasks}</b><span>${T('home.tasks')}</span></button>
-        <button class="tile" data-a="tab" data-v="plans" style="background:#E6DAFF"><b>${S.dreams.length}</b><span>${T('home.dreams')}</span></button>
+        <button class="tile" data-a="tab" data-v="shop" style="background:#FAF0CE"><b>${S.items.filter((i) => !i.done).length}</b><span>${T('home.toBuy')}</span></button>
+        <button class="tile" data-a="tab" data-v="tasks" style="background:#FCE2EA"><b>${openTasks}</b><span>${T('home.tasks')}</span></button>
+        <button class="tile" data-a="tab" data-v="plans" style="background:#E9E0FA"><b>${S.dreams.length}</b><span>${T('home.dreams')}</span></button>
       </div>
 
-      <div class="card">
-        <div class="t17" style="margin-bottom:7px">${T('home.hub')}</div>
+      <div>
+        <div class="sec-head"><h3>${T('home.hub')}</h3></div>
         <div class="hubgrid">
-          <button class="hubbtn" data-a="openGames"><i>🎮</i>${T('hub.games')}</button>
-          <button class="hubbtn" data-a="openWheel"><i>🎡</i>${T('hub.wheel')}</button>
-          <button class="hubbtn" data-a="openJar"><i>🫙</i>${T('hub.jar')}</button>
-          <button class="hubbtn" data-a="openBets"><i>⚔️</i>${T('hub.bets')}</button>
-          <button class="hubbtn" data-a="openMoments"><i>📸</i>${T('hub.moments')}</button>
-          <button class="hubbtn" data-a="openCapsules"><i>⏳</i>${T('hub.capsules')}</button>
+          <button class="hubbtn" data-a="openGames"><span class="hub-ic">${svg(ICON.games, 21)}</span>${T('hub.games')}</button>
+          <button class="hubbtn" data-a="openWheel"><span class="hub-ic">${svg(ICON.wheel, 21)}</span>${T('hub.wheel')}</button>
+          <button class="hubbtn" data-a="openJar"><span class="hub-ic">${svg(ICON.jar, 21)}</span>${T('hub.jar')}</button>
+          <button class="hubbtn" data-a="openBets"><span class="hub-ic">${svg(ICON.bets, 21)}</span>${T('hub.bets')}</button>
+          <button class="hubbtn" data-a="openMoments"><span class="hub-ic">${svg(ICON.moments, 21)}</span>${T('hub.moments')}</button>
+          <button class="hubbtn" data-a="openCapsules"><span class="hub-ic">${svg(ICON.capsules, 21)}</span>${T('hub.capsules')}</button>
         </div>
       </div>
 
-      ${S.log.length ? `<div class="card"><div class="t17" style="margin-bottom:7px">${T('home.recent')}</div><div class="col" style="gap:6px">
-        ${S.log.slice(0, 5).map((l) => `<div class="logrow"><span class="logdot" style="background:${l.who === 'a' ? '#F08AB0' : '#9C7BF0'}"></span><span class="logt">${esc(logText(l))}</span><span class="logd">${relTime(l.at)}</span></div>`).join('')}
+      ${S.log.length ? `<div><div class="sec-head"><h3>${T('home.recent')}</h3></div><div class="list-card">
+        ${S.log.slice(0, 5).map((l) => `<div class="logrow"><span class="logdot" style="background:${l.who === 'a' ? '#E27EA2' : '#8C69E6'}"></span><span class="logt">${esc(logText(l))}</span><span class="logd">${relTime(l.at)}</span></div>`).join('')}
       </div></div>` : ''}
     </div>`;
   }
 
   function shop() {
-    const bg = ['#FFE9A8', '#FFD1DC', '#DCCBFF', '#CDEFE0', '#FFD9B8'], rot = [-2, 1.8, -1, 2, -1.6, 1.3];
+    const bg = ['#FBEAB2', '#FAD6DF', '#E1D2FA', '#D1EFE1', '#FBDCC0'], rot = [-1.6, 1.4, -.9, 1.5, -1.2, 1];
     return `<div class="col">
       <div><h1>${T('shop.title')}</h1><div class="sub">${T('shop.sub')}</div></div>
       <div class="row"><label class="sr" for="ni">${T('shop.what')}</label>
         <input class="inp" id="ni" data-d="item" value="${esc(draft.item)}" placeholder="${esc(T('shop.ph'))}" enterkeyhint="done">
         <button class="plus" data-a="addItem" aria-label="${esc(T('shop.add'))}">+</button></div>
-      <div class="grid2" style="gap:14px;padding:6px 2px">
+      <div class="grid2" style="gap:12px;padding:6px 2px">
         ${S.items.map((it, i) => `<div class="sticker ${it.done ? 'done' : ''}" style="background:${bg[i % 5]};transform:rotate(${rot[i % 6]}deg)">
+          <div class="sacts">
+            <button class="x" data-a="editItem" data-id="${it.id}" aria-label="${esc(T('edit'))}">${svg(ICON.edit, 14)}</button>
+            <button class="x" data-a="delItem" data-id="${it.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 15)}</button>
+          </div>
           <button class="txt" data-a="toggleItem" data-id="${it.id}">${esc(it.text)}</button>
-          <button class="x" style="right:26px;font-size:14px;opacity:.6" data-a="editItem" data-id="${it.id}">✎</button>
-          <button class="x" data-a="delItem" data-id="${it.id}">×</button></div>`).join('')}
+        </div>`).join('')}
       </div>
       ${S.items.some((i) => i.done) ? `<button class="ghost" data-a="clearDone">${T('shop.clear')}</button>` : ''}
-      ${S.items.length ? '' : `<div class="sub" style="text-align:center">${T('shop.empty')}</div>`}
+      ${S.items.length ? '' : `<div class="sub" style="text-align:center;padding:12px 0">${T('shop.empty')}</div>`}
       ${S.shopHist.length ? `<div class="card">
         <div class="between">
-          <button class="sbtn t17" style="color:var(--ink)" data-a="toggleShopHist">${T('shop.hist')} (${S.shopHist.length}) ${ui.showShopHist ? '▴' : '▾'}</button>
+          <button class="sbtn t17" style="color:var(--ink)" data-a="toggleShopHist">${T('shop.hist')} (${S.shopHist.length}) <span style="display:inline-flex;transition:transform .18s;transform:${ui.showShopHist ? 'rotate(180deg)' : 'none'}">${svg(ICON.chev, 15)}</span></button>
           ${ui.showShopHist ? `<button class="sbtn" style="color:var(--danger)" data-a="clearShopHist">${T('shop.histClear')}</button>` : ''}
         </div>
         ${ui.showShopHist ? `<div style="margin-top:8px">${S.shopHist.slice(0, 20).map((h) => `<div class="histrow">
-          <span><b>${esc(h.text)}</b> <span class="sub" style="font-size:11px">· ${fmtTsDay(h.at)}</span></span>
-          <button class="btn sm secb" style="height:28px;padding:0 10px" data-a="readdItem" data-v="${esc(h.text)}">+</button>
+          <span><b>${esc(h.text)}</b> <span class="sub" style="font-size:12px">${fmtTsDay(h.at)}</span></span>
+          <button class="btn sm secb" style="min-height:34px;padding:0 12px" data-a="readdItem" data-v="${esc(h.text)}" aria-label="${esc(T('add'))}">+</button>
         </div>`).join('')}</div>` : ''}
       </div>` : ''}
     </div>`;
@@ -890,39 +917,45 @@
       .filter((t) => ui.taskCat === 'Все' || t.cat === ui.taskCat || (ui.taskCat === 'Штрафы' && t.kind === 'penalty'))
       .slice()
       .sort((a, b) => rank(a) - rank(b));
+    const activeList = list.filter((t) => !t.by);
+    const doneList = list.filter((t) => t.by);
     const hasDone = S.tasks.some((t) => t.by || t.pendingBy);
+    const confirmNote = S.meta.confirmTasks ? T('tasks.withConfirm').replace(/^\s*·\s*/, '') : '';
+    const renderRow = (t) => {
+      const pen = t.kind === 'penalty', pend = !!t.pendingBy && !t.by, canApprove = pend && t.pendingBy !== w;
+      const cc = CAT[t.cat] || CAT['Дом'];
+      const shownRew = (!pen && !t.by && boosted) ? t.reward * 2 : t.reward;
+      const hrsLeft = (t.by && (t.repeat === 'none' || !t.repeat) && t.doneAt) ? Math.max(1, Math.ceil((86400000 - (Date.now() - t.doneAt)) / 3600000)) : 0;
+      const icKey = pen ? 'bolt' : (cc[2] || 'house');
+      return `<div class="task ${t.by ? 'done' : ''} ${pen ? 'pen' : ''} ${pend ? 'pend' : ''}">
+        <div class="cat" style="background:${pen ? '#FCDCE5' : cc[0]};color:${pen ? '#A32346' : cc[1]}">${svg(ICON[icKey] || ICON.house, 18)}</div>
+        <div style="flex:1;min-width:0" data-a="editTask" data-id="${t.id}">
+          <div class="tt">${esc(t.title)}</div>
+          <div class="badges">
+            ${t.by ? `<span class="bdg">${pen ? T('tasks.penalty') : T('tasks.done')}: ${esc(pName(t.by))}</span>` : ''}
+            ${pend ? `<span class="bdg wait">${svg(ICON.clock, 12)}${esc(pName(t.pendingBy))}</span>` : ''}
+            ${t.assignedTo && !t.by ? `<span class="bdg for">${esc(pName(t.assignedTo))}</span>` : ''}
+            ${t.repeat === 'daily' ? `<span class="bdg">${T('tasks.repDay')}</span>` : t.repeat === 'weekly' ? `<span class="bdg">${T('tasks.repWeek')}</span>` : ''}
+            ${hrsLeft ? `<span class="bdg">${T('tasks.delIn', { h: hrsLeft })}</span>` : ''}
+          </div>
+        </div>
+        <div class="rew" style="color:${pen ? 'var(--danger)' : cur().c}">${pen ? '−' : '+'}${shownRew} ${cur().g}</div>
+        ${canApprove ? `<button class="apbtn" data-a="approveTask" data-id="${t.id}">${T('tasks.okBtn')}</button>`
+          : `<button class="chk" data-a="task" data-id="${t.id}" aria-label="${esc(t.title)}">${pend ? svg(ICON.clock, 16) : svg(ICON.check, 17)}</button>`}
+      </div>`;
+    };
     return `<div class="col">
       <div class="between">
         <div>
           <h1>${T('tasks.title')} ${boosted ? `<span class="boost">${T('boost.tag', { h: boostHours(w) })}</span>` : ''}</h1>
-          <div class="sub">${T('tasks.player')} <b style="color:var(--accent)">${esc(pName(w))}</b>${S.meta.confirmTasks ? T('tasks.withConfirm') : ''}</div>
+          ${confirmNote ? `<div class="sub">${esc(confirmNote)}</div>` : ''}
         </div>
         <button class="addpill" data-a="openAddTask">${T('new')}</button>
       </div>
       ${chips(['Все', 'Дом', 'Кухня', 'Забота', 'Штрафы'], ui.taskCat, 'taskCat', 'cat.', 'Штрафы')}
-      <div class="col" style="gap:7px">${list.map((t) => {
-        const pen = t.kind === 'penalty', pend = !!t.pendingBy && !t.by, canApprove = pend && t.pendingBy !== w;
-        const cc = CAT[t.cat] || CAT['Дом'];
-        const shownRew = (!pen && !t.by && boosted) ? t.reward * 2 : t.reward;
-        const hrsLeft = (t.by && (t.repeat === 'none' || !t.repeat) && t.doneAt) ? Math.max(1, Math.ceil((86400000 - (Date.now() - t.doneAt)) / 3600000)) : 0;
-        return `<div class="task ${t.by ? 'done' : ''} ${pen ? 'pen' : ''} ${pend ? 'pend' : ''}">
-          <div class="cat" style="background:${pen ? '#FFD1DC' : cc[0]};color:${pen ? '#B8254B' : cc[1]}">${pen ? '⚡' : (cc[2] || '✨')}</div>
-          <div style="flex:1;min-width:0" data-a="editTask" data-id="${t.id}">
-            <div class="tt">${esc(t.title)}</div>
-            <div class="badges">
-              ${t.by ? `<span class="bdg">${pen ? T('tasks.penalty') : T('tasks.done')} · ${esc(pName(t.by))}</span>` : ''}
-              ${pend ? `<span class="bdg wait">⏳ ${esc(pName(t.pendingBy))}</span>` : ''}
-              ${t.assignedTo && !t.by ? `<span class="bdg for">→ ${esc(pName(t.assignedTo))}</span>` : ''}
-              ${t.repeat === 'daily' ? `<span class="bdg">${T('tasks.repDay')}</span>` : t.repeat === 'weekly' ? `<span class="bdg">${T('tasks.repWeek')}</span>` : ''}
-              ${hrsLeft ? `<span class="bdg">${T('tasks.delIn', { h: hrsLeft })}</span>` : ''}
-            </div>
-          </div>
-          <div class="rew" style="color:${pen ? 'var(--danger)' : cur().c}">${pen ? '−' : '+'}${shownRew} ${cur().g}</div>
-          ${canApprove ? `<button class="apbtn" data-a="approveTask" data-id="${t.id}">${T('tasks.okBtn')}</button>`
-            : `<button class="chk" data-a="task" data-id="${t.id}">${pend ? '⏳' : svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 17)}</button>`}
-        </div>`;
-      }).join('')}</div>
-      ${list.length ? '' : `<div class="sub" style="text-align:center">${T('tasks.empty')}</div>`}
+      ${activeList.length ? `<div class="list-card">${activeList.map(renderRow).join('')}</div>` : ''}
+      ${!activeList.length && !doneList.length ? `<div class="sub" style="text-align:center;padding:12px 0">${T('tasks.empty')}</div>` : ''}
+      ${doneList.length ? `<details class="acc done-acc" data-acc="doneTasks"><summary><span>${T('tasks.done')} (${doneList.length})</span>${svg(ICON.chev, 16, 'chev')}</summary><div class="acc-body">${doneList.map(renderRow).join('')}</div></details>` : ''}
       ${hasDone ? `<button class="ghost" data-a="resetTasks">${T('tasks.reset')}</button>` : ''}
     </div>`;
   }
@@ -937,26 +970,26 @@
     let content = '';
 
     if (tab === 'goals') {
-      content = `<div class="col" style="gap:11px">
+      content = `<div class="col" style="gap:10px">
         ${S.goals.map((g) => {
           const saved = (Number(g.byA) || 0) + (Number(g.byB) || 0), pct = Math.min(100, Math.round(100 * saved / Math.max(1, g.target))), full = saved >= g.target;
           return `<div class="pastel-card" style="background:${g.bg || COLORS[2]}">
             <div class="between" style="align-items:flex-start">
-              <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:17px">${esc(g.title)}</div>
-              <div style="font-size:12px;font-weight:700;opacity:.75;margin-top:2px">${esc(pName('a'))}: ${g.byA || 0} · ${esc(pName('b'))}: ${g.byB || 0}</div></div>
-              <div class="row" style="gap:0"><button class="ibtn" data-a="editGoal" data-id="${g.id}">✎</button><button class="ibtn" data-a="delGoal" data-id="${g.id}">×</button></div>
+              <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:16px">${esc(g.title)}</div>
+              <div style="font-size:12.5px;font-weight:500;opacity:.78;margin-top:2px">${esc(pName('a'))}: ${g.byA || 0}, ${esc(pName('b'))}: ${g.byB || 0}</div></div>
+              <div class="row" style="gap:0"><button class="ibtn" data-a="editGoal" data-id="${g.id}" aria-label="${esc(T('edit'))}">${svg(ICON.edit, 15)}</button><button class="ibtn" data-a="delGoal" data-id="${g.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 16)}</button></div>
             </div>
-            <div class="row" style="margin:10px 0"><div class="track"><div class="fill ${full ? 'ok' : ''}" style="width:${pct}%"></div></div><div style="font-weight:900;font-size:13px;white-space:nowrap">${saved} / ${g.target} ${cur().g}</div></div>
-            ${full ? `<button class="buy" style="width:100%;background:var(--grad-ok)" data-a="claimGoal" data-id="${g.id}">${T('goal.claim')}</button>`
+            <div class="row" style="margin:10px 0"><div class="track"><div class="fill ${full ? 'ok' : ''}" style="width:${pct}%"></div></div><div class="num" style="font-weight:700;font-size:13px;white-space:nowrap">${saved} / ${g.target} ${cur().g}</div></div>
+            ${full ? `<button class="buy ok" style="width:100%" data-a="claimGoal" data-id="${g.id}">${T('goal.claim')}</button>`
               : `<div class="row" style="flex-wrap:wrap">${[10, 25, 50].map((v) => `<button class="addamt" data-a="fundQuick" data-id="${g.id}" data-v="${v}" ${my < v ? 'disabled' : ''}>+${v}</button>`).join('')}<button class="addamt" data-a="openFund" data-id="${g.id}" ${my < 1 ? 'disabled' : ''}>${T('goal.custom')}</button></div>`}
           </div>`;
         }).join('')}
-        ${S.goals.length ? '' : `<div class="sub" style="text-align:center">${T('goal.empty')}</div>`}
+        ${S.goals.length ? '' : `<div class="sub" style="text-align:center;padding:12px 0">${T('goal.empty')}</div>`}
       </div>`;
     } else if (tab === 'hist') {
-      content = `<div class="card">${S.storeHist.length
-        ? S.storeHist.map((h) => `<div class="histrow"><div><b>${esc(h.title)}</b><div class="sub" style="font-size:11px">${esc(h.by)} · ${fmtTsDay(h.at)}</div></div><b style="white-space:nowrap;color:${cur().c}">${h.price > 0 ? h.price + ' ' + cur().g : '🎁'}</b></div>`).join('')
-        : `<div class="sub" style="text-align:center">${T('store.histEmpty')}</div>`}</div>`;
+      content = `<div class="list-card">${S.storeHist.length
+        ? S.storeHist.map((h) => `<div class="histrow"><div><b>${esc(h.title)}</b><div class="sub" style="font-size:12px">${esc(h.by)}, ${fmtTsDay(h.at)}</div></div><b class="num" style="white-space:nowrap;color:${cur().c}">${h.price > 0 ? h.price + ' ' + cur().g : svg(ICON.gift, 16)}</b></div>`).join('')
+        : `<div class="sub" style="text-align:center;padding:16px">${T('store.histEmpty')}</div>`}</div>`;
     } else {
       const isPun = tab === 'punish';
       const list = S.rewards.filter((r) => (r.kind || 'reward') === tab);
@@ -964,27 +997,27 @@
       const rewCount = S.rewards.filter((r) => (r.kind || 'reward') === 'reward').length;
       content = `
         ${!isPun ? `<div class="sbox">
-          <div class="sbox-ic">🎁</div>
-          <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:15px">${T('store.sboxTitle')}</div><div style="font-size:12px;opacity:.78">${T('store.sboxSub')}</div></div>
+          <div class="sbox-ic">${svg(ICON.gift, 21)}</div>
+          <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">${T('store.sboxTitle')}</div><div class="sub" style="font-size:12.5px">${T('store.sboxSub')}</div></div>
           <button class="buy" style="padding:0 14px;flex:none" data-a="openSbox" ${(my < sbp || !rewCount) ? 'disabled' : ''}>${sbp} ${cur().g}</button>
-        </div>` : `<button class="dice" data-a="openWheel">${T('store.wheel')}</button>`}
+        </div>` : `<button class="dice" data-a="openWheel">${svg(ICON.wheel, 18)}${esc(stripEm(T('store.wheel')))}</button>`}
         <div class="grid2">${list.map((r) => {
           const ok = my >= r.price, free = r.price <= 0;
           const label = isPun ? T(free ? 'store.assign' : (ok ? 'store.give' : 'store.few')) : (ok ? T('store.buy') : T('store.need', { n: r.price - my }));
           return `<div class="prize" style="background:${r.bg || COLORS[0]}">
-            <div class="pacts"><button class="ibtn" style="font-size:13px" data-a="editReward" data-id="${r.id}">✎</button><button class="ibtn" data-a="delReward" data-id="${r.id}">×</button></div>
+            <div class="pacts"><button class="ibtn" data-a="editReward" data-id="${r.id}" aria-label="${esc(T('edit'))}">${svg(ICON.edit, 14)}</button><button class="ibtn" data-a="delReward" data-id="${r.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 15)}</button></div>
             <div class="tt">${esc(rTitle(r))}</div>
-            <div class="price" style="color:${isPun ? '#B8254B' : cur().c}">${free ? T('store.dare') : r.price + ' ' + cur().g}</div>
+            <div class="price" style="color:${isPun ? '#A32346' : cur().c}">${free ? T('store.dare') : r.price + ' ' + cur().g}</div>
             <button class="buy ${isPun ? 'd' : ''}" data-a="buy" data-id="${r.id}" ${ok ? '' : 'disabled'}>${esc(label)}</button>
           </div>`;
         }).join('')}</div>
-        ${list.length ? '' : `<div class="sub" style="text-align:center">${T('store.empty')}</div>`}
+        ${list.length ? '' : `<div class="sub" style="text-align:center;padding:12px 0">${T('store.empty')}</div>`}
       `;
     }
 
     return `<div class="col">
       <div class="between">
-        <div><h1>${T('store.title')}</h1><div class="sub">${T('store.bal')} <b style="color:var(--accent)">${my} ${pt()}</b> · ${esc(pName(cfg.who))}</div></div>
+        <div><h1>${T('store.title')}</h1><div class="sub">${T('store.bal')} <b class="num" style="color:var(--accent)">${my} ${pt()}</b></div></div>
         ${tab !== 'hist' ? `<button class="addpill" data-a="${tab === 'goals' ? 'openAddGoal' : 'openAddReward'}">${T('new')}</button>` : ''}
       </div>
       <div class="chips">${[['reward', 'store.rewards'], ['punish', 'store.punish'], ['goals', 'store.goals'], ['hist', 'store.hist']].map(([v, k]) =>
@@ -994,7 +1027,8 @@
         ${activeOwned.map((o) => {
           const wl = o.forWho === '__both__' ? T('both') : (o.forWho || o.by);
           return `<div class="row">
-            <div style="flex:1;font-size:14px;font-weight:700;line-height:1.3">${o.kind === 'punish' ? '⚡ ' : '🎁 '}${esc(o.title)}
+            <span style="color:${o.kind === 'punish' ? 'var(--danger)' : 'var(--accent)'};display:flex;flex:none">${svg(o.kind === 'punish' ? ICON.bolt : ICON.gift, 17)}</span>
+            <div style="flex:1;font-size:14.5px;font-weight:600;line-height:1.3">${esc(o.title)}
               <div class="sub" style="font-size:12px">${esc(o.kind === 'punish' ? T('store.doer', { name: wl }) : T('store.from', { name: o.by }))}</div>
             </div>
             <button class="use" data-a="use" data-id="${o.id}">${T(o.kind === 'punish' ? 'store.doneBtn' : 'store.use')}</button>
@@ -1002,37 +1036,35 @@
         }).join('')}</div></div>` : ''}
       ${usedOwned.length ? `<div class="card">
         <div class="between">
-          <button class="sbtn t17" style="color:var(--ink)" data-a="toggleUsed">${T('store.used')} (${usedOwned.length}) ${ui.showUsed ? '▴' : '▾'}</button>
+          <button class="sbtn t17" style="color:var(--ink)" data-a="toggleUsed">${T('store.used')} (${usedOwned.length}) <span style="display:inline-flex;transition:transform .18s;transform:${ui.showUsed ? 'rotate(180deg)' : 'none'}">${svg(ICON.chev, 15)}</span></button>
           ${ui.showUsed ? `<button class="sbtn" style="color:var(--danger)" data-a="clearUsed">${T('shop.histClear')}</button>` : ''}
         </div>
-        ${ui.showUsed ? `<div class="col" style="gap:6px;margin-top:8px">${usedOwned.slice(0, 15).map((o) =>
-          `<div class="usedrow"><span>✓</span><span style="flex:1"><s>${esc(o.title)}</s></span><span class="sub" style="font-size:11px">${T('store.usedAt', { d: fmtTsDay(o.usedAt || o.at) })}</span></div>`).join('')}</div>` : ''}
+        ${ui.showUsed ? `<div class="col" style="gap:4px;margin-top:8px">${usedOwned.slice(0, 15).map((o) =>
+          `<div class="usedrow">${svg(ICON.check, 14)}<span style="flex:1"><s>${esc(o.title)}</s></span><span class="sub" style="font-size:12px">${T('store.usedAt', { d: fmtTsDay(o.usedAt || o.at) })}</span></div>`).join('')}</div>` : ''}
       </div>` : ''}
     </div>`;
   }
 
   const DT = {
-    'Мечта': ['#8B35D6', 'rgba(230,218,255,.9)', '#B678F0'],
-    'Цель': ['#B04A12', 'rgba(255,227,211,.9)', '#F29A63'],
-    'Желание': ['#B0315E', 'rgba(255,220,230,.9)', '#F07EA3']
+    'Мечта': ['#65249A', '#EFE6FA', '#9A5BD6'],
+    'Цель': ['#963E0E', '#FCEADF', '#E07F45'],
+    'Желание': ['#9E2852', '#FCE5ED', '#DF648E']
   };
   function dreamJarSvg(pct, color, id, isDone) {
     const p = isDone ? 100 : Math.max(0, Math.min(100, pct));
-    const h = Math.round(46 * p / 100);
-    const y = 62 - h;
+    const scale = (p / 100).toFixed(3);
     const cid = 'jc' + String(id).replace(/\W/g, '');
-    const fill = isDone ? '#4CC988' : color;
+    const fill = isDone ? '#2F9B66' : color;
     return `<svg class="djar-svg" viewBox="0 0 60 72" aria-hidden="true">
       <defs><clipPath id="${cid}"><rect x="10" y="16" width="40" height="47" rx="11"/></clipPath></defs>
-      <rect x="17" y="4" width="26" height="8" rx="3.5" fill="#D9A76A" stroke="#fff" stroke-width="1.5"/>
-      <rect x="19" y="11" width="22" height="5" rx="2" fill="rgba(255,255,255,.75)"/>
-      <rect x="9" y="15" width="42" height="49" rx="12" fill="rgba(255,255,255,.68)" stroke="#fff" stroke-width="2"/>
+      <rect x="17" y="4" width="26" height="8" rx="3.5" fill="#C99356" stroke="#fff" stroke-width="1.5"/>
+      <rect x="19" y="11" width="22" height="5" rx="2" fill="rgba(255,255,255,.8)"/>
+      <rect x="9" y="15" width="42" height="49" rx="12" fill="rgba(255,255,255,.78)" stroke="#fff" stroke-width="2"/>
       <g clip-path="url(#${cid})">
-        <rect class="djar-fill" x="9" y="${y}" width="42" height="${h + 2}" fill="${fill}" opacity=".88"/>
-        ${h > 4 ? `<ellipse cx="30" cy="${y}" rx="20" ry="3" fill="#fff" opacity=".32"/>` : ''}
+        <rect class="djar-fill" x="9" y="16" width="42" height="47" fill="${fill}" opacity=".9" style="transform:scaleY(${scale})"/>
       </g>
-      <rect x="14" y="21" width="4" height="22" rx="2" fill="#fff" opacity=".6"/>
-      ${isDone ? '<text x="30" y="44" text-anchor="middle" font-size="16" fill="#fff" font-weight="900">✓</text>' : ''}
+      <rect x="14" y="21" width="3.5" height="22" rx="2" fill="#fff" opacity=".62"/>
+      ${isDone ? '<path d="M23 40l4.5 4.5L37 35" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' : ''}
     </svg>`;
   }
 
@@ -1044,25 +1076,25 @@
       const list = S.dreams.filter((d) => ui.dreamCat === 'Все' || map[ui.dreamCat] === d.type);
       body = `
         ${chips(['Все', 'Цели', 'Мечты', 'Желания'], ui.dreamCat, 'dreamCat', 'dc.')}
-        <div class="col" style="gap:8px">${list.map((d) => {
+        <div class="col" style="gap:9px">${list.map((d) => {
           const dt = DT[d.type] || DT['Желание'];
           const hasT = d.target > 0;
           const pct = hasT ? Math.min(100, Math.round(100 * d.saved / d.target)) : (d.done ? 100 : (d.saved > 0 ? 50 : 0));
           const isDone = d.done || (hasT && d.saved >= d.target);
-          const contrib = (d.byA || d.byB) ? `${esc(pName('a'))}: ${(d.byA || 0).toLocaleString()} · ${esc(pName('b'))}: ${(d.byB || 0).toLocaleString()} ${esc(mc)}` : '';
+          const contrib = (d.byA || d.byB) ? `${esc(pName('a'))}: ${(d.byA || 0).toLocaleString()}, ${esc(pName('b'))}: ${(d.byB || 0).toLocaleString()} ${esc(mc)}` : '';
           return `<div class="djar" style="background:${dt[1]}">
             ${dreamJarSvg(pct, dt[2], d.id, isDone)}
             <div style="flex:1;min-width:0">
               <div class="between" style="align-items:flex-start">
                 <div style="min-width:0"><div class="tag" style="color:${dt[0]}">${esc(tx('dt.', d.type))}</div>
-                  <div class="tt" style="margin-top:1px">${esc(d.title)}</div></div>
-                <button class="ibtn" style="width:24px;height:24px;font-size:13px;flex:none" data-a="editDream" data-id="${d.id}" aria-label="${esc(T('edit'))}">✎</button>
+                  <div class="tt" style="margin-top:2px">${esc(d.title)}</div></div>
+                <button class="ibtn" style="margin:-6px -8px 0 0" data-a="editDream" data-id="${d.id}" aria-label="${esc(T('edit'))}">${svg(ICON.edit, 15)}</button>
               </div>
               <div class="djar-amt">${hasT ? `${d.saved.toLocaleString()} / ${d.target.toLocaleString()} ${esc(mc)}` : (d.saved > 0 ? `${d.saved.toLocaleString()} ${esc(mc)}` : T('dreams.noTarget'))}</div>
               ${contrib ? `<div class="djar-sub">${contrib}</div>` : ''}
-              <div class="row" style="margin-top:7px;gap:6px">
+              <div class="row" style="margin-top:8px;gap:6px">
                 <button class="djar-btn" data-a="openDreamJar" data-id="${d.id}">${T('dreams.put')}</button>
-                ${!hasT ? `<button class="djar-btn ${isDone ? 'ok' : ''}" data-a="toggleDreamDone" data-id="${d.id}">${isDone ? '✓ ' + T('dreams.came') : '✓'}</button>` : (isDone ? `<span class="djar-btn ok" style="display:inline-flex;align-items:center">${T('dreams.came')}</span>` : '')}
+                ${!hasT ? `<button class="djar-btn ${isDone ? 'ok' : ''}" data-a="toggleDreamDone" data-id="${d.id}" aria-label="${esc(T('dreams.came'))}">${svg(ICON.check, 14)}${isDone ? T('dreams.came') : ''}</button>` : (isDone ? `<span class="djar-btn ok">${T('dreams.came')}</span>` : '')}
               </div>
             </div>
           </div>`;
@@ -1070,18 +1102,18 @@
     } else if (tab === 'wish') {
       const list = S.wish.filter((x) => ui.wishFilter === 'all' || x.owner === ui.wishFilter);
       body = `
-        <div class="sub" style="font-size:12px">${T('wish.hint')}</div>
+        <div class="sub">${T('wish.hint')}</div>
         <div class="row" style="gap:6px">${[['all', T('all')], ['a', pName('a')], ['b', pName('b')]].map(([v, l]) => `<button class="mchip ${ui.wishFilter === v ? 'on' : ''}" data-a="wishFilter" data-v="${v}">${esc(l)}</button>`).join('')}</div>
         <div class="col" style="gap:9px">${list.map((x) => {
           const isMine = x.owner === w, href = safeHref(x.url), booked = x.bookedBy === w;
-          return `<div class="card" style="padding:13px;${x.done ? 'opacity:.6' : ''}">
+          return `<div class="card" style="${x.done ? 'opacity:.62' : ''}">
             <div class="between" style="align-items:flex-start">
               <div style="flex:1;min-width:0">
-                <div class="sub" style="font-size:11px;font-weight:800">${esc(pName(x.owner))}${x.price ? ' · ' + esc(x.price) : ''}</div>
+                <div class="sub" style="font-size:12px;font-weight:600">${esc(pName(x.owner))}${x.price ? ', ' + esc(x.price) : ''}</div>
                 <div class="tt" style="${x.done ? 'text-decoration:line-through' : ''};margin-top:2px">${esc(x.title)}</div>
-                ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:800;display:inline-block;margin-top:4px">${T('wish.open')}</a>` : ''}
+                ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:600;display:inline-block;margin-top:4px">${T('wish.open')}</a>` : ''}
               </div>
-              <div class="row" style="gap:0"><button class="ibtn" style="font-size:13px" data-a="editWish" data-id="${x.id}">✎</button><button class="ibtn" data-a="delWish" data-id="${x.id}">×</button></div>
+              <div class="row" style="gap:0;margin:-6px -8px 0 0"><button class="ibtn" data-a="editWish" data-id="${x.id}" aria-label="${esc(T('edit'))}">${svg(ICON.edit, 15)}</button><button class="ibtn" data-a="delWish" data-id="${x.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 16)}</button></div>
             </div>
             <div class="row" style="margin-top:9px;justify-content:flex-end">
               ${!isMine && !x.done ? `<button class="bookbtn ${booked ? 'on' : ''}" data-a="bookWish" data-id="${x.id}">${T(booked ? 'wish.booked' : 'wish.book')}</button>` : ''}
@@ -1089,43 +1121,43 @@
             </div>
           </div>`;
         }).join('')}</div>
-        ${list.length ? '' : `<div class="sub" style="text-align:center">${T('wish.empty')}</div>`}`;
+        ${list.length ? '' : `<div class="sub" style="text-align:center;padding:12px 0">${T('wish.empty')}</div>`}`;
     } else if (tab === 'dates') {
       const sorted = S.dates.map((d) => ({ ...d, diff: daysUntil(d.date, d.repeat) })).sort((a, b) => (a.diff ?? 99999) - (b.diff ?? 99999));
-      body = `<div class="col" style="gap:9px">${sorted.map((d) => {
+      body = `<div class="list-card">${sorted.map((d) => {
         const label = d.diff === 0 ? T('days.today') : d.diff === 1 ? T('days.tomorrow') : d.diff > 1 ? T('days.in', { n: d.diff }) : (d.diff !== null ? T('days.ago', { n: Math.abs(d.diff) }) : '');
-        return `<div class="card" style="padding:13px"><div class="between">
-          <div class="row" style="min-width:0;flex:1"><span style="font-size:26px">${esc(d.icon || '❤️')}</span>
+        return `<div class="histrow">
+          <div class="row" style="min-width:0;flex:1"><span style="font-size:24px;line-height:1">${esc(d.icon || '❤️')}</span>
             <div style="min-width:0"><div class="tt">${esc(d.title)}</div><div class="sub" style="font-size:12px">${fmtDateShort(d.date)}${d.repeat ? T('dates.yearly') : ''}</div></div></div>
-          <div class="row" style="gap:4px"><span class="daysbig">${esc(label)}</span><button class="ibtn" style="font-size:13px" data-a="editDate" data-id="${d.id}">✎</button><button class="ibtn" data-a="delDate" data-id="${d.id}">×</button></div>
-        </div></div>`;
-      }).join('')}${sorted.length ? '' : `<div class="sub" style="text-align:center">${T('dates.empty')}</div>`}</div>`;
+          <div class="row" style="gap:2px"><span class="daysbig">${esc(label)}</span><button class="ibtn" data-a="editDate" data-id="${d.id}" aria-label="${esc(T('edit'))}">${svg(ICON.edit, 15)}</button><button class="ibtn" data-a="delDate" data-id="${d.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 16)}</button></div>
+        </div>`;
+      }).join('')}${sorted.length ? '' : `<div class="sub" style="text-align:center;padding:16px">${T('dates.empty')}</div>`}</div>`;
     } else if (tab === 'movies') {
       const list = S.movies.slice().sort((a, b) => (a.watched ? 2 : a.matched ? 0 : 1) - (b.watched ? 2 : b.matched ? 0 : 1));
       body = `
-        <div class="sub" style="font-size:12px">${T('mov.hint', { n: MOVIE_MATCH_PTS, g: cur().g })}</div>
+        <div class="sub">${T('mov.hint', { n: MOVIE_MATCH_PTS, g: cur().g })}</div>
         <div class="col" style="gap:9px">${list.map((m) => {
           const mv = w === 'b' ? m.vB : m.vA, pv = w === 'b' ? m.vA : m.vB;
           const isMatch = m.vA === 1 && m.vB === 1;
-          return `<div class="card" style="padding:13px;${m.watched ? 'opacity:.6' : ''}">
+          return `<div class="card" style="${m.watched ? 'opacity:.62' : ''}">
             <div class="between">
               <div style="flex:1;min-width:0">
                 <div class="tt" style="${m.watched ? 'text-decoration:line-through' : ''}">${esc(m.title)}</div>
                 <div class="badges">${isMatch ? `<span class="match-pill">${T('mov.match')}</span>` : ''}
                   ${pv === 1 ? `<span class="bdg">${esc(pName(other(w)))}: 👍</span>` : pv === -1 ? `<span class="bdg">${esc(pName(other(w)))}: 👎</span>` : ''}</div>
               </div>
-              <button class="ibtn" data-a="delMovie" data-id="${m.id}">×</button>
+              <button class="ibtn" style="margin:-6px -8px 0 0" data-a="delMovie" data-id="${m.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 16)}</button>
             </div>
             <div class="row" style="margin-top:9px;justify-content:space-between">
               <div class="row">
-                <button class="vote ${mv === 1 ? 'up' : ''}" data-a="voteMovie" data-id="${m.id}" data-v="1">👍</button>
-                <button class="vote ${mv === -1 ? 'dn' : ''}" data-a="voteMovie" data-id="${m.id}" data-v="-1">👎</button>
+                <button class="vote ${mv === 1 ? 'up' : ''}" data-a="voteMovie" data-id="${m.id}" data-v="1" aria-label="+">👍</button>
+                <button class="vote ${mv === -1 ? 'dn' : ''}" data-a="voteMovie" data-id="${m.id}" data-v="-1" aria-label="-">👎</button>
               </div>
               <button class="bookbtn ${m.watched ? 'on' : ''}" data-a="watchMovie" data-id="${m.id}">${T(m.watched ? 'mov.watchedDone' : 'mov.watched')}</button>
             </div>
           </div>`;
         }).join('')}</div>
-        ${list.length ? '' : `<div class="sub" style="text-align:center">${T('mov.empty')}</div>`}`;
+        ${list.length ? '' : `<div class="sub" style="text-align:center;padding:12px 0">${T('mov.empty')}</div>`}`;
     } else {
       const list = S.expenses.filter((e) => e.month === ui.expMonth);
       const sumA = list.filter((e) => e.by === 'a').reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -1134,16 +1166,15 @@
       body = `
         <div class="card">
           <div class="between" style="margin-bottom:6px">
-            <div><div class="sub">${T('exp.total')}</div><div style="font-size:21px;font-weight:900">${tot.toLocaleString()} ${esc(mc)}</div></div>
+            <div><div class="sub">${T('exp.total')}</div><div class="num" style="font-size:22px;font-weight:700">${tot.toLocaleString()} ${esc(mc)}</div></div>
             <input class="inp sm" type="month" style="width:auto" data-ui="expMonth" value="${esc(ui.expMonth)}">
           </div>
-          <div class="sub" style="font-weight:700">${esc(pName('a'))}: ${sumA.toLocaleString()} ${esc(mc)} · ${esc(pName('b'))}: ${sumB.toLocaleString()} ${esc(mc)}</div>
+          <div class="sub">${esc(pName('a'))}: ${sumA.toLocaleString()} ${esc(mc)}, ${esc(pName('b'))}: ${sumB.toLocaleString()} ${esc(mc)}</div>
         </div>
-        <div class="col" style="gap:7px">${list.map((e) => `<div class="card" style="padding:10px 12px"><div class="between">
-          <div style="min-width:0;flex:1"><div class="tt">${esc(e.title)}</div><div class="sub">${esc(pName(e.by))} · ${T('exp.' + (e.cat || 'c5'))} · ${fmtTsDay(e.at)}</div></div>
-          <div class="row"><b>${Number(e.amount).toLocaleString()} ${esc(mc)}</b><button class="ibtn" data-a="delExp" data-id="${e.id}">×</button></div>
-        </div></div>`).join('')}</div>
-        ${list.length ? '' : `<div class="sub" style="text-align:center">${T('exp.empty')}</div>`}`;
+        <div class="list-card">${list.map((e) => `<div class="histrow">
+          <div style="min-width:0;flex:1"><div class="tt">${esc(e.title)}</div><div class="sub" style="font-size:12px">${esc(pName(e.by))}, ${T('exp.' + (e.cat || 'c5'))}, ${fmtTsDay(e.at)}</div></div>
+          <div class="row" style="gap:4px"><b class="num" style="white-space:nowrap">${Number(e.amount).toLocaleString()} ${esc(mc)}</b><button class="ibtn" data-a="delExp" data-id="${e.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 16)}</button></div>
+        </div>`).join('')}${list.length ? '' : `<div class="sub" style="text-align:center;padding:16px">${T('exp.empty')}</div>`}</div>`;
     }
 
     const addAct = tab === 'dreams' ? 'openAddDream' : tab === 'wish' ? 'openAddWish' : tab === 'dates' ? 'openAddDate' : tab === 'movies' ? 'openAddMovie' : 'openAddExp';
@@ -1237,36 +1268,41 @@
       </div>`;
     }
     return `
-      <div class="between"><h2>${T('games.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      <div class="between"><h2>${T('games.title')}</h2><button class="ibtn" data-a="closeModal" aria-label="${esc(T('cancel'))}">${svg(ICON.x, 18)}</button></div>
       <div class="seg s3" style="margin-top:10px">
         ${['bottle', 'rps', 'ttt'].map((k) => `<button class="${gt === k ? 'on' : ''}" data-a="gameTab" data-v="${k}">${T('games.' + k)}</button>`).join('')}
       </div>${inner}`;
   }
 
   // ---------- модалки ----------
+  let lastModalType = '';
   function renderModal() {
     const host = document.getElementById('modal');
-    if (!modal) { host.innerHTML = ''; return; }
+    if (!modal) { host.innerHTML = ''; lastModalType = ''; return; }
+    const sameModal = modal.type === lastModalType;
+    const openAcc = sameModal ? new Set([...host.querySelectorAll('details[data-acc][open]')].map((d) => d.dataset.acc)) : new Set();
+    const prevScroll = sameModal && host.querySelector('.sheet') ? host.querySelector('.sheet').scrollTop : 0;
+    const closeBtn = `<button class="ibtn" data-a="closeModal" aria-label="${esc(T('cancel'))}">${svg(ICON.x, 18)}</button>`;
     let body = '';
 
     if (modal.type === 'confirm') {
-      body = `<div class="between"><h2>${esc(modal.title)}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${esc(modal.title)}</h2>${closeBtn}</div>
         <div class="sub" style="margin:12px 0 16px;font-size:15px">${esc(modal.text)}</div>
         <div class="row"><button class="btn secb" style="flex:1" data-a="closeModal">${T('cancel')}</button><button class="btn d" style="flex:1" data-a="doConfirm">${esc(modal.btnLabel)}</button></div>`;
     } else if (modal.type === 'mood') {
-      body = `<div class="between"><h2>${T('mood.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('mood.title')}</h2>${closeBtn}</div>
         <div class="sec"><div class="grid2">${moodsList().map(([e, t]) => `<button class="mooditem" data-a="pickMood" data-v="${esc(e)}|${esc(t)}"><span class="moode">${e}</span><span class="moodt">${esc(t)}</span></button>`).join('')}</div>
           <label class="lbl" style="margin-top:4px">${T('mood.custom')}<input class="inp sm" data-f="moodText" value="${esc(form.moodText)}" placeholder="${esc(T('mood.ph'))}"></label>
           <button class="btn sm" data-a="saveCustomMood">${T('mood.set')}</button></div>`;
     } else if (modal.type === 'note') {
-      body = `<div class="between"><h2>${esc(T('note.title', { name: pName(other(cfg.who)) }))}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${esc(T('note.title', { name: pName(other(cfg.who)) }))}</h2>${closeBtn}</div>
         <div class="sec"><textarea class="inp sm" data-f="noteText" placeholder="${esc(T('note.ph'))}">${esc(form.noteText)}</textarea><button class="btn" data-a="sendNote">${T('note.send')}</button></div>`;
     } else if (modal.type === 'qod') {
-      body = `<div class="between"><h2>${T('q.modal')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('q.modal')}</h2>${closeBtn}</div>
         <div class="sec"><div class="qtxt">${esc(todayQuestion())}</div><textarea class="inp sm" data-f="qText" placeholder="${esc(T('q.ph'))}">${esc(form.qText)}</textarea><button class="btn" data-a="saveQod">${T('save')}</button></div>`;
     } else if (modal.type === 'bonus7') {
       const b7 = nextLoginDay(cfg.who);
-      body = `<div class="between"><h2>${T('b7.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('b7.title')}</h2>${closeBtn}</div>
         <div class="sub" style="margin:4px 0 10px">${T('b7.sub')}</div>
         <div class="days7">${BONUS7.map((x) => {
           const got = b7.claimed ? x.d <= b7.day : x.d < b7.day;
@@ -1279,54 +1315,54 @@
       body = gamesModalBody();
     } else if (modal.type === 'wheel') {
       const items = getWheelItems(wheelState.mode);
-      body = `<div class="between"><h2>${T('wheel.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('wheel.title')}</h2>${closeBtn}</div>
         <div class="chips" style="margin-top:10px">${['punish', 'food', 'movie', 'custom'].map((m) => `<button class="chip ${wheelState.mode === m ? 'on' : ''}" data-a="wheelMode" data-v="${m}">${T('wheel.' + m)}</button>`).join('')}</div>
         ${wheelState.editing ? `<div class="sec"><label class="lbl">${T('wheel.lines')}<textarea class="inp sm" style="height:150px" data-f="wheelLines">${esc(form.wheelLines)}</textarea></label>
           <div class="row"><button class="btn secb" style="flex:1" data-a="wheelEditToggle">${T('cancel')}</button><button class="btn" style="flex:1" data-a="saveWheel">${T('save')}</button></div></div>`
-        : `<div class="wheel-wrap"><div class="wheel-ptr"></div>${wheelSvg(items)}<div class="wheel-hub">✨</div></div>
-          <div id="wres" style="text-align:center;min-height:28px;font-weight:900;font-size:18px;margin-bottom:10px">${wheelState.winner ? '🎉 ' + esc(wheelState.winner) : ''}</div>
+        : `<div class="wheel-wrap"><div class="wheel-ptr"></div>${wheelSvg(items)}<div class="wheel-hub">${svg(ICON.spark, 18)}</div></div>
+          <div id="wres" style="text-align:center;min-height:28px;font-weight:700;font-size:18px;margin-bottom:10px">${wheelState.winner ? '🎉 ' + esc(wheelState.winner) : ''}</div>
           <div class="col" style="gap:8px">
             <button class="btn ${wheelState.mode === 'punish' ? 'd' : ''}" data-a="spinWheel" ${wheelState.spinning ? 'disabled' : ''}>${T(wheelState.spinning ? 'wheel.spinning' : 'wheel.spin')}</button>
             ${wheelState.winner && wheelState.mode === 'punish' ? `<div class="row"><button class="btn sm d" style="flex:1" data-a="assignWheel" data-v="${cfg.who}">${T('wheel.me')}</button><button class="btn sm" style="flex:1" data-a="assignWheel" data-v="${other(cfg.who)}">${esc(pName(other(cfg.who)))}</button></div>` : ''}
             <button class="btn sm secb" data-a="wheelEditToggle">${T('wheel.edit')}</button>
           </div>`}`;
     } else if (modal.type === 'jar') {
-      body = `<div class="between"><h2>${T('jar.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
-        <div class="jar-box"><div id="jarIc" class="jar-ic">🫙</div>
-          <div style="font-weight:900;font-size:18px;min-height:26px;margin:8px 0">${jarPick ? '✨ ' + esc(jarPick) : ''}</div>
+      body = `<div class="between"><h2>${T('jar.title')}</h2>${closeBtn}</div>
+        <div class="jar-box"><div id="jarIc" class="jar-ic">${svg(ICON.jar, 42)}</div>
+          <div style="font-weight:700;font-size:18px;min-height:26px;margin:10px 0">${jarPick ? esc(jarPick) : ''}</div>
           <button class="btn" data-a="pullJar" ${S.jar.length ? '' : 'disabled'}>${T('jar.pull')}</button></div>
-        <div class="row" style="margin-bottom:10px"><input class="inp sm" data-d="jar" value="${esc(draft.jar)}" placeholder="${esc(T('jar.ph'))}"><button class="plus" style="width:40px;height:40px;font-size:22px" data-a="addJar">+</button></div>
-        <div class="col" style="gap:6px">${S.jar.map((j) => `<div class="histrow"><span>${esc(j.text)}</span><button class="ibtn" data-a="delJar" data-id="${j.id}">×</button></div>`).join('')}${S.jar.length ? '' : `<div class="sub" style="text-align:center">${T('jar.empty')}</div>`}</div>`;
+        <div class="row" style="margin-bottom:10px"><input class="inp sm" data-d="jar" value="${esc(draft.jar)}" placeholder="${esc(T('jar.ph'))}"><button class="plus" style="width:42px;height:42px;font-size:22px" data-a="addJar" aria-label="${esc(T('add'))}">+</button></div>
+        <div class="col" style="gap:0">${S.jar.map((j) => `<div class="histrow"><span>${esc(j.text)}</span><button class="ibtn" data-a="delJar" data-id="${j.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 16)}</button></div>`).join('')}${S.jar.length ? '' : `<div class="sub" style="text-align:center;padding:10px 0">${T('jar.empty')}</div>`}</div>`;
     } else if (modal.type === 'bets') {
-      body = `<div class="between"><h2>${T('bets.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('bets.title')}</h2>${closeBtn}</div>
         <div class="sec">
           <input class="inp sm" data-f="betTitle" value="${esc(form.betTitle)}" placeholder="${esc(T('bets.ph'))}">
           <div class="row"><input class="inp sm" type="number" min="1" data-f="betStake" value="${esc(form.betStake)}" placeholder="${esc(T('bets.stake'))}"><button class="btn sm" style="flex:none" data-a="addBet">${T('add')}</button></div>
         </div>
-        <div class="col" style="gap:8px">${S.bets.map((b) => `<div class="card" style="padding:12px">
-          <div class="between"><div class="tt">${esc(b.title)}</div><b style="color:${cur().c}">${b.stake} ${cur().g}</b></div>
-          ${b.winner ? `<div class="sub" style="margin-top:6px;font-weight:800">${b.winner === 'draw' ? T('bets.drawRes') : esc(T('bets.winner', { name: pName(b.winner) }))}</div>`
+        <div class="col" style="gap:8px">${S.bets.map((b) => `<div class="card">
+          <div class="between"><div class="tt">${esc(b.title)}</div><b class="num" style="color:${cur().c}">${b.stake} ${cur().g}</b></div>
+          ${b.winner ? `<div class="sub" style="margin-top:6px;font-weight:600">${b.winner === 'draw' ? T('bets.drawRes') : esc(T('bets.winner', { name: pName(b.winner) }))}</div>`
             : `<div class="row" style="margin-top:8px;flex-wrap:wrap">
                 <button class="btn sm" style="flex:1" data-a="winBet" data-id="${b.id}" data-v="a">${esc(pName('a'))}</button>
                 <button class="btn sm" style="flex:1" data-a="winBet" data-id="${b.id}" data-v="b">${esc(pName('b'))}</button>
                 <button class="btn sm secb" data-a="winBet" data-id="${b.id}" data-v="draw">${T('bets.draw')}</button>
                </div>`}
-        </div>`).join('')}${S.bets.length ? '' : `<div class="sub" style="text-align:center">${T('bets.empty')}</div>`}</div>`;
+        </div>`).join('')}${S.bets.length ? '' : `<div class="sub" style="text-align:center;padding:10px 0">${T('bets.empty')}</div>`}</div>`;
     } else if (modal.type === 'moments') {
-      body = `<div class="between"><h2>${T('mom.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('mom.title')}</h2>${closeBtn}</div>
         <div class="sec">
           <textarea class="inp sm" data-f="momText" placeholder="${esc(T('mom.ph'))}">${esc(form.momText)}</textarea>
           ${form.momImg ? `<img src="${form.momImg}" class="mom-img" style="max-height:140px;margin:0">` : ''}
-          <div class="row"><button class="btn sm secb" data-a="pickMomPhoto">📷 ${T('mom.photo')}</button><button class="btn sm" style="flex:1" data-a="addMoment">${T('add')}</button></div>
+          <div class="row"><button class="btn sm secb" data-a="pickMomPhoto">${svg(ICON.moments, 16)}${T('mom.photo')}</button><button class="btn sm" style="flex:1" data-a="addMoment">${T('add')}</button></div>
         </div>
-        <div class="col" style="gap:10px">${S.moments.map((m) => `<div class="card" style="padding:13px">
-          <div class="between"><span class="sub" style="font-size:12px;font-weight:800">${esc(pName(m.by))} · ${fmtTsDay(m.at)}</span><button class="ibtn" data-a="delMoment" data-id="${m.id}">×</button></div>
-          <div style="margin-top:4px;font-weight:700;white-space:pre-wrap">${esc(m.text)}</div>
+        <div class="col" style="gap:10px">${S.moments.map((m) => `<div class="card">
+          <div class="between"><span class="sub" style="font-size:12px;font-weight:600">${esc(pName(m.by))}, ${fmtTsDay(m.at)}</span><button class="ibtn" style="margin:-6px -8px 0 0" data-a="delMoment" data-id="${m.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 16)}</button></div>
+          <div style="margin-top:4px;font-weight:500;white-space:pre-wrap">${esc(m.text)}</div>
           ${isImgData(m.img) ? `<img src="${m.img}" class="mom-img" loading="lazy">` : ''}
-        </div>`).join('')}${S.moments.length ? '' : `<div class="sub" style="text-align:center">${T('mom.empty')}</div>`}</div>`;
+        </div>`).join('')}${S.moments.length ? '' : `<div class="sub" style="text-align:center;padding:10px 0">${T('mom.empty')}</div>`}</div>`;
     } else if (modal.type === 'capsules') {
       const td = localDay();
-      body = `<div class="between"><h2>${T('cap.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('cap.title')}</h2>${closeBtn}</div>
         <div class="sec">
           <label class="lbl">${T('cap.unlock')}<input class="inp sm" type="date" data-f="capDate" value="${esc(form.capDate)}"></label>
           <textarea class="inp sm" data-f="capText" placeholder="${esc(T('cap.ph'))}">${esc(form.capText)}</textarea>
@@ -1335,72 +1371,82 @@
         <div class="col" style="gap:9px">${S.capsules.map((c) => {
           const ready = td >= c.unlockDate;
           return `<div class="notecard">
-            <div class="between"><span class="sub" style="font-size:12px;font-weight:800">${esc(pName(c.by))}</span><button class="ibtn" data-a="delCapsule" data-id="${c.id}">×</button></div>
+            <div class="between"><span class="sub" style="font-size:12px;font-weight:600">${esc(pName(c.by))}</span><button class="ibtn" style="margin:-6px -8px 0 0" data-a="delCapsule" data-id="${c.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 16)}</button></div>
             ${c.opened ? `<div class="notetxt">${esc(c.text)}</div>`
               : ready ? `<button class="btn sm" data-a="openCapsule" data-id="${c.id}">${T('cap.open')}</button>`
-              : `<div class="sub" style="font-weight:800">${esc(T('cap.locked', { d: fmtDateShort(c.unlockDate) }))}</div>`}
+              : `<div class="sub" style="font-weight:600">${esc(T('cap.locked', { d: fmtDateShort(c.unlockDate) }))}</div>`}
           </div>`;
-        }).join('')}${S.capsules.length ? '' : `<div class="sub" style="text-align:center">${T('cap.empty')}</div>`}</div>`;
+        }).join('')}${S.capsules.length ? '' : `<div class="sub" style="text-align:center;padding:10px 0">${T('cap.empty')}</div>`}</div>`;
     } else if (modal.type === 'settings') {
       const sp = sample();
-      const installBlock = isStandalone ? `<div class="sub" style="color:var(--ok);font-weight:700">${T('set.installed')}</div>`
-        : inTg ? `<div class="row" style="flex-wrap:wrap">${tg && tg.addToHomeScreen ? `<button class="btn sm" data-a="install">${T('set.shortcut')}</button>` : ''}${tg && tg.requestFullscreen ? `<button class="btn sm secb" data-a="fullscreen">${T('set.fullscreen')}</button>` : ''}</div><div class="sub" style="font-size:12px">${T('set.tgHint')}</div>`
+      const installBlock = isStandalone ? `<div class="sub" style="color:var(--ok);font-weight:600">${T('set.installed')}</div>`
+        : inTg ? `<div class="row" style="flex-wrap:wrap">${tg && tg.addToHomeScreen ? `<button class="btn sm" data-a="install">${T('set.shortcut')}</button>` : ''}${tg && tg.requestFullscreen ? `<button class="btn sm secb" data-a="fullscreen">${T('set.fullscreen')}</button>` : ''}</div><div class="sub">${T('set.tgHint')}</div>`
         : installEvt ? `<button class="btn sm" data-a="install">${T('set.installApp')}</button>`
-        : `<div class="sub" style="font-size:13px">${T(isIOS ? 'set.iosHint' : 'set.otherHint')}</div>`;
+        : `<div class="sub">${T(isIOS ? 'set.iosHint' : 'set.otherHint')}</div>`;
       const avPicker = (w) => {
         const val = form[w === 'b' ? 'avB' : 'avA'];
         return `<div class="col" style="gap:6px"><div class="row"><div class="av sm" style="background:${avBg(w)}">${avHtml(w, val)}</div>
           <input class="inp sm" data-f="name${w.toUpperCase()}" value="${esc(form['name' + w.toUpperCase()])}" placeholder="${esc(sp.names[w === 'b' ? 1 : 0])}">
           <button class="btn sm secb" style="flex:none" data-a="pickPhoto" data-v="${w}">${T('set.photo')}</button></div>
-          <div class="chips" style="gap:5px">${AV_EMOJIS.map((em) => `<button class="embtn ${val === em ? 'on' : ''}" data-a="fAv" data-v="${w}|${esc(em)}">${em || T('letter')}</button>`).join('')}</div></div>`;
+          <div class="chips" style="gap:5px;margin-right:-14px;padding-right:24px">${AV_EMOJIS.map((em) => `<button class="embtn ${val === em ? 'on' : ''}" data-a="fAv" data-v="${w}|${esc(em)}">${em || T('letter')}</button>`).join('')}</div></div>`;
       };
+      const chev = svg(ICON.chev, 16, 'chev');
       body = `
-        <div class="between"><h2>${T('set.title')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
-        <div class="sec"><div class="sec-t">${T('set.lang')}</div>
-          <div class="seg s3">${PACK.LANGS.map(([k, n]) => `<button class="${lang === k ? 'on' : ''}" data-a="setLang" data-v="${k}">${n}</button>`).join('')}</div></div>
-        <div class="sec"><div class="sec-t">${T('set.theme')}</div>
-          <div class="grid5">${Object.entries(THEMES).map(([k, t]) => `<button class="thbtn ${form.theme === k ? 'on' : ''}" data-a="fTheme" data-v="${k}"><span class="thdot" style="background:${t.dot}"></span>${T('th.' + k)}</button>`).join('')}</div>
-          <div class="lbl" style="margin-top:4px">${T('set.style')}
-            <div class="grid4" style="margin-top:4px">${Object.keys(P).map((k) => `<button class="sty ${form.style === k ? 'on' : ''}" data-a="fStyle" data-v="${k}"><i style="color:${P[k].c}">${P[k].g}</i><span>${T('sty.' + k)}</span></button>`).join('')}</div>
-          </div>
-          <label class="chkrow" style="margin-top:4px"><span>${T('set.sound')}</span><input type="checkbox" data-fc="sound" ${form.sound ? 'checked' : ''}></label>
-        </div>
-        <div class="sec"><div class="sec-t">${T('set.pin')}</div>
-          ${cfg.pinHash ? `<div class="between"><span class="sub" style="font-weight:800">${T('set.pinOn')}</span><button class="btn sm secb" style="color:var(--danger)" data-a="removePin">${T('set.pinOff')}</button></div>`
-            : `<button class="btn sm secb" data-a="startSetPin">${T('set.pinSet')}</button>`}
-        </div>
-        <div class="sec"><div class="sec-t">${T('set.couple')}</div>${avPicker('a')}${avPicker('b')}
-          <label class="lbl">${T('set.since')}<input class="inp sm" type="date" data-f="startDate" value="${esc(form.startDate)}"></label>
-          <div class="lbl">${T('set.iam')}<div class="seg" style="margin-top:4px"><button class="${form.who === 'a' ? 'on' : ''}" data-a="fWho" data-v="a">${esc(form.nameA || T('set.name1'))}</button><button class="${form.who === 'b' ? 'on' : ''}" data-a="fWho" data-v="b">${esc(form.nameB || T('set.name2'))}</button></div></div>
-          <label class="chkrow"><span>${T('set.confirm')}</span><input type="checkbox" data-fc="confirmTasks" ${form.confirmTasks ? 'checked' : ''}></label>
-        </div>
-        <div class="sec"><div class="sec-t">${T('set.econ')}</div>
+        <div class="between" style="margin-bottom:4px"><h2>${T('set.title')}</h2>${closeBtn}</div>
+        <div class="sec">
+          <div class="lbl">${T('set.iam')}<div class="seg" style="margin-top:2px"><button class="${form.who === 'a' ? 'on' : ''}" data-a="fWho" data-v="a">${esc(form.nameA || T('set.name1'))}</button><button class="${form.who === 'b' ? 'on' : ''}" data-a="fWho" data-v="b">${esc(form.nameB || T('set.name2'))}</button></div></div>
+          <div class="lbl">${T('set.theme')}<div class="grid5" style="margin-top:2px">${Object.entries(THEMES).map(([k, t]) => `<button class="thbtn ${form.theme === k ? 'on' : ''}" data-a="fTheme" data-v="${k}"><span class="thdot" style="background:${t.dot}"></span>${T('th.' + k)}</button>`).join('')}</div></div>
+          <div class="lbl">${T('set.lang')}<div class="seg s3" style="margin-top:2px">${PACK.LANGS.map(([k, n]) => `<button class="${lang === k ? 'on' : ''}" data-a="setLang" data-v="${k}">${n}</button>`).join('')}</div></div>
+          <div class="lbl">${T('set.style')}<div class="grid4" style="margin-top:2px">${Object.keys(P).map((k) => `<button class="sty ${form.style === k ? 'on' : ''}" data-a="fStyle" data-v="${k}"><i style="color:${P[k].c}">${P[k].g}</i><span>${T('sty.' + k)}</span></button>`).join('')}</div></div>
           <div class="lbl">${T('set.currency')}
-            <div class="row" style="margin-top:4px">${CURRENCIES.map((c) => `<button class="embtn ${((form.currency || T('cur.def')) === c) ? 'on' : ''}" style="font-size:14px;font-weight:900" data-a="fCur" data-v="${c}">${c}</button>`).join('')}
+            <div class="row" style="margin-top:2px">${CURRENCIES.map((c) => `<button class="embtn ${((form.currency || T('cur.def')) === c) ? 'on' : ''}" style="font-size:14px;font-weight:700" data-a="fCur" data-v="${c}">${c}</button>`).join('')}
               <input class="inp sm" style="width:62px;flex:none;text-align:center" data-f="currency" value="${esc(form.currency)}" placeholder="${esc(T('cur.def'))}" maxlength="5">
             </div>
           </div>
-          <label class="lbl">${T('set.sboxPrice')}<input class="inp sm" type="number" min="10" max="5000" data-f="sboxPrice" value="${esc(form.sboxPrice)}"></label>
-          <div class="sub" style="font-size:11px">${T('set.rebalSub')}</div>
-          <button class="btn sm secb" data-a="rebalance">${T('set.rebal')}</button>
+          <label class="chkrow" style="padding-top:4px;border-top:1px solid var(--border-soft)"><span>${T('set.sound')}</span><input type="checkbox" data-fc="sound" ${form.sound ? 'checked' : ''}></label>
+          <div class="between" style="min-height:38px">
+            <span style="font-size:14px;font-weight:500">${T('set.pin')}</span>
+            ${cfg.pinHash ? `<button class="btn sm secb" style="color:var(--danger)" data-a="removePin">${T('set.pinOff')}</button>`
+              : `<button class="btn sm secb" data-a="startSetPin">${T('set.pinSet')}</button>`}
+          </div>
         </div>
-        <div class="sec"><div class="between"><div class="sec-t">${T('set.sync')}</div><span class="pillst"><span class="dot ${sync.state}"></span>${esc(T('sync.' + sync.msg))}</span></div>
+
+        <details class="acc" data-acc="couple"><summary><span>${T('set.couple')}</span>${chev}</summary><div class="acc-body">
+          ${avPicker('a')}${avPicker('b')}
+          <label class="lbl">${T('set.since')}<input class="inp sm" type="date" data-f="startDate" value="${esc(form.startDate)}"></label>
+          <label class="chkrow"><span>${T('set.confirm')}</span><input type="checkbox" data-fc="confirmTasks" ${form.confirmTasks ? 'checked' : ''}></label>
+        </div></details>
+
+        <details class="acc" data-acc="sync"><summary><span class="ic-inline">${T('set.sync')}</span><span class="row" style="gap:6px"><span class="pillst"><span class="dot ${sync.state}"></span>${esc(T('sync.' + sync.msg))}</span>${chev}</span></summary><div class="acc-body">
           <label class="lbl">${T('set.url')}<input class="inp sm" data-f="url" value="${esc(form.url)}" placeholder="https://...-default-rtdb.europe-west1.firebasedatabase.app" inputmode="url"></label>
           <label class="lbl">${T('set.room')}<div class="row"><input class="inp sm" data-f="room" value="${esc(form.room)}" placeholder="duozy-7k3m9x"><button class="btn sm secb" data-a="genRoom" style="flex:none">${T('set.newRoom')}</button></div></label>
           <div class="row" style="flex-wrap:wrap">${hasSync() ? `<button class="btn sm secb" data-a="copyInvite">${T('set.invite')}</button><button class="btn sm secb" data-a="syncNow">${T('set.refresh')}</button><button class="btn sm secb" data-a="copyConfig">${T('set.config')}</button><button class="btn sm secb" style="color:var(--danger)" data-a="dropSync">${T('set.disconnect')}</button>` : ''}</div>
-        </div>
-        <div class="sec"><div class="sec-t">${T('set.notify')}</div><div class="sub" style="font-size:11px">${T('set.notifySub')}</div>
+        </div></details>
+
+        <details class="acc" data-acc="notify"><summary><span>${T('set.notify')}</span>${chev}</summary><div class="acc-body">
+          <div class="sub">${T('set.notifySub')}</div>
           <label class="lbl">${T('set.workerUrl')}<input class="inp sm" data-f="notifyUrl" value="${esc(form.notifyUrl)}" placeholder="https://duozy-notify....workers.dev" inputmode="url"></label>
           <label class="lbl">${T('set.secret')}<input class="inp sm" data-f="notifySecret" value="${esc(form.notifySecret)}" placeholder="${esc(T('set.secretPh'))}"></label>
           <div class="grid2"><label class="lbl">Chat ID (${esc(form.nameA || '1')})<input class="inp sm" data-f="chatA" value="${esc(form.chatA)}" placeholder="${esc(T('set.chatAuto'))}" inputmode="numeric"></label><label class="lbl">Chat ID (${esc(form.nameB || '2')})<input class="inp sm" data-f="chatB" value="${esc(form.chatB)}" placeholder="${esc(T('set.chatAuto'))}" inputmode="numeric"></label></div>
           <div class="row" style="flex-wrap:wrap">${form.notifyUrl ? `<button class="btn sm secb" data-a="testNotify">${T('set.test')}</button>` : ''}${'Notification' in window ? `<button class="btn sm secb" data-a="reqNotif">${T('set.browserNotif')}</button>` : ''}</div>
-        </div>
-        <div class="sec"><div class="sec-t">${T('set.install')}</div>${installBlock}</div>
-        <div class="sec"><div class="sec-t">${T('set.backup')}</div><div class="row"><button class="btn sm secb" style="flex:1" data-a="exportData">${T('set.export')}</button><button class="btn sm secb" style="flex:1" data-a="importData">${T('set.import')}</button></div></div>
-        <button class="btn" style="width:100%" data-a="saveSettings">${T('save')}</button>`;
+        </div></details>
+
+        <details class="acc" data-acc="econ"><summary><span>${T('set.econ')}</span>${chev}</summary><div class="acc-body">
+          <label class="lbl">${T('set.sboxPrice')}<input class="inp sm" type="number" min="10" max="5000" data-f="sboxPrice" value="${esc(form.sboxPrice)}"></label>
+          <div class="sub">${T('set.rebalSub')}</div>
+          <button class="btn sm secb" data-a="rebalance">${T('set.rebal')}</button>
+        </div></details>
+
+        <details class="acc" data-acc="install"><summary><span>${T('set.install')}</span>${chev}</summary><div class="acc-body">${installBlock}</div></details>
+
+        <details class="acc" data-acc="backup"><summary><span>${T('set.backup')}</span>${chev}</summary><div class="acc-body">
+          <div class="row"><button class="btn sm secb" style="flex:1" data-a="exportData">${T('set.export')}</button><button class="btn sm secb" style="flex:1" data-a="importData">${T('set.import')}</button></div>
+        </div></details>
+
+        <button class="btn" style="width:100%;margin-top:12px" data-a="saveSettings">${T('save')}</button>`;
     } else if (modal.type === 'addTask') {
       const pen = form.kind === 'penalty';
-      body = `<div class="between"><h2>${modal.editId ? T('editTitle') : T(pen ? 'addTask.newPen' : 'addTask.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${modal.editId ? T('editTitle') : T(pen ? 'addTask.newPen' : 'addTask.new')}</h2>${closeBtn}</div>
         <div class="sec"><div class="seg"><button class="${!pen ? 'on' : ''}" data-a="fTaskKind" data-v="task">${T('addTask.kTask')}</button><button class="${pen ? 'on d' : ''}" data-a="fTaskKind" data-v="penalty">${T('addTask.kPen')}</button></div>
           <label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T(pen ? 'addTask.phPen' : 'addTask.ph'))}"></label>
           ${pen ? '' : `<div class="grid2"><label class="lbl">${T('f.cat')}<select class="inp sm" data-f="cat">${['Дом', 'Кухня', 'Забота'].map((c) => `<option value="${c}" ${form.cat === c ? 'selected' : ''}>${esc(tx('cat.', c))}</option>`).join('')}</select></label>
@@ -1411,55 +1457,55 @@
         ${modal.editId ? `<button class="btn delb" style="width:100%" data-a="delTask" data-id="${modal.editId}">${T('del')}</button>` : ''}`;
     } else if (modal.type === 'addReward') {
       const pun = form.kind === 'punish';
-      body = `<div class="between"><h2>${modal.editId ? T('editTitle') : T(pun ? 'addRew.newPun' : 'addRew.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${modal.editId ? T('editTitle') : T(pun ? 'addRew.newPun' : 'addRew.new')}</h2>${closeBtn}</div>
         <div class="sec"><div class="seg"><button class="${!pun ? 'on' : ''}" data-a="fRewKind" data-v="reward">${T('addRew.kRew')}</button><button class="${pun ? 'on d' : ''}" data-a="fRewKind" data-v="punish">${T('addRew.kPun')}</button></div>
           <label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T(pun ? 'addRew.phPun' : 'addRew.ph'))}"></label>
           <label class="lbl">${T('addRew.price')} ${pun ? T('addRew.free') : ''}<input class="inp sm" type="number" min="0" max="10000" inputmode="numeric" data-f="price" value="${esc(form.price)}"></label>
-          <div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}"></button>`).join('')}</div></div>
+          <div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}" aria-label="${c}"></button>`).join('')}</div></div>
         </div><button class="btn ${pun ? 'd' : ''}" style="width:100%" data-a="saveReward">${T(modal.editId ? 'save' : 'add')}</button>`;
     } else if (modal.type === 'addGoal') {
-      body = `<div class="between"><h2>${T(modal.editId ? 'goal.edit' : 'goal.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T(modal.editId ? 'goal.edit' : 'goal.new')}</h2>${closeBtn}</div>
         <div class="sec"><label class="lbl">${T('goal.what')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('goal.ph'))}"></label>
           <label class="lbl">${T('goal.target')}<input class="inp sm" type="number" min="10" max="100000" inputmode="numeric" data-f="target" value="${esc(form.target)}"></label>
-          <div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}"></button>`).join('')}</div></div>
+          <div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}" aria-label="${c}"></button>`).join('')}</div></div>
         </div><button class="btn" style="width:100%" data-a="saveGoal">${T(modal.editId ? 'save' : 'create')}</button>`;
     } else if (modal.type === 'fundGoal') {
-      body = `<div class="between"><h2>${T('goal.fund')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('goal.fund')}</h2>${closeBtn}</div>
         <div class="sec"><div class="sub">${T('goal.avail')} <b>${S.pts[cfg.who]} ${pt()}</b></div>
           <label class="lbl">${T('goal.howMuch')}<input class="inp sm" type="number" min="1" max="${S.pts[cfg.who]}" inputmode="numeric" data-f="amount" value="${esc(form.amount)}"></label></div>
         <button class="btn" style="width:100%" data-a="saveFund">${T('goal.put')}</button>`;
     } else if (modal.type === 'addWish') {
-      body = `<div class="between"><h2>${T(modal.editId ? 'wish.edit' : 'wish.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T(modal.editId ? 'wish.edit' : 'wish.new')}</h2>${closeBtn}</div>
         <div class="sec"><label class="lbl">${T('wish.whose')}<select class="inp sm" data-f="owner"><option value="a" ${form.owner === 'a' ? 'selected' : ''}>${esc(pName('a'))}</option><option value="b" ${form.owner === 'b' ? 'selected' : ''}>${esc(pName('b'))}</option></select></label>
           <label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('wish.ph'))}"></label>
           <label class="lbl">${T('wish.price')}<input class="inp sm" data-f="price" value="${esc(form.price)}" placeholder="${esc(T('wish.pricePh'))}"></label>
           <label class="lbl">${T('wish.url')}<input class="inp sm" data-f="url" value="${esc(form.url)}" placeholder="https://..." inputmode="url"></label></div>
         <button class="btn" style="width:100%" data-a="saveWish">${T(modal.editId ? 'save' : 'add')}</button>`;
     } else if (modal.type === 'addDate') {
-      body = `<div class="between"><h2>${T(modal.editId ? 'dates.edit' : 'dates.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
-        <div class="sec"><div class="chips" style="gap:6px">${DATE_ICONS.map((ic) => `<button class="embtn ${form.icon === ic ? 'on' : ''}" data-a="fIcon" data-v="${ic}">${ic}</button>`).join('')}</div>
+      body = `<div class="between"><h2>${T(modal.editId ? 'dates.edit' : 'dates.new')}</h2>${closeBtn}</div>
+        <div class="sec"><div class="chips" style="gap:6px;margin-right:-14px;padding-right:24px">${DATE_ICONS.map((ic) => `<button class="embtn ${form.icon === ic ? 'on' : ''}" data-a="fIcon" data-v="${ic}">${ic}</button>`).join('')}</div>
           <label class="lbl">${T('dates.event')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('dates.ph'))}"></label>
           <label class="lbl">${T('dates.date')}<input class="inp sm" type="date" data-f="date" value="${esc(form.date)}"></label>
           <label class="chkrow"><span>${T('dates.repeat')}</span><input type="checkbox" data-fc="repeat" ${form.repeat ? 'checked' : ''}></label></div>
         <button class="btn" style="width:100%" data-a="saveDate">${T(modal.editId ? 'save' : 'add')}</button>`;
     } else if (modal.type === 'addMovie') {
-      body = `<div class="between"><h2>${T('mov.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('mov.new')}</h2>${closeBtn}</div>
         <div class="sec"><input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('mov.ph'))}"></div>
         <button class="btn" style="width:100%" data-a="saveMovie">${T('add')}</button>`;
     } else if (modal.type === 'addExp') {
-      body = `<div class="between"><h2>${T('exp.new')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('exp.new')}</h2>${closeBtn}</div>
         <div class="sec"><label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('exp.ph'))}"></label>
           <label class="lbl">${T('exp.sum')}<input class="inp sm" type="number" min="1" inputmode="decimal" data-f="amount" value="${esc(form.amount)}"></label>
           <div class="grid2"><label class="lbl">${T('f.cat')}<select class="inp sm" data-f="cat">${EXP_CATS.map((c) => `<option value="${c}" ${form.cat === c ? 'selected' : ''}>${T('exp.' + c)}</option>`).join('')}</select></label>
             <label class="lbl">${T('exp.who')}<select class="inp sm" data-f="by"><option value="a" ${form.by === 'a' ? 'selected' : ''}>${esc(pName('a'))}</option><option value="b" ${form.by === 'b' ? 'selected' : ''}>${esc(pName('b'))}</option></select></label></div>
         </div><button class="btn" style="width:100%" data-a="saveExp">${T('add')}</button>`;
     } else if (modal.type === 'editItem') {
-      body = `<div class="between"><h2>${T('shop.edit')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T('shop.edit')}</h2>${closeBtn}</div>
         <div class="sec"><input class="inp sm" data-f="text" value="${esc(form.text)}"></div>
         <button class="btn" style="width:100%" data-a="saveEditItem">${T('save')}</button>`;
     } else if (modal.type === 'addDream') {
       const mc = moneyCur();
-      body = `<div class="between"><h2>${T(modal.editId ? 'dreams.edit' : 'dreams.newModal')}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+      body = `<div class="between"><h2>${T(modal.editId ? 'dreams.edit' : 'dreams.newModal')}</h2>${closeBtn}</div>
         <div class="sec">
           <label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T('dreams.ph'))}"></label>
           <label class="lbl">${T('dreams.type')}<select class="inp sm" data-f="type">${['Желание', 'Цель', 'Мечта'].map((t) => `<option value="${t}" ${form.type === t ? 'selected' : ''}>${esc(tx('dt.', t))}</option>`).join('')}</select></label>
@@ -1474,13 +1520,13 @@
         const dt = DT[d.type] || DT['Желание'];
         const pct = d.target > 0 ? Math.min(100, Math.round(100 * d.saved / d.target)) : (d.done ? 100 : (d.saved > 0 ? 50 : 0));
         const isDone = d.done || (d.target > 0 && d.saved >= d.target);
-        body = `<div class="between"><h2>${esc(T('dreams.putTitle', { title: d.title }))}</h2><button class="ibtn" data-a="closeModal">×</button></div>
+        body = `<div class="between"><h2>${esc(T('dreams.putTitle', { title: d.title }))}</h2>${closeBtn}</div>
           <div class="sec">
             <div class="row" style="gap:12px">${dreamJarSvg(pct, dt[2], 'm' + d.id, isDone)}
               <div>
                 <div class="sub">${T('dreams.inJar')}</div>
-                <div style="font-size:20px;font-weight:900">${d.saved.toLocaleString()}${d.target > 0 ? ' / ' + d.target.toLocaleString() : ''} ${esc(mc)}</div>
-                <div class="sub">${esc(pName('a'))}: ${(d.byA || 0).toLocaleString()} · ${esc(pName('b'))}: ${(d.byB || 0).toLocaleString()} ${esc(mc)}</div>
+                <div class="num" style="font-size:20px;font-weight:700">${d.saved.toLocaleString()}${d.target > 0 ? ' / ' + d.target.toLocaleString() : ''} ${esc(mc)}</div>
+                <div class="sub">${esc(pName('a'))}: ${(d.byA || 0).toLocaleString()}, ${esc(pName('b'))}: ${(d.byB || 0).toLocaleString()} ${esc(mc)}</div>
               </div>
             </div>
             <label class="lbl">${T('dreams.howMuch')} (${esc(mc)})<input class="inp sm" type="number" inputmode="decimal" data-f="jarAmt" value="${esc(form.jarAmt)}" placeholder="1000"></label>
@@ -1489,22 +1535,28 @@
           </div>
           <div class="sec">
             <div class="sec-t">${T('dreams.hist')}</div>
-            ${d.hist && d.hist.length ? d.hist.slice(0, 10).map((h) => `<div class="histrow"><span><b>${esc(pName(h.by))}</b> <span class="sub">· ${fmtTsDay(h.at)}</span></span><b style="color:${h.amt >= 0 ? 'var(--ok)' : 'var(--danger)'}">${h.amt >= 0 ? '+' : ''}${Number(h.amt).toLocaleString()} ${esc(mc)}</b></div>`).join('')
+            ${d.hist && d.hist.length ? d.hist.slice(0, 10).map((h) => `<div class="histrow"><span><b>${esc(pName(h.by))}</b> <span class="sub">${fmtTsDay(h.at)}</span></span><b class="num" style="color:${h.amt >= 0 ? 'var(--ok)' : 'var(--danger)'}">${h.amt >= 0 ? '+' : ''}${Number(h.amt).toLocaleString()} ${esc(mc)}</b></div>`).join('')
               : `<div class="sub">${T('dreams.histEmpty')}</div>`}
           </div>`;
       }
     }
 
-    host.innerHTML = `<div class="ov" data-a="closeModalOv"><div class="sheet">${body}</div></div>`;
+    lastModalType = modal.type;
+    host.innerHTML = `<div class="ov${sameModal ? ' no-anim' : ''}" data-a="closeModalOv"><div class="sheet">${body}</div></div>`;
+    openAcc.forEach((k) => { const d = host.querySelector(`details[data-acc="${k}"]`); if (d) d.open = true; });
+    if (prevScroll) { const sh = host.querySelector('.sheet'); if (sh) sh.scrollTop = prevScroll; }
   }
 
   const SCREENS = { home, shop, tasks, store, plans };
   function render() {
-    const c = document.querySelector('.chips'), cx = c ? c.scrollLeft : 0;
-    document.getElementById('app').innerHTML =
+    const root = document.getElementById('app');
+    const c = root.querySelector('.chips'), cx = c ? c.scrollLeft : 0;
+    const openAcc = new Set([...root.querySelectorAll('details[data-acc][open]')].map((d) => d.dataset.acc));
+    root.innerHTML =
       `<div class="scroll">${header()}${SCREENS[ui.tab]()}</div>
-       <nav>${TAB_KEYS.map((k) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${svg(ICON[k])}<span>${T('tab.' + k)}</span></button>`).join('')}</nav>`;
-    const nc = document.querySelector('.chips'); if (nc) nc.scrollLeft = cx;
+       <nav>${TAB_KEYS.map((k) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${svg(ICON[k], 20)}<span>${T('tab.' + k)}</span></button>`).join('')}</nav>`;
+    const nc = root.querySelector('.chips'); if (nc) nc.scrollLeft = cx;
+    openAcc.forEach((k) => { const d = root.querySelector(`details[data-acc="${k}"]`); if (d) d.open = true; });
     renderModal();
     renderPin();
     try { if (inTg) (ui.tab === 'home' && !modal) ? tg.BackButton.hide() : tg.BackButton.show(); } catch (e) {}
