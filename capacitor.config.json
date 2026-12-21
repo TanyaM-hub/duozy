@@ -3,22 +3,22 @@
   "appName": "Duozy",
   "webDir": "dist",
   "android": {
-    "backgroundColor": "#F7F1FA"
+    "backgroundColor": "#F6F2FF"
   },
   "ios": {
-    "backgroundColor": "#F7F1FA",
+    "backgroundColor": "#F6F2FF",
     "contentInset": "never"
   },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 350,
       "launchAutoHide": false,
-      "backgroundColor": "#F7F1FA",
+      "backgroundColor": "#F6F2FF",
       "showSpinner": false
     },
     "StatusBar": {
       "overlaysWebView": false,
-      "backgroundColor": "#F7F1FA",
+      "backgroundColor": "#F6F2FF",
       "style": "LIGHT"
     }
   }

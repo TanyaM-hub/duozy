@@ -1,4 +1,4 @@
-const CACHE = 'duozy-v8';
+const CACHE = 'duozy-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,17 @@ const ASSETS = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './media/hero-hearts.webp',
+  './media/gift-3d.webp',
+  './media/act-shop.webp',
+  './media/act-tasks.webp',
+  './media/act-goals.webp',
+  './media/act-rewards.webp',
+  './media/rew-sushi.webp',
+  './media/rew-cinema.webp',
+  './media/rew-dinner.webp',
+  './media/rew-cozy.webp'
 ];
 
 self.addEventListener('install', (e) => {
