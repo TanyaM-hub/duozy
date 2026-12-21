@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Just Us Two";
+"CFBundleName" = "Just Us Two";
+"NSPhotoLibraryUsageDescription" = "Allow access to your photos to set couple avatars and add memories.";
+"NSPhotoLibraryAddUsageDescription" = "Allow saving backups and images to your photo library.";
+"NSCameraUsageDescription" = "Allow access to the camera to take couple avatars and add moments.";

@@ -6,7 +6,9 @@
   const FX = window.DUOZY_FX || { sound() {}, confetti() {}, hearts() {}, hashPin: (s) => s };
   const tg = window.Telegram && window.Telegram.WebApp;
   const inTg = !!(tg && tg.initData);
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const native = window.DUOZY_NATIVE || null;
+  const inNative = !!(native && native.isNative);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || inNative;
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
   // ---------- языки (настройка конкретного телефона, не синхронизируется) ----------
@@ -42,6 +44,7 @@
   // ---------- утилиты ----------
   const hap = (k) => {
     try {
+      if (inNative) { native.haptic(k); return; }
       if (inTg && tg.HapticFeedback) {
         if (k === 'ok') tg.HapticFeedback.notificationOccurred('success');
         else if (k === 'err') tg.HapticFeedback.notificationOccurred('error');
@@ -263,6 +266,7 @@
     if (k === 'lavender') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', k);
     const mt = document.getElementById('metaTheme'); if (mt) mt.setAttribute('content', th.bg);
+    if (inNative) native.setTheme(th.bg, k === 'dark');
     if (inTg) {
       try { tg.setHeaderColor(th.bg); tg.setBackgroundColor(th.bg); if (tg.setBottomBarColor) tg.setBottomBarColor(th.bot); } catch (e) {}
     }
@@ -362,6 +366,41 @@
     return d;
   }
 
+  function applyPairPayload(raw) {
+    if (!raw) return false;
+    try {
+      const b64 = String(raw).replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64 + '==='.slice((b64.length + 3) % 4);
+      const obj = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(pad), (c) => c.charCodeAt(0))));
+      if (obj.u && obj.r) {
+        cfg.url = cleanUrl(obj.u); cfg.room = cleanRoom(obj.r);
+        if (obj.nu) cfg.notifyUrl = cleanUrl(obj.nu);
+        if (obj.ns) cfg.notifySecret = String(obj.ns);
+        saveCfg();
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function applyPairUrl(rawUrl) {
+    if (!rawUrl) return;
+    let payload = '';
+    try {
+      const u = new URL(rawUrl);
+      if (u.hash && u.hash.startsWith('#pair=')) payload = u.hash.slice(6);
+      else if (u.protocol === 'duozy:' && u.hostname === 'pair') payload = u.searchParams.get('p') || u.searchParams.get('pair') || '';
+    } catch (e) {
+      const m = String(rawUrl).match(/#pair=([^&\s]+)/);
+      if (m) payload = m[1];
+    }
+    if (payload && applyPairPayload(payload)) {
+      toast(T('toast.paired'));
+      startSync();
+      safeRender();
+    }
+  }
+
   function loadInitial(done) {
     try { const p = localStorage.getItem(PTR_KEY); if (p) cfg = { ...cfg, ...JSON.parse(p) }; } catch (e) {}
     if (!cfg.url && DEF_CFG.firebaseUrl) cfg.url = cleanUrl(DEF_CFG.firebaseUrl);
@@ -374,17 +413,7 @@
 
     let paired = false;
     if (location.hash && location.hash.startsWith('#pair=')) {
-      try {
-        const b64 = location.hash.slice(6).replace(/-/g, '+').replace(/_/g, '/');
-        const pad = b64 + '==='.slice((b64.length + 3) % 4);
-        const obj = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(pad), (c) => c.charCodeAt(0))));
-        if (obj.u && obj.r) {
-          cfg.url = cleanUrl(obj.u); cfg.room = cleanRoom(obj.r);
-          if (obj.nu) cfg.notifyUrl = cleanUrl(obj.nu);
-          if (obj.ns) cfg.notifySecret = String(obj.ns);
-          saveCfg(); paired = true;
-        }
-      } catch (e) {}
+      paired = applyPairPayload(location.hash.slice(6));
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     }
 
@@ -1437,7 +1466,7 @@
           <button class="btn sm secb" data-a="rebalance">${T('set.rebal')}</button>
         </div></details>
 
-        <details class="acc" data-acc="install"><summary><span>${T('set.install')}</span>${chev}</summary><div class="acc-body">${installBlock}</div></details>
+        ${inNative ? '' : `<details class="acc" data-acc="install"><summary><span>${T('set.install')}</span>${chev}</summary><div class="acc-body">${installBlock}</div></details>`}
 
         <details class="acc" data-acc="backup"><summary><span>${T('set.backup')}</span>${chev}</summary><div class="acc-body">
           <div class="row"><button class="btn sm secb" style="flex:1" data-a="exportData">${T('set.export')}</button><button class="btn sm secb" style="flex:1" data-a="importData">${T('set.import')}</button></div>
@@ -2152,7 +2181,9 @@
       if (cfg.notifyUrl) payload.nu = cfg.notifyUrl;
       if (cfg.notifySecret) payload.ns = cfg.notifySecret;
       let bin = ''; new TextEncoder().encode(JSON.stringify(payload)).forEach((b) => { bin += String.fromCharCode(b); });
-      copyText(location.origin + location.pathname + '#pair=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), T('toast.linkCopied'));
+      const isLocalOrigin = /^(capacitor:|https?:\/\/localhost(?::|\/|$))/.test(location.origin);
+      const base = (inNative || isLocalOrigin) ? 'https://tight-bush-706e.tania32411.workers.dev/' : (location.origin + location.pathname);
+      copyText(base + '#pair=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), T('toast.linkCopied'));
       return [];
     },
     copyConfig() {
@@ -2177,7 +2208,12 @@
     },
     fullscreen() { try { if (inTg && tg.requestFullscreen) tg.requestFullscreen(); } catch (e) {} return []; },
     exportData() {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'my-vdvoem-backup.json'; a.click();
+      const json = JSON.stringify(S, null, 2);
+      if (inNative) {
+        native.exportBackup(json, 'my-vdvoem-backup.json').then((ok) => { if (ok) toast(T('toast.backupSaved')); });
+        return [];
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = 'my-vdvoem-backup.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast(T('toast.backupSaved')); return [];
     },
     importData() { document.getElementById('impFile').click(); return '__skip__'; }
@@ -2248,7 +2284,7 @@
   });
 
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; render(); });
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  if (!inNative && 'serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 
   if (inTg) {
     try {
@@ -2264,5 +2300,15 @@
     autoCaptureTgId();
     if (paired) toast(T('toast.paired'));
     startSync();
+    if (inNative) {
+      native.hideSplash();
+      native.onBack((canGoBack, exitApp) => {
+        if (pinState.mode) return;
+        if (modal && !isBusyAnim()) { modal = null; hap(); render(); }
+        else if (ui.tab !== 'home') { ui.tab = 'home'; hap(); render(); }
+        else { exitApp(); }
+      });
+      native.onPairUrl((url) => applyPairUrl(url));
+    }
   });
 })();

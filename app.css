@@ -148,7 +148,7 @@ a{color:var(--accent);text-decoration:none}
   text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
   position:relative;
 }
-.sbtn::after{content:"";position:absolute;inset:-8px -4px}
+.sbtn::after{content:"";position:absolute;inset:-12px -6px}
 .sep{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.45;flex:none}
 
 /* ===== Базовая раскладка и типографика ===== */
