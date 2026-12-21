@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Ми вдвох";
+"CFBundleName" = "Ми вдвох";
+"NSPhotoLibraryUsageDescription" = "Дозвольте доступ до фото, щоб ставити аватари та додавати спогади у «Моменти».";
+"NSPhotoLibraryAddUsageDescription" = "Дозвольте збереження зображень у медіатеку.";
+"NSCameraUsageDescription" = "Дозвольте доступ до камери, щоб робити фото для аватарів та «Моментів».";

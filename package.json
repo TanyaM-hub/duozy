@@ -1,0 +1,27 @@
+{
+  "name": "duozy-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor Android & iOS wrapper for Duozy",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "cap:sync": "npm run build:web && npx cap sync",
+    "cap:android": "npm run build:web && npx cap sync android",
+    "cap:ios": "npm run build:web && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
+    "esbuild": "^0.25.0"
+  }
+}
