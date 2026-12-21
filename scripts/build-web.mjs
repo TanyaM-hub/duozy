@@ -37,6 +37,12 @@ if (hasLocalFonts) {
   cpSync(fontsDir, path.join(distDir, 'fonts'), { recursive: true });
 }
 
+const mediaDir = path.join(rootDir, 'media');
+const hasMedia = existsSync(mediaDir);
+if (hasMedia) {
+  cpSync(mediaDir, path.join(distDir, 'media'), { recursive: true });
+}
+
 await esbuild.build({
   entryPoints: [path.join(rootDir, 'src', 'native-bridge.js')],
   outfile: path.join(distDir, 'native-bridge.js'),

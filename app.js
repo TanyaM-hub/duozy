@@ -101,13 +101,13 @@
 
   // ---------- справочники и экономика ----------
   const THEMES = {
-    lavender: { bg: '#F7F1FA', bot: '#F7F1FA', dot: 'linear-gradient(135deg,#7C32B8,#E1CDF0)' },
-    rose:     { bg: '#FCF2F5', bot: '#FCF2F5', dot: 'linear-gradient(135deg,#B82E62,#F9DCE6)' },
-    mint:     { bg: '#F1F8F5', bot: '#F1F8F5', dot: 'linear-gradient(135deg,#187556,#D8EFE5)' },
-    peach:    { bg: '#FCF4EE', bot: '#FCF4EE', dot: 'linear-gradient(135deg,#B34D18,#FAE1CE)' },
-    dark:     { bg: '#17111F', bot: '#17111F', dot: 'linear-gradient(135deg,#281B38,#C88BFF)' }
+    lavender: { bg: '#F6F2FF', bot: '#F6F2FF', dot: 'linear-gradient(135deg,#8B65FA,#E9DEFF)' },
+    rose:     { bg: '#FFF3F7', bot: '#FFF3F7', dot: 'linear-gradient(135deg,#EA5E92,#FFD9E7)' },
+    mint:     { bg: '#F0FAF6', bot: '#F0FAF6', dot: 'linear-gradient(135deg,#2AB582,#CBF2E2)' },
+    peach:    { bg: '#FFF6F0', bot: '#FFF6F0', dot: 'linear-gradient(135deg,#EB7638,#FFE0C9)' },
+    dark:     { bg: '#151221', bot: '#151221', dot: 'linear-gradient(135deg,#2B2344,#A98BFF)' }
   };
-  const P = { hearts: { g: '♥︎', c: '#C43B6E' }, coins: { g: '◉', c: '#945900' }, stars: { g: '★', c: '#7C32B8' }, flowers: { g: '✿', c: '#B34D18' } };
+  const P = { hearts: { g: '♥︎', c: '#E14B82' }, coins: { g: '◉', c: '#B87100' }, stars: { g: '★', c: '#7D56F5' }, flowers: { g: '✿', c: '#CE5C20' } };
   const COLORS = ['#FBE6D8', '#E9E0FA', '#FCE2EA', '#DCF1E6', '#FAF0CE', '#E0ECFC'];
   const WHEEL_COLORS = ['#F8BFD2', '#D9C4FA', '#FBE2AE', '#BFEAD4', '#FBD0B8', '#C6E0FA', '#F2C6E6', '#DCF0BC'];
   const CAT = { 'Кухня': ['#FCE8DA', '#9A4210', 'kitchen'], 'Дом': ['#ECE3FA', '#5E2CA5', 'house'], 'Забота': ['#FCE2EA', '#A32B57', 'care'], 'Штрафы': ['#FCDCE5', '#A32346', 'bolt'] };
@@ -143,7 +143,7 @@
     const sp = sample();
     return {
       meta: {
-        nameA: sp.names[0], nameB: sp.names[1], avA: '', avB: '', startDate: '',
+        nameA: sp.names[0], nameB: sp.names[1], avA: '', avB: '', couplePhoto: '', startDate: '',
         style: 'hearts', currency: '', confirmTasks: false, sboxPrice: BAL_SBOX,
         lastDaily: localDay(), lastWeekly: weekKey(), chatA: '', chatB: '', v: 7
       },
@@ -321,6 +321,7 @@
       d.meta = { ...d.meta, ...raw.meta };
       if (!P[d.meta.style]) d.meta.style = 'hearts';
       d.meta.confirmTasks = !!d.meta.confirmTasks;
+      d.meta.couplePhoto = d.meta.couplePhoto || '';
       d.meta.sboxPrice = Math.max(10, Number(d.meta.sboxPrice) || BAL_SBOX);
     }
     if (raw.pts && typeof raw.pts === 'object') d.pts = { a: Math.max(0, Number(raw.pts.a) || 0), b: Math.max(0, Number(raw.pts.b) || 0) };
@@ -337,7 +338,7 @@
     if (raw.qod && typeof raw.qod === 'object') d.qod = { day: raw.qod.day || localDay(), a: raw.qod.a || '', b: raw.qod.b || '', rewarded: !!raw.qod.rewarded };
     ARR_KEYS.forEach((k) => { if (k in raw) d[k] = toArr(raw[k]); });
     d.tasks = d.tasks.map((t) => ({ kind: 'task', repeat: 'none', assignedTo: '', pendingBy: null, doneAt: null, ...t }));
-    d.rewards = d.rewards.map((r) => ({ kind: 'reward', bg: COLORS[0], ...r }));
+    d.rewards = d.rewards.map((r) => ({ kind: 'reward', bg: COLORS[0], img: '', ...r }));
     d.goals = d.goals.map((g) => ({ byA: 0, byB: 0, bg: COLORS[2], ...g }));
     d.dreams = d.dreams.map((x) => {
       const target = Math.max(0, Number(x.target) || 0);
@@ -696,7 +697,8 @@
 
   // ---------- иконки ----------
   const ICON = {
-    home: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>',
+    fun: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     shop: '<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
     tasks: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
     store: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>',
@@ -707,6 +709,8 @@
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     chev: '<path d="M6 9l6 6 6-6"/>',
     chevR: '<path d="M9 6l6 6-6 6"/>',
+    chevL: '<path d="M15 6l-6 6 6 6"/>',
+    arrowR: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     back: '<path d="M21 6H9l-6 6 6 6h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/><path d="M12 9l6 6M18 9l-6 6"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -726,11 +730,56 @@
     capsules: '<path d="M6 3h12M6 21h12M7 3v3.5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V3M7 21v-3.5a5 5 0 0 1 5-5 5 5 0 0 1 5 5V21"/>',
     spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'
   };
-  const svg = (p, s = 20, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const svg = (p, s = 20, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const stripEm = (s) => String(s || '').replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u2600-\u27BF\uFE0F\u200D]+\s*/u, '');
-  const TAB_KEYS = ['home', 'shop', 'tasks', 'store', 'plans'];
+  const TAB_KEYS = ['home', 'fun', 'tasks', 'plans', 'store'];
   const avHtml = (w, v) => { const x = v !== undefined ? v : (w === 'b' ? S.meta.avB : S.meta.avA); return isImgData(x) ? `<img src="${x}" alt="">` : esc(x || pName(w)[0] || '?'); };
   const avBg = (w) => w === 'b' ? 'linear-gradient(140deg,#B9A1FA,#8C69E6)' : 'linear-gradient(140deg,#F5B4CA,#E27EA2)';
+  const REW_COVERS = {
+    sushi: './media/rew-sushi.webp',
+    cinema: './media/rew-cinema.webp',
+    dinner: './media/rew-dinner.webp',
+    cozy: './media/rew-cozy.webp'
+  };
+  const rewardCover = (r) => {
+    if (r && isImgData(r.img)) return r.img;
+    if (r && r.img && REW_COVERS[r.img]) return REW_COVERS[r.img];
+    const t = String((r && r.title) || '').toLowerCase();
+    if (/суши|sushi|ролл|роллы|roll/.test(t)) return REW_COVERS.sushi;
+    if (/кино|фильм|movie|cinema|попкорн|popcorn/.test(t)) return REW_COVERS.cinema;
+    if (/ужин|вечер|паста|рестор|dinner|pasta|restaurant/.test(t)) return REW_COVERS.dinner;
+    if (r && r.id === 1) return REW_COVERS.sushi;
+    if (r && r.id === 2) return REW_COVERS.cinema;
+    if (r && r.id === 3) return REW_COVERS.dinner;
+    return REW_COVERS.cozy;
+  };
+  const taskEmoji = (t) => {
+    if (!t) return '✨';
+    if (t.kind === 'penalty') return '⚡';
+    const s = String(t.title || '').toLowerCase();
+    if (/убор|прибр|пылес|clean|tidy|поряд/.test(s)) return '✨';
+    if (/ужин|готов|еду|завтр|cook|dinner|meal|breakfast|посуд|dish/.test(s)) return '🍲';
+    if (/собак|гул|прогул|walk|dog|pet|кот|cat/.test(s)) return '🐾';
+    if (/покуп|магаз|shop|groc/.test(s)) return '🛍️';
+    if (/массаж|обн|любов|забот|date|свидан|weekend|trip|путеш|love/.test(s)) return '💗';
+    if (t.cat === 'Кухня') return '🍳';
+    if (t.cat === 'Забота') return '💗';
+    return '🏡';
+  };
+  const togetherText = () => {
+    if (!S.meta.startDate) return '';
+    const start = new Date(S.meta.startDate + 'T00:00:00');
+    if (isNaN(start)) return '';
+    const days = Math.max(0, Math.floor((Date.now() - start) / 86400000));
+    if (days >= 365) return T('home.togetherY', { n: Math.floor(days / 365) });
+    if (days >= 60) return T('home.togetherM', { n: Math.floor(days / 30) });
+    return T('home.together', { n: days });
+  };
+  const funNeedsDot = () => {
+    const w = cfg.who, ow = other(w), td = localDay();
+    const n = S.note[ow];
+    return !!(n && n.text && !n.read) || ((S.daily[w] && S.daily[w].lastChest) !== td) || !S.qod[w];
+  };
 
   // ---------- PIN экран ----------
   function renderPin() {
@@ -754,19 +803,25 @@
   // ---------- экраны ----------
   function header() {
     const nA = pName('a'), nB = pName('b');
+    const tog = togetherText();
+    const avNode = isImgData(S.meta.couplePhoto)
+      ? `<button class="couple-av" data-a="toggleWho" aria-label="${esc(T('head.iam', { name: pName(cfg.who) }))}"><img src="${S.meta.couplePhoto}" alt=""></button>`
+      : `<div style="display:flex;flex:none">
+          <button class="av ${cfg.who === 'a' ? 'on' : ''}" data-a="who" data-v="a" aria-label="${esc(T('head.iam', { name: nA }))}" style="background:${avBg('a')}">${avHtml('a')}</button>
+          <button class="av ${cfg.who === 'b' ? 'on' : ''}" data-a="who" data-v="b" aria-label="${esc(T('head.iam', { name: nB }))}" style="background:${avBg('b')};margin-left:-12px">${avHtml('b')}</button>
+        </div>`;
     return `<div class="head">
       <div class="head-l">
-        <div style="display:flex">
-          <button class="av ${cfg.who === 'a' ? 'on' : ''}" data-a="who" data-v="a" aria-label="${esc(T('head.iam', { name: nA }))}" style="background:${avBg('a')}">${avHtml('a')}</button>
-          <button class="av ${cfg.who === 'b' ? 'on' : ''}" data-a="who" data-v="b" aria-label="${esc(T('head.iam', { name: nB }))}" style="background:${avBg('b')};margin-left:-10px">${avHtml('b')}</button>
-        </div>
-        <div style="min-width:0">
-          <div class="head-name">${esc(nA)} &amp; ${esc(nB)}</div>
-          <button class="sbtn" data-a="openSettings"><span class="dot ${sync.state}"></span><span>${esc(pName(cfg.who))}</span><span class="sep" aria-hidden="true"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(T('sync.' + sync.msg))}</span></button>
+        ${avNode}
+        <div style="min-width:0;flex:1">
+          <button class="head-name-btn" data-a="toggleWho"><span style="overflow:hidden;text-overflow:ellipsis">${esc(nA)} &amp; ${esc(nB)}</span>${svg(ICON.chev, 15)}</button>
+          <div class="head-sub">
+            <button class="sbtn" data-a="openSettings"><span class="dot ${sync.state}"></span>${tog ? `<span style="overflow:hidden;text-overflow:ellipsis">${esc(tog)} 💗</span>` : `<span>${esc(pName(cfg.who))}</span><span class="sep" aria-hidden="true"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(T('sync.' + sync.msg))}</span>`}</button>
+          </div>
         </div>
       </div>
       <div class="head-r">
-        <div class="bal">${pt()} ${S.pts[cfg.who]}${isBoosted(cfg.who) ? ` <span class="boost">x2</span>` : ''}</div>
+        <button class="bal" data-a="tab" data-v="store">${pt()}<span>${S.pts[cfg.who]}</span>${isBoosted(cfg.who) ? `<span class="boost">x2</span>` : ''}</button>
         <button class="gear" data-a="openSettings" aria-label="${esc(T('set.title'))}">${svg(ICON.gear, 19)}</button>
       </div>
     </div>`;
@@ -788,12 +843,158 @@
   }
 
   function home() {
+    const w = cfg.who, ow = other(w), boosted = isBoosted(w);
+    const nonPen = S.tasks.filter((t) => t.kind !== 'penalty');
+    const doneTasks = nonPen.filter((t) => !!t.by);
+    const openList = nonPen.filter((t) => !t.by);
+    const pendCount = S.tasks.filter((t) => t.pendingBy && t.pendingBy !== w).length;
+    const n = S.note[ow];
+    const hasUnread = !!(n && n.text && !n.read);
+
+    // Focus task: assigned to me first, then daily, then first open
+    const focus = openList.find((t) => t.assignedTo === w)
+      || openList.find((t) => t.repeat === 'daily')
+      || openList[0]
+      || null;
+    const totalCount = Math.max(1, nonPen.length);
+    const progPct = Math.min(100, Math.round(100 * doneTasks.length / totalCount));
+
+    // Next reward computation
+    const rewards = S.rewards.filter((r) => (r.kind || 'reward') === 'reward');
+    const myPts = S.pts[w];
+    const sortedRew = rewards.slice().sort((a, b) => (a.price || 0) - (b.price || 0));
+    const affordable = sortedRew.filter((r) => r.price > 0 && myPts >= r.price);
+    const nextTarget = sortedRew.find((r) => r.price > myPts) || sortedRew[0] || null;
+    const needLeft = nextTarget ? Math.max(0, nextTarget.price - myPts) : 0;
+    const chipLabel = affordable.length ? T('home.rewardReady') : T('home.nextRewardSoon');
+
+    // Preview up to 4 tasks: 1 recently completed + up to 3 open
+    const previewTasks = [
+      ...doneTasks.slice(0, 1),
+      ...openList.slice(0, doneTasks.length ? 3 : 4)
+    ];
+
+    const heartOutline = '<svg class="hero-heart" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 23.5s-8.5-5.2-8.5-11.2a5 5 0 0 1 8.5-3.4 5 5 0 0 1 8.5 3.4c0 6-8.5 11.2-8.5 11.2z"/></svg>';
+
+    return `<div class="col">
+      ${installBanner()}
+      ${pendCount ? `<button class="banner warn" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.pend', { name: pName(ow), n: pendCount }))}</div>${svg(ICON.chevR, 16)}</button>` : ''}
+      ${hasUnread ? `<button class="banner" data-a="tab" data-v="fun"><div class="bt">${esc(stripEm(T('home.noteFrom', { name: pName(ow) })))}</div>${svg(ICON.chevR, 16)}</button>` : ''}
+
+      <div class="hero-wrap">
+        <div class="hero-l">
+          <h1 class="hero-title"><span>${esc(T('home.heroTitle'))}</span>${heartOutline}</h1>
+          <div class="hero-sub">${esc(T('home.heroSub'))}</div>
+          <div class="hero-chips">
+            <button class="hchip green" data-a="tab" data-v="tasks"><span class="hdot" aria-hidden="true"></span>${esc(T('home.activeTasks', { n: openList.length }))}</button>
+            <button class="hchip gold" data-a="tab" data-v="store"><span aria-hidden="true">🏆</span>${esc(chipLabel)}</button>
+          </div>
+        </div>
+        <img class="hero-art" src="./media/hero-hearts.webp" alt="" width="104" height="104">
+      </div>
+
+      ${focus ? `<div class="focus-card">
+        <div class="focus-top">
+          <button class="fchk ${focus.pendingBy ? 'done' : ''}" data-a="task" data-id="${focus.id}" aria-label="${esc(focus.title)}">${focus.pendingBy ? svg(ICON.clock, 15) : ''}</button>
+          <div class="focus-meta" data-a="editTask" data-id="${focus.id}">
+            <div class="focus-title">${esc(focus.title)}</div>
+            <div class="focus-sub">${esc(tx('cat.', focus.cat))}${focus.repeat === 'daily' ? ' · ' + esc(T('tasks.repDay')) : focus.repeat === 'weekly' ? ' · ' + esc(T('tasks.repWeek')) : ''} ${taskEmoji(focus)}</div>
+          </div>
+          <span class="pts-pill">+${boosted ? focus.reward * 2 : focus.reward} ${pt()}</span>
+        </div>
+        <div class="focus-prog">
+          <div class="focus-bar"><div class="focus-fill" style="width:${progPct}%"></div></div>
+          <span class="focus-count">${doneTasks.length} / ${nonPen.length}</span>
+        </div>
+        <button class="focus-cta" data-a="task" data-id="${focus.id}">${svg(ICON.check, 18)}<span>${esc(T('home.markDone'))}</span></button>
+      </div>` : `<div class="focus-card">
+        <div class="focus-title">${esc(T('home.allDoneTitle'))}</div>
+        <div class="focus-sub">${esc(T('home.allDoneSub'))}</div>
+        <div class="focus-prog">
+          <div class="focus-bar"><div class="focus-fill" style="width:100%"></div></div>
+          <span class="focus-count">${doneTasks.length} / ${nonPen.length}</span>
+        </div>
+        <button class="focus-cta" data-a="openAddTask"><span>${esc(T('home.newTask'))}</span></button>
+      </div>`}
+
+      <button class="pts-card" data-a="tab" data-v="store">
+        <div>
+          <div class="pts-lbl">${pt()} ${esc(T('home.ourPoints'))}</div>
+          <div class="pts-num-row">
+            <span class="pts-big acc">${myPts}</span>
+            <span class="pts-trend">${esc(pName(ow))}: ${S.pts[ow]}</span>
+          </div>
+        </div>
+        <div class="pts-div" aria-hidden="true"></div>
+        <div>
+          <div class="pts-lbl"><span aria-hidden="true">🏆</span>${esc(T('home.nextReward'))}</div>
+          <div class="pts-num-row">
+            <span class="pts-big">${nextTarget ? (needLeft > 0 ? needLeft : nextTarget.price) : '—'}</span>
+            ${nextTarget ? `<span style="font-size:16px">${pt()}</span>` : ''}
+          </div>
+        </div>
+        <img class="pts-gift" src="./media/gift-3d.webp" alt="" width="82" height="82">
+      </button>
+
+      <div>
+        <div class="sec-head">
+          <h3>${esc(T('home.quickActions'))}</h3>
+          <button class="seeall" data-a="tab" data-v="fun">${esc(T('home.seeAll'))} ${svg(ICON.arrowR, 14)}</button>
+        </div>
+        <div class="qa-grid">
+          <button class="qa-tile pink" data-a="tab" data-v="shop"><img src="./media/act-shop.webp" alt="" width="46" height="46"><span>${esc(T('home.qaShop'))}</span></button>
+          <button class="qa-tile mint" data-a="tab" data-v="tasks"><img src="./media/act-tasks.webp" alt="" width="46" height="46"><span>${esc(T('home.qaTasks'))}</span></button>
+          <button class="qa-tile lav" data-a="goGoals"><img src="./media/act-goals.webp" alt="" width="46" height="46"><span>${esc(T('home.qaGoals'))}</span></button>
+          <button class="qa-tile peach" data-a="goRewards"><img src="./media/act-rewards.webp" alt="" width="46" height="46"><span>${esc(T('home.qaRewards'))}</span></button>
+        </div>
+      </div>
+
+      ${previewTasks.length ? `<div>
+        <div class="sec-head">
+          <h3>${esc(T('home.ourTasks'))}</h3>
+          <button class="seeall" data-a="tab" data-v="tasks">${esc(T('home.seeAll'))} ${svg(ICON.arrowR, 14)}</button>
+        </div>
+        <div class="home-tasks">
+          ${previewTasks.map((t) => {
+            const isDone = !!t.by;
+            const rew = (!isDone && boosted) ? t.reward * 2 : t.reward;
+            return `<div class="htask ${isDone ? 'done' : ''}">
+              <button class="ht-chk ${isDone ? 'done' : ''}" data-a="task" data-id="${t.id}" aria-label="${esc(t.title)}">${isDone ? svg(ICON.check, 14) : t.pendingBy ? svg(ICON.clock, 13) : ''}</button>
+              <span class="ht-em" aria-hidden="true">${taskEmoji(t)}</span>
+              <button class="ht-title" data-a="editTask" data-id="${t.id}">${esc(t.title)}</button>
+              <span class="pts-pill ${isDone ? 'green' : ''}">+${rew} ${pt()}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>` : ''}
+
+      ${rewards.length ? `<div>
+        <div class="sec-head">
+          <h3>${esc(T('home.rewardsSec'))}</h3>
+          <button class="seeall" data-a="goRewards">${esc(T('home.seeAll'))} ${svg(ICON.arrowR, 14)}</button>
+        </div>
+        <div class="rew-scroll">
+          ${rewards.slice(0, 6).map((r) => `<button class="rew-card" data-a="goRewards">
+            <div class="rew-img-wrap">
+              <img src="${rewardCover(r)}" alt="" loading="lazy">
+              <span class="rew-badge">${pt()} ${r.price}</span>
+            </div>
+            <div class="rew-body">
+              <div class="rew-title">${esc(rTitle(r))}</div>
+              <div class="rew-sub">${esc(T('home.spendPts', { n: r.price }))}</div>
+            </div>
+          </button>`).join('')}
+        </div>
+      </div>` : ''}
+    </div>`;
+  }
+
+  function fun() {
     const w = cfg.who, ow = other(w), td = localDay();
     const done = S.tasks.filter((t) => t.by && t.kind !== 'penalty').length;
     const openTasks = S.tasks.filter((t) => !t.by && t.kind !== 'penalty').length;
     const st = activeStreak();
     const myMood = S.mood[w], pMood = S.mood[ow];
-    const pendCount = S.tasks.filter((t) => t.pendingBy && t.pendingBy !== w).length;
     const assCount = S.tasks.filter((t) => t.assignedTo === w && !t.by).length;
     const eveningRem = new Date().getHours() >= 19 && S.streak[w === 'b' ? 'daysB' : 'daysA'] !== td;
     const chestDone = (S.daily[w] && S.daily[w].lastChest) === td;
@@ -801,21 +1002,16 @@
     const n = S.note[ow];
     const myAns = S.qod[w], pAns = S.qod[ow];
     const tkA = getTitleKey('a'), tkB = getTitleKey('b');
-    const daysEl = S.meta.startDate && !isNaN(new Date(S.meta.startDate + 'T00:00:00'))
-      ? `<div class="sub">${esc(T('home.together', { n: Math.max(0, Math.floor((Date.now() - new Date(S.meta.startDate + 'T00:00:00')) / 86400000)) }))}</div>`
-      : `<button class="sbtn" data-a="openSettings">${T('home.setDate')}</button>`;
 
     return `<div class="col">
-      ${installBanner()}
-      ${pendCount ? `<button class="banner warn" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.pend', { name: pName(ow), n: pendCount }))}</div>${svg(ICON.chevR, 16)}</button>` : ''}
-      ${assCount ? `<button class="banner" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.assigned', { n: assCount }))}</div>${svg(ICON.chevR, 16)}</button>` : ''}
-      ${eveningRem ? `<div class="banner warn"><div class="bt">${T('home.remStreak')}</div></div>` : ''}
-
-      <div class="home-intro">
-        <h1>${T('home.title')}</h1>
-        ${daysEl}
+      <div>
+        <h1>${esc(T('fun.title'))}</h1>
+        <div class="sub">${esc(T('fun.sub'))}</div>
         ${nearestDateHtml()}
       </div>
+
+      ${assCount ? `<button class="banner" data-a="tab" data-v="tasks"><div class="bt">${esc(T('home.assigned', { n: assCount }))}</div>${svg(ICON.chevR, 16)}</button>` : ''}
+      ${eveningRem ? `<div class="banner warn"><div class="bt">${T('home.remStreak')}</div></div>` : ''}
 
       ${n && n.text && !n.read ? `<div class="notecard">
         <div class="between"><div class="t17 ic-inline">${svg(ICON.note, 15)}${esc(stripEm(T('home.noteFrom', { name: pName(ow) })))}</div><span class="logd">${relTime(n.at)}</span></div>
@@ -824,7 +1020,7 @@
       </div>` : ''}
 
       <div class="qcard">
-        <div class="between"><div class="t17">${T('home.qTitle')}</div><span class="sub" style="font-size:12px;font-weight:600">${T('home.qBonus', { g: cur().g })}</span></div>
+        <div class="between"><div class="t17">${T('home.qTitle')}</div><span class="sub" style="font-size:12px;font-weight:700">${T('home.qBonus', { g: cur().g })}</span></div>
         <div class="qtxt">${esc(todayQuestion())}</div>
         ${myAns ? `<div class="qans"><b>${esc(pName(w))}:</b> ${esc(myAns)}</div>` : ''}
         ${myAns && pAns ? `<div class="qans"><b>${esc(pName(ow))}:</b> ${esc(pAns)}</div>`
@@ -866,8 +1062,8 @@
         <div class="sec-head">
           <h3>${T('home.mood')}</h3>
           <div class="row" style="gap:12px">
-            <button class="sbtn" style="color:var(--danger);font-weight:600" data-a="sendHug">${T('home.hugBtn')}</button>
-            <button class="sbtn" style="color:var(--accent);font-weight:600" data-a="openNote">${T('home.leaveNote')}</button>
+            <button class="sbtn" style="color:var(--danger);font-weight:700" data-a="sendHug">${T('home.hugBtn')}</button>
+            <button class="sbtn" style="color:var(--accent);font-weight:700" data-a="openNote">${T('home.leaveNote')}</button>
           </div>
         </div>
         <div class="moodbox">
@@ -883,9 +1079,9 @@
       </div>
 
       <div class="grid3">
-        <button class="tile" data-a="tab" data-v="shop" style="background:#FAF0CE"><b>${S.items.filter((i) => !i.done).length}</b><span>${T('home.toBuy')}</span></button>
-        <button class="tile" data-a="tab" data-v="tasks" style="background:#FCE2EA"><b>${openTasks}</b><span>${T('home.tasks')}</span></button>
-        <button class="tile" data-a="tab" data-v="plans" style="background:#E9E0FA"><b>${S.dreams.length}</b><span>${T('home.dreams')}</span></button>
+        <button class="tile" data-a="tab" data-v="shop" style="background:#FFF2D6"><b>${S.items.filter((i) => !i.done).length}</b><span>${T('home.toBuy')}</span></button>
+        <button class="tile" data-a="tab" data-v="tasks" style="background:#FFE4EF"><b>${openTasks}</b><span>${T('home.tasks')}</span></button>
+        <button class="tile" data-a="goGoals" style="background:#ECE4FF"><b>${S.dreams.length}</b><span>${T('home.dreams')}</span></button>
       </div>
 
       <div>
@@ -909,7 +1105,10 @@
   function shop() {
     const bg = ['#FBEAB2', '#FAD6DF', '#E1D2FA', '#D1EFE1', '#FBDCC0'], rot = [-1.6, 1.4, -.9, 1.5, -1.2, 1];
     return `<div class="col">
-      <div><h1>${T('shop.title')}</h1><div class="sub">${T('shop.sub')}</div></div>
+      <div>
+        <button class="backpill" data-a="tab" data-v="home">${svg(ICON.chevL, 14)}<span>${esc(T('home.backHome'))}</span></button>
+        <h1>${T('shop.title')}</h1><div class="sub">${T('shop.sub')}</div>
+      </div>
       <div class="row"><label class="sr" for="ni">${T('shop.what')}</label>
         <input class="inp" id="ni" data-d="item" value="${esc(draft.item)}" placeholder="${esc(T('shop.ph'))}" enterkeyhint="done">
         <button class="plus" data-a="addItem" aria-label="${esc(T('shop.add'))}">+</button></div>
@@ -1026,18 +1225,31 @@
       const rewCount = S.rewards.filter((r) => (r.kind || 'reward') === 'reward').length;
       content = `
         ${!isPun ? `<div class="sbox">
-          <div class="sbox-ic">${svg(ICON.gift, 21)}</div>
+          <div class="sbox-ic"><img src="./media/gift-3d.webp" alt=""></div>
           <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">${T('store.sboxTitle')}</div><div class="sub" style="font-size:12.5px">${T('store.sboxSub')}</div></div>
           <button class="buy" style="padding:0 14px;flex:none" data-a="openSbox" ${(my < sbp || !rewCount) ? 'disabled' : ''}>${sbp} ${cur().g}</button>
         </div>` : `<button class="dice" data-a="openWheel">${svg(ICON.wheel, 18)}${esc(stripEm(T('store.wheel')))}</button>`}
         <div class="grid2">${list.map((r) => {
           const ok = my >= r.price, free = r.price <= 0;
           const label = isPun ? T(free ? 'store.assign' : (ok ? 'store.give' : 'store.few')) : (ok ? T('store.buy') : T('store.need', { n: r.price - my }));
+          if (!isPun) {
+            return `<div class="prize prize-photo">
+              <div class="prize-cover">
+                <img src="${rewardCover(r)}" alt="" loading="lazy">
+                <span class="rew-badge">${pt()} ${r.price}</span>
+                <div class="pacts"><button class="ibtn" data-a="editReward" data-id="${r.id}" aria-label="${esc(T('edit'))}">${svg(ICON.edit, 13)}</button><button class="ibtn" data-a="delReward" data-id="${r.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 14)}</button></div>
+              </div>
+              <div class="p-body">
+                <div class="tt">${esc(rTitle(r))}</div>
+                <button class="buy" data-a="buy" data-id="${r.id}" ${ok ? '' : 'disabled'}>${esc(label)}</button>
+              </div>
+            </div>`;
+          }
           return `<div class="prize" style="background:${r.bg || COLORS[0]}">
             <div class="pacts"><button class="ibtn" data-a="editReward" data-id="${r.id}" aria-label="${esc(T('edit'))}">${svg(ICON.edit, 14)}</button><button class="ibtn" data-a="delReward" data-id="${r.id}" aria-label="${esc(T('del'))}">${svg(ICON.x, 15)}</button></div>
             <div class="tt">${esc(rTitle(r))}</div>
-            <div class="price" style="color:${isPun ? '#A32346' : cur().c}">${free ? T('store.dare') : r.price + ' ' + cur().g}</div>
-            <button class="buy ${isPun ? 'd' : ''}" data-a="buy" data-id="${r.id}" ${ok ? '' : 'disabled'}>${esc(label)}</button>
+            <div class="price" style="color:#A32346">${free ? T('store.dare') : r.price + ' ' + cur().g}</div>
+            <button class="buy d" data-a="buy" data-id="${r.id}" ${ok ? '' : 'disabled'}>${esc(label)}</button>
           </div>`;
         }).join('')}</div>
         ${list.length ? '' : `<div class="sub" style="text-align:center;padding:12px 0">${T('store.empty')}</div>`}
@@ -1441,6 +1653,12 @@
         </div>
 
         <details class="acc" data-acc="couple"><summary><span>${T('set.couple')}</span>${chev}</summary><div class="acc-body">
+          <div class="row" style="align-items:center">
+            <div class="av lg" style="background:var(--qa-pink);color:var(--accent)">${isImgData(form.couplePhoto) ? `<img src="${form.couplePhoto}" alt="">` : '💑'}</div>
+            <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700">${esc(T('set.couplePhoto'))}</div>
+              <div class="row" style="margin-top:4px"><button class="btn sm secb" data-a="pickCouplePhoto">${esc(T('set.photo'))}</button>${form.couplePhoto ? `<button class="btn sm secb" style="color:var(--danger)" data-a="clearCouplePhoto">${esc(T('set.clearPhoto'))}</button>` : ''}</div>
+            </div>
+          </div>
           ${avPicker('a')}${avPicker('b')}
           <label class="lbl">${T('set.since')}<input class="inp sm" type="date" data-f="startDate" value="${esc(form.startDate)}"></label>
           <label class="chkrow"><span>${T('set.confirm')}</span><input type="checkbox" data-fc="confirmTasks" ${form.confirmTasks ? 'checked' : ''}></label>
@@ -1490,7 +1708,14 @@
         <div class="sec"><div class="seg"><button class="${!pun ? 'on' : ''}" data-a="fRewKind" data-v="reward">${T('addRew.kRew')}</button><button class="${pun ? 'on d' : ''}" data-a="fRewKind" data-v="punish">${T('addRew.kPun')}</button></div>
           <label class="lbl">${T('f.title')}<input class="inp sm" data-f="title" value="${esc(form.title)}" placeholder="${esc(T(pun ? 'addRew.phPun' : 'addRew.ph'))}"></label>
           <label class="lbl">${T('addRew.price')} ${pun ? T('addRew.free') : ''}<input class="inp sm" type="number" min="0" max="10000" inputmode="numeric" data-f="price" value="${esc(form.price)}"></label>
-          <div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}" aria-label="${c}"></button>`).join('')}</div></div>
+          ${pun ? `<div class="lbl">${T('color')}<div class="swatches" style="margin-top:4px">${COLORS.map((c) => `<button class="sw ${form.bg === c ? 'on' : ''}" style="background:${c}" data-a="fBg" data-v="${c}" aria-label="${c}"></button>`).join('')}</div></div>`
+            : `<div class="lbl">${esc(T('addRew.cover'))}
+                <div class="cov-grid">
+                  <button class="cov-opt ${!form.img ? 'on' : ''}" data-a="fRewImg" data-v="">${esc(T('addRew.auto'))}</button>
+                  ${Object.entries(REW_COVERS).map(([k, src]) => `<button class="cov-opt ${form.img === k ? 'on' : ''}" data-a="fRewImg" data-v="${k}" aria-label="${k}"><img src="${src}" alt=""></button>`).join('')}
+                  <button class="cov-opt ${isImgData(form.img) ? 'on' : ''}" data-a="pickRewPhoto" aria-label="${esc(T('addRew.upload'))}">${isImgData(form.img) ? `<img src="${form.img}" alt="">` : '+'}</button>
+                </div>
+              </div>`}
         </div><button class="btn ${pun ? 'd' : ''}" style="width:100%" data-a="saveReward">${T(modal.editId ? 'save' : 'add')}</button>`;
     } else if (modal.type === 'addGoal') {
       body = `<div class="between"><h2>${T(modal.editId ? 'goal.edit' : 'goal.new')}</h2>${closeBtn}</div>
@@ -1576,14 +1801,15 @@
     if (prevScroll) { const sh = host.querySelector('.sheet'); if (sh) sh.scrollTop = prevScroll; }
   }
 
-  const SCREENS = { home, shop, tasks, store, plans };
+  const SCREENS = { home, fun, shop, tasks, store, plans };
   function render() {
     const root = document.getElementById('app');
     const c = root.querySelector('.chips'), cx = c ? c.scrollLeft : 0;
     const openAcc = new Set([...root.querySelectorAll('details[data-acc][open]')].map((d) => d.dataset.acc));
+    const showFunDot = funNeedsDot();
     root.innerHTML =
       `<div class="scroll">${header()}${SCREENS[ui.tab]()}</div>
-       <nav>${TAB_KEYS.map((k) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${svg(ICON[k], 20)}<span>${T('tab.' + k)}</span></button>`).join('')}</nav>`;
+       <nav>${TAB_KEYS.map((k) => `<button class="${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${svg(ICON[k], 21)}<span>${T('tab.' + k)}</span>${k === 'fun' && showFunDot ? '<i class="nav-dot" aria-hidden="true"></i>' : ''}</button>`).join('')}</nav>`;
     const nc = root.querySelector('.chips'); if (nc) nc.scrollLeft = cx;
     openAcc.forEach((k) => { const d = root.querySelector(`details[data-acc="${k}"]`); if (d) d.open = true; });
     renderModal();
@@ -1625,8 +1851,11 @@
   const A = {
     tab(v) { if (ui.tab !== v) { ui.tab = v; hap(); window.scrollTo(0, 0); } return []; },
     goDates() { ui.tab = 'plans'; ui.planTab = 'dates'; hap(); window.scrollTo(0, 0); return []; },
+    goGoals() { ui.tab = 'plans'; ui.planTab = 'dreams'; hap(); window.scrollTo(0, 0); return []; },
+    goRewards() { ui.tab = 'store'; ui.storeTab = 'reward'; hap(); window.scrollTo(0, 0); return []; },
     setLang(v) { applyLang(v, true); hap(); return []; },
     who(v) { if (cfg.who !== v) { cfg.who = v; saveCfg(); hap(); toast(T('toast.who', { name: pName(v) })); autoCaptureTgId(); } return []; },
+    toggleWho() { const nv = other(cfg.who); cfg.who = nv; saveCfg(); hap(); toast(T('toast.who', { name: pName(nv) })); autoCaptureTgId(); return []; },
     style(v) { if (!P[v]) return []; S.meta.style = v; hap(); return ['meta']; },
     taskCat(v) { ui.taskCat = v; hap(); return []; },
     storeTab(v) { ui.storeTab = v; hap(); return []; },
@@ -1841,14 +2070,16 @@
       return ['owned', 'log'];
     },
     clearUsed() { S.owned = S.owned.filter((x) => !x.used); ui.showUsed = false; return ['owned']; },
-    openAddReward() { const pun = ui.storeTab === 'punish'; form = { kind: pun ? 'punish' : 'reward', title: '', price: pun ? 0 : 150, bg: COLORS[Math.floor(Math.random() * COLORS.length)] }; modal = { type: 'addReward' }; hap(); return []; },
-    editReward(_, id) { const r = byId(S.rewards, id); if (!r) return []; form = { kind: r.kind || 'reward', title: r.title, price: r.price, bg: r.bg || COLORS[0] }; modal = { type: 'addReward', editId: id }; hap(); return []; },
+    openAddReward() { const pun = ui.storeTab === 'punish'; form = { kind: pun ? 'punish' : 'reward', title: '', price: pun ? 0 : 150, bg: COLORS[Math.floor(Math.random() * COLORS.length)], img: '' }; modal = { type: 'addReward' }; hap(); return []; },
+    editReward(_, id) { const r = byId(S.rewards, id); if (!r) return []; form = { kind: r.kind || 'reward', title: r.title, price: r.price, bg: r.bg || COLORS[0], img: r.img || '' }; modal = { type: 'addReward', editId: id }; hap(); return []; },
     fRewKind(v) { form.kind = v; const p = Number(form.price); if (v === 'punish' && p === 150) form.price = 0; if (v === 'reward' && p === 0) form.price = 150; hap(); return []; },
     fBg(v) { form.bg = v; hap(); return []; },
+    fRewImg(v) { form.img = v || ''; hap(); return []; },
+    pickRewPhoto() { const el = document.getElementById('rewFile'); if (el) el.click(); return '__skip__'; },
     saveReward() {
       const title = (form.title || '').trim(), price = Math.max(0, parseInt(form.price, 10) || 0);
       if (!title) { hap('err'); toast(T('toast.enterTitle')); return []; }
-      const pun = form.kind === 'punish', patch = { title, price, bg: form.bg || COLORS[0], kind: pun ? 'punish' : 'reward' };
+      const pun = form.kind === 'punish', patch = { title, price, bg: form.bg || COLORS[0], kind: pun ? 'punish' : 'reward', img: pun ? '' : (form.img || '') };
       if (modal.editId) { const r = byId(S.rewards, modal.editId); if (r) Object.assign(r, patch); }
       else { S.rewards.unshift({ id: uid(), ...patch }); ui.storeTab = patch.kind; }
       modal = null; hap('ok'); return ['rewards'];
@@ -2135,7 +2366,7 @@
     // Настройки
     openSettings() {
       form = {
-        nameA: S.meta.nameA, nameB: S.meta.nameB, avA: S.meta.avA || '', avB: S.meta.avB || '',
+        nameA: S.meta.nameA, nameB: S.meta.nameB, avA: S.meta.avA || '', avB: S.meta.avB || '', couplePhoto: S.meta.couplePhoto || '',
         startDate: S.meta.startDate || '', style: S.meta.style || 'hearts', currency: S.meta.currency || '',
         confirmTasks: !!S.meta.confirmTasks, sboxPrice: S.meta.sboxPrice || BAL_SBOX,
         chatA: S.meta.chatA || '', chatB: S.meta.chatB || '',
@@ -2150,6 +2381,8 @@
     fCur(v) { form.currency = String(v || '').slice(0, 5); hap(); return []; },
     fAv(v) { const [w, em] = v.split('|'); form[w === 'b' ? 'avB' : 'avA'] = em; hap(); return []; },
     pickPhoto(w) { const el = document.getElementById(w === 'b' ? 'avFileB' : 'avFileA'); if (el) el.click(); return '__skip__'; },
+    pickCouplePhoto() { const el = document.getElementById('coupleFile'); if (el) el.click(); return '__skip__'; },
+    clearCouplePhoto() { form.couplePhoto = ''; hap(); return []; },
     genRoom() { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = 'duozy-'; for (let i = 0; i < 8; i++) s += c[Math.floor(Math.random() * c.length)]; form.room = s; hap(); return []; },
     rebalance() {
       S.tasks.forEach((t) => { if (BAL_TASKS[t.id] != null) t.reward = BAL_TASKS[t.id]; });
@@ -2164,9 +2397,10 @@
       const st = P[form.style] ? form.style : S.meta.style, curr = String(form.currency || '').trim().slice(0, 5);
       const metaChanged = nA !== S.meta.nameA || nB !== S.meta.nameB || st !== S.meta.style || curr !== (S.meta.currency || '') ||
         (form.avA || '') !== (S.meta.avA || '') || (form.avB || '') !== (S.meta.avB || '') ||
+        (form.couplePhoto || '') !== (S.meta.couplePhoto || '') ||
         (form.startDate || '') !== (S.meta.startDate || '') || !!form.confirmTasks !== !!S.meta.confirmTasks ||
         sbp !== (S.meta.sboxPrice || BAL_SBOX) || cA !== (S.meta.chatA || '') || cB !== (S.meta.chatB || '');
-      Object.assign(S.meta, { nameA: nA, nameB: nB, style: st, currency: curr, avA: form.avA || '', avB: form.avB || '', startDate: form.startDate || '', confirmTasks: !!form.confirmTasks, sboxPrice: sbp, chatA: cA, chatB: cB });
+      Object.assign(S.meta, { nameA: nA, nameB: nB, style: st, currency: curr, avA: form.avA || '', avB: form.avB || '', couplePhoto: form.couplePhoto || '', startDate: form.startDate || '', confirmTasks: !!form.confirmTasks, sboxPrice: sbp, chatA: cA, chatB: cB });
       const newUrl = cleanUrl(form.url), newRoom = cleanRoom(form.room), syncChanged = newUrl !== cfg.url || newRoom !== cfg.room;
       Object.assign(cfg, { who: form.who === 'b' ? 'b' : 'a', theme: THEMES[form.theme] ? form.theme : 'lavender', sound: !!form.sound, url: newUrl, room: newRoom, notifyUrl: cleanUrl(form.notifyUrl), notifySecret: String(form.notifySecret || '').trim() });
       saveCfg(); applyTheme(); modal = null; hap('ok'); toast(T('toast.saved'));
@@ -2225,10 +2459,10 @@
       const img = new Image(), url = URL.createObjectURL(f);
       img.onload = () => {
         const c = document.createElement('canvas'), ctx = c.getContext('2d');
-        if (maxSide === 128) {
-          c.width = 128; c.height = 128;
+        if (maxSide === 128 || maxSide === 200) {
+          c.width = maxSide; c.height = maxSide;
           const side = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 128, 128);
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, maxSide, maxSide);
         } else {
           const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
           c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
@@ -2242,6 +2476,8 @@
   }
   bindImageInput('avFileA', 128, 0.78, (d) => { form.avA = d; });
   bindImageInput('avFileB', 128, 0.78, (d) => { form.avB = d; });
+  bindImageInput('coupleFile', 200, 0.80, (d) => { form.couplePhoto = d; });
+  bindImageInput('rewFile', 480, 0.78, (d) => { form.img = d; });
   bindImageInput('momFile', 640, 0.72, (d) => { form.momImg = d; });
 
   document.getElementById('impFile').addEventListener('change', (e) => {
